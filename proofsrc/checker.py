@@ -225,7 +225,7 @@ class Checker:
         local_ctx = context.add_ctrl(tuple(struct_conditions), tuple(node.items))
         for stmt in node.body:
             local_ctx = self.check_control(stmt, local_ctx)
-        if not (len(base_formulas) < len(local_ctx.ctrl.formulas) and base_formulas == local_ctx.ctrl.formulas[:len(context.ctrl.formulas)]):
+        if not (len(base_formulas) < len(local_ctx.ctrl.formulas) and base_formulas == local_ctx.ctrl.formulas[:len(base_formulas)]):
             self.add_lsp_error(node, "Local context must extend the parent context")
             self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
             return context
