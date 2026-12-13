@@ -141,7 +141,7 @@ class Iff(Formula):
 
 @dataclass(frozen=True)
 class Forall(Formula):
-    var: Var | PredTemplate | FunTemplate
+    var: "Var | StructVar | PredTemplate | FunTemplate"
     body: Formula
 
 @dataclass(frozen=True)
@@ -161,13 +161,13 @@ class Bottom:
 @dataclass(frozen=True)
 class ControlContext:
     formulas: tuple[Bottom | Formula, ...]
-    symbols: tuple[Var | PredTemplate | FunTemplate, ...]
+    symbols: tuple["Var | StructVar | PredTemplate | FunTemplate", ...]
 
     @staticmethod
     def init() -> "ControlContext":
         return ControlContext(formulas=(), symbols=())
 
-    def add(self, new_formulas: tuple[Bottom | Formula, ...], new_symbols: tuple[Var | PredTemplate | FunTemplate, ...]) -> "ControlContext":
+    def add(self, new_formulas: tuple[Bottom | Formula, ...], new_symbols: tuple["Var | StructVar | PredTemplate | FunTemplate", ...]) -> "ControlContext":
         return ControlContext(self.formulas + new_formulas, self.symbols + new_symbols)
 
 @dataclass(frozen=True)
@@ -209,7 +209,7 @@ class ProofInfo:
     ctrl_ctx: ControlContext = ControlContext.init()
     premises: tuple[RefFact | Bottom | Formula, ...] = ()
     conclusions: tuple[Bottom | Formula, ...] = ()
-    local_vars: tuple[Var | PredTemplate | FunTemplate, ...] = ()
+    local_vars: tuple["Var | StructVar | PredTemplate | FunTemplate", ...] = ()
     local_premise: tuple[Bottom | Formula, ...] = ()
     local_conclusion: tuple[Bottom | Formula, ...] = ()
 
@@ -228,7 +228,7 @@ class Assume(Control):
 
 @dataclass(frozen=True)
 class Any(Control):
-    items: tuple[Var | PredTemplate | FunTemplate, ...]
+    items: tuple["Var | StructVar | PredTemplate | FunTemplate", ...]
     body: tuple[Control, ...]
 
 @dataclass(frozen=True)
@@ -388,9 +388,19 @@ class RefStructCondition:
     name: str
 
 @dataclass(frozen=True)
-class StructVar:
+class StructVar(VarTerm):
     name: str
     ref_struct: RefStruct
+
+@dataclass(frozen=True)
+class RefStructField:
+    name: str
+
+@dataclass(frozen=True)
+class StructMemberField(VarTerm):
+    parent: "StructVar | StructMemberField"
+    struct_field: RefStructField
+    ref_struct: RefStruct | None
 
 @dataclass(frozen=True)
 class Struct(Declaration):
@@ -549,7 +559,7 @@ class Context:
     def init() -> "Context":
         return Context(ControlContext.init())
 
-    def add_ctrl(self, new_formulas: tuple[Bottom | Formula, ...], new_symbols: tuple[Var | PredTemplate | FunTemplate, ...]):
+    def add_ctrl(self, new_formulas: tuple[Bottom | Formula, ...], new_symbols: tuple["Var | StructVar | PredTemplate | FunTemplate", ...]):
         return Context(self.ctrl.add(new_formulas, new_symbols))
 
 @dataclass(frozen=True)

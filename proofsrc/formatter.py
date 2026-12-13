@@ -1,6 +1,6 @@
 from typing import Literal
 
-from ast_types import Term, Formula, Var, RefDefCon, RefDefFun, RefDefFunTerm, FunTemplate, FunLambda, Compound, RefEquality, RefPrimPred, RefDefPred, PredTemplate, PredLambda, AtomicFormula, Not, And, Or, Implies, Iff, Forall, Exists, ExistsUniq, Bottom, RefFact, FormatError, DeclarationContextNameSpace, PrimPred, DefPred, DefFun, DefFunTerm, DefCon
+from ast_types import Term, Formula, Var, RefDefCon, RefDefFun, RefDefFunTerm, FunTemplate, FunLambda, Compound, RefEquality, RefPrimPred, RefDefPred, PredTemplate, PredLambda, AtomicFormula, Not, And, Or, Implies, Iff, Forall, Exists, ExistsUniq, Bottom, RefFact, FormatError, DeclarationContextNameSpace, PrimPred, DefPred, DefFun, DefFunTerm, DefCon, StructVar, StructMemberField
 from logic_utils import flatten_op
 
 class ExprFormatter:
@@ -51,8 +51,10 @@ class ExprFormatter:
             raise FormatError(f"Unsupported node type: {type(expr)}")
 
     def pretty_term(self, expr: Term, parent_prec: int = TERM_PRECEDENCE["Lowest"]) -> str:
-        if isinstance(expr, Var):
+        if isinstance(expr, (Var, StructVar)):
             return expr.name
+        elif isinstance(expr, StructMemberField):
+            return f"{self.pretty_term(expr.parent)}.{expr.struct_field.name}"
         elif isinstance(expr, (RefEquality, RefPrimPred, RefDefPred, RefDefFun, RefDefFunTerm)):
             if self.mode == "source":
                 return expr.name
@@ -165,6 +167,8 @@ class ExprFormatter:
                     break
                 if isinstance(body.var, Var):
                     qvars_text += f" {self.pretty_term(body.var)}"
+                elif isinstance(body.var, StructVar):
+                    qvars_text += f" {body.var.name}: {body.var.ref_struct.name}"
                 elif isinstance(body.var, PredTemplate):
                     qvars_text += f"^P {self.pretty_term(body.var)}"
                 elif isinstance(body.var, FunTemplate):
