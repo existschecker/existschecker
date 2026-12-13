@@ -1,11 +1,11 @@
 from immutables import Map
 from lexer import Token
-from ast_types import Context, Theorem, Any, Assume, Divide, Case, Some, Deny, Contradict, Explode, Apply, Lift, AtomicFormula, And, Or, Implies, Forall, Exists, Not, Bottom, Iff, Axiom, Invoke, Expand, PrimPred, DefPred, DefCon, Pad, Split, Connect, ExistsUniq, DefFun, DefFunTerm, Equality, Var, Substitute, Characterize, Show, Control, Formula, Declaration, Term, Assert, Fold, VarTerm, RefDefPred, InvalidDeclaration, InvalidControl, LexedUnit, RefFact, RefEquality, CheckError, ContextError, LogicError, FormatError, DeclarationContextNameSpace, Struct, StructPred, ElaboratedUnit, CheckedUnit, StructCon, ProofInfo, ProofStatus
+from ast_types import Context, Theorem, Any, Assume, Divide, Case, Some, Deny, Contradict, Explode, Apply, Lift, AtomicFormula, And, Or, Implies, Forall, Exists, Not, Bottom, Iff, Axiom, Invoke, Expand, PrimPred, DefPred, DefCon, Pad, Split, Connect, ExistsUniq, DefFun, DefFunTerm, Equality, Var, Substitute, Characterize, Show, Control, Formula, Declaration, Term, Assert, Fold, VarTerm, RefDefPred, InvalidDeclaration, InvalidControl, LexedUnit, RefFact, RefEquality, CheckError, ContextError, LogicError, FormatError, DeclarationContextNameSpace, Struct, StructPred, ElaboratedUnit, CheckedUnit, StructCon, ProofInfo, ProofStatus, StructVar, StructMemberField
 from logic_utils import Substitutor, DefExpander, strip_forall_vars, strip_exists_vars, make_forall_vars, make_exists_vars, collect_vars, flatten_op, fresh_var, alpha_equiv_with_defs, alpha_safe_formula, beta_reduction_formula, mapping_adapter
 from formatter import ExprFormatter
 from lsprotocol import types as lsp
 from pygls import uris
-from decl_logic import make_formula_from_fact, DeclLogicError
+from decl_logic import make_formula_from_fact, DeclLogicError, collect_struct_conditions
 
 def expr_in_context(expr: Bottom | Formula, context: Context, decl: DeclarationContextNameSpace) -> bool:
     return any(alpha_equiv_with_defs(expr, f, decl) for f in context.ctrl.formulas)
@@ -217,10 +217,15 @@ class Checker:
             return context
 
     def check_any(self, node: Any, context: Context) -> Context:
-        local_ctx = context.add_ctrl((), tuple(node.items))
+        struct_conditions: list[Formula] = []
+        for item in node.items:
+            if isinstance(item, StructVar):
+                struct_conditions.extend(collect_struct_conditions(item, self.decl).values())
+        base_formulas = context.ctrl.formulas + tuple(struct_conditions)
+        local_ctx = context.add_ctrl(tuple(struct_conditions), tuple(node.items))
         for stmt in node.body:
             local_ctx = self.check_control(stmt, local_ctx)
-        if not (len(context.ctrl.formulas) < len(local_ctx.ctrl.formulas) and context.ctrl.formulas == local_ctx.ctrl.formulas[:len(context.ctrl.formulas)]):
+        if not (len(base_formulas) < len(local_ctx.ctrl.formulas) and base_formulas == local_ctx.ctrl.formulas[:len(context.ctrl.formulas)]):
             self.add_lsp_error(node, "Local context must extend the parent context")
             self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
             return context
@@ -416,6 +421,16 @@ class Checker:
         for item, term in zip(items, node.terms):
             if term is None:
                 continue
+            if isinstance(item, StructVar):
+                if not isinstance(term, (StructVar, StructMemberField)) or term.ref_struct != item.ref_struct:
+                    self.add_lsp_error(node, f"Struct type mismatch: expected {item.ref_struct.name}, got {term}")
+                    self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
+                    return context
+                for cond in collect_struct_conditions(term, self.decl).values():
+                    if not goal_in_context(cond, context, self.decl):
+                        self.add_lsp_error(node, f"Struct condition is not derivable: {ExprFormatter(self.decl).pretty_expr(cond)}")
+                        self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
+                        return context
             mapping[item] = term
         renamed_body = alpha_safe_formula(body, mapping)
         instantiation = beta_reduction_formula(Substitutor(mapping_adapter(mapping)).substitute_formula(renamed_body))

@@ -388,6 +388,11 @@ class RefStructCondition:
     name: str
 
 @dataclass(frozen=True)
+class RefStructMemberCondition(RefFact):
+    parent: "StructVar | StructMemberField"
+    struct_condition: RefStructCondition
+
+@dataclass(frozen=True)
 class StructVar(VarTerm):
     name: str
     ref_struct: RefStruct

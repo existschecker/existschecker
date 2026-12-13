@@ -1,5 +1,5 @@
-from ast_types import RefFact, RefAxiom, RefTheorem, RefDefConExist, RefDefConUniq, RefDefFunExist, RefDefFunUniq, DeclarationContextNameSpace, Formula, Axiom, Theorem, DefCon, DefFun, ExistsUniq, RefDefCon, RefDefFun, Forall, Implies, AtomicFormula, Compound, Var, RefEquality
-from logic_utils import Substitutor, collect_vars, fresh_var, strip_forall_vars, make_forall_vars, beta_reduction_formula
+from ast_types import RefFact, RefAxiom, RefTheorem, RefDefConExist, RefDefConUniq, RefDefFunExist, RefDefFunUniq, DeclarationContextNameSpace, Formula, Axiom, Theorem, DefCon, DefFun, ExistsUniq, RefDefCon, RefDefFun, Forall, Implies, AtomicFormula, Compound, Var, RefEquality, StructVar, StructMemberField, RefStructCondition, Struct, Term, RefStructField, RefStructMemberCondition
+from logic_utils import Substitutor, collect_vars, fresh_var, strip_forall_vars, make_forall_vars, beta_reduction_formula, alpha_safe_formula, mapping_adapter
 
 class DeclLogicError(Exception):
     def __init__(self, msg: str):
@@ -47,6 +47,37 @@ def make_formula_from_fact(fact: RefFact, decl: DeclarationContextNameSpace) -> 
         else:
             raise DeclLogicError(f"conclusion of theorem for function {fact.parent.name} is not a form of \\forall ... \\forall \\exists! ...")
         formula = make_forall_vars(uniqueness_formula, args)
+    elif isinstance(fact, RefStructMemberCondition):
+        conditions = collect_struct_conditions(fact.parent, decl)
+        key = (fact.parent, fact.struct_condition)
+        if key not in conditions:
+            raise DeclLogicError(f"condition {fact.struct_condition.name} is not found")
+        formula = conditions[key]
     else:
         raise DeclLogicError(f"Unexpected type {type(fact)}")
+
     return formula
+
+def collect_struct_conditions(
+    target: StructVar | StructMemberField,
+    decl: DeclarationContextNameSpace,
+) -> dict[tuple[StructVar | StructMemberField, RefStructCondition], Formula]:
+    ref_struct = target.ref_struct
+    if ref_struct is None:
+        raise DeclLogicError(f"ref_struct of {target} is unknown")
+    struct = decl.get_ast(Struct, ref_struct.name)
+    mapping: dict[Term, Term] = {}
+    conditions: dict[tuple[StructVar | StructMemberField, RefStructCondition], Formula] = {}
+    for field in struct.fields:
+        if isinstance(field, Var):
+            member = StructMemberField(target, RefStructField(field.name), None)
+            mapping[field] = member
+        else:
+            member = StructMemberField(target, RefStructField(field.name), field.ref_struct)
+            mapping[field] = member
+            conditions.update(collect_struct_conditions(member, decl))
+    for ref_cond, cond_formula in struct.conditions.items():
+        renamed = alpha_safe_formula(cond_formula, mapping)
+        instantiated = beta_reduction_formula(Substitutor(mapping_adapter(mapping)).substitute_formula(renamed))
+        conditions[(target, ref_cond)] = instantiated
+    return conditions
