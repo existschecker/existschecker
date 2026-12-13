@@ -1,4 +1,4 @@
-from ast_types import Or, Not, Forall, Exists, ExistsUniq, Implies, Iff, And, AtomicFormula, Compound, RefDefCon, Var, Bottom, Term, Formula, PredTemplate, PredLambda, VarTerm, PredTerm, FunTemplate, FunTerm, FunLambda, RefPrimPred, RefDefPred, RefDefFun, RefDefFunTerm, RefEquality, LogicError, DeclarationContextNameSpace, DefFunTerm, DefPred
+from ast_types import Or, Not, Forall, Exists, ExistsUniq, Implies, Iff, And, AtomicFormula, Compound, RefDefCon, Var, Bottom, Term, Formula, PredTemplate, PredLambda, VarTerm, PredTerm, FunTemplate, FunTerm, FunLambda, RefPrimPred, RefDefPred, RefDefFun, RefDefFunTerm, RefEquality, LogicError, DeclarationContextNameSpace, DefFunTerm, DefPred, StructVar, StructMemberField
 from copy import deepcopy
 from typing import Mapping, Sequence
 from dataclasses import dataclass, field
@@ -11,7 +11,7 @@ def flatten_op(expr: Formula, op: type[And] | type[Or]) -> list[Formula]:
         return [expr]
 
 class AlphaEquiv:
-    def begin_log(self, depth: int, e1: Formula | Term, e2: Formula | Term, env: dict[Var | PredTemplate | FunTemplate, Var | PredTemplate | FunTemplate]):
+    def begin_log(self, depth: int, e1: Formula | Term, e2: Formula | Term, env: dict[Var | StructVar | PredTemplate | FunTemplate, Var | StructVar | PredTemplate | FunTemplate]):
         if False:
             print(f"{'  ' * depth}[{e1.__class__.__name__}] e1: {e1}")
             print(f"{'  ' * depth}[{e2.__class__.__name__}] e2: {e2}")
@@ -22,7 +22,7 @@ class AlphaEquiv:
             mark = "✅ True" if result else f"❌ False"
             print(f"{'  ' * depth}{mark}")
 
-    def alpha_equiv_var(self, e1: Var | PredTemplate | FunTemplate, e2: Var | PredTemplate | FunTemplate, env: dict[Var | PredTemplate | FunTemplate, Var | PredTemplate | FunTemplate], depth: int) -> bool:
+    def alpha_equiv_var(self, e1: Var | StructVar | PredTemplate | FunTemplate, e2: Var | StructVar | PredTemplate | FunTemplate, env: dict[Var | StructVar | PredTemplate | FunTemplate, Var | StructVar | PredTemplate | FunTemplate], depth: int) -> bool:
         if type(e1) is not type(e2):
             return False
         return env.get(e1, e1) == e2
@@ -32,7 +32,7 @@ class AlphaEquiv:
             return False
         return e1.name == e2.name
 
-    def alpha_equiv_compound(self, e1: Compound, e2: Compound, env: dict[Var | PredTemplate | FunTemplate, Var | PredTemplate | FunTemplate], depth: int) -> bool:
+    def alpha_equiv_compound(self, e1: Compound, e2: Compound, env: dict[Var | StructVar | PredTemplate | FunTemplate, Var | StructVar | PredTemplate | FunTemplate], depth: int) -> bool:
         if not self.alpha_equiv_fun_term(e1.fun, e2.fun, env, depth+1):
             return False
         if len(e1.args) != len(e2.args):
@@ -42,13 +42,13 @@ class AlphaEquiv:
                 return False
         return True
 
-    def alpha_equiv_pred_lambda(self, e1: PredLambda, e2: PredLambda, env: dict[Var | PredTemplate | FunTemplate, Var | PredTemplate | FunTemplate], depth: int) -> bool:
+    def alpha_equiv_pred_lambda(self, e1: PredLambda, e2: PredLambda, env: dict[Var | StructVar | PredTemplate | FunTemplate, Var | StructVar | PredTemplate | FunTemplate], depth: int) -> bool:
         newenv = env.copy()
         for a, b in zip(e1.args, e2.args):
             newenv[a] = b
         return self.alpha_equiv_formula(e1.body, e2.body, newenv, depth+1)
 
-    def alpha_equiv_fun_lambda(self, e1: FunLambda, e2: FunLambda, env: dict[Var | PredTemplate | FunTemplate, Var | PredTemplate | FunTemplate], depth: int) -> bool:
+    def alpha_equiv_fun_lambda(self, e1: FunLambda, e2: FunLambda, env: dict[Var | StructVar | PredTemplate | FunTemplate, Var | StructVar | PredTemplate | FunTemplate], depth: int) -> bool:
         if len(e1.args) != len(e2.args):
             return False
         newenv = env.copy()
@@ -56,10 +56,16 @@ class AlphaEquiv:
             newenv[a] = b
         return self.alpha_equiv_var_term(e1.body, e2.body, newenv, depth+1)
 
-    def alpha_equiv_var_term(self, e1: VarTerm, e2: VarTerm, env: dict[Var | PredTemplate | FunTemplate, Var | PredTemplate | FunTemplate], depth: int) -> bool:
+    def alpha_equiv_var_term(self, e1: VarTerm, e2: VarTerm, env: dict[Var | StructVar | PredTemplate | FunTemplate, Var | StructVar | PredTemplate | FunTemplate], depth: int) -> bool:
         self.begin_log(depth, e1, e2, env)
-        if isinstance(e1, Var) and isinstance(e2, Var):
+        if isinstance(e1, (Var, StructVar)) and isinstance(e2, (Var, StructVar)):
             result = self.alpha_equiv_var(e1, e2, env, depth)
+        elif isinstance(e1, StructMemberField) and isinstance(e2, StructMemberField):
+            result = (
+                e1.struct_field == e2.struct_field
+                and e1.ref_struct == e2.ref_struct
+                and self.alpha_equiv_var_term(e1.parent, e2.parent, env, depth + 1)
+            )
         elif isinstance(e1, RefDefCon) and isinstance(e2, RefDefCon):
             result = self.alpha_equiv_con(e1, e2, depth)
         elif isinstance(e1, Compound) and isinstance(e2, Compound):
@@ -69,7 +75,7 @@ class AlphaEquiv:
         self.end_log(depth, result)
         return result
 
-    def alpha_equiv_pred_term(self, e1: PredTerm, e2: PredTerm, env: dict[Var | PredTemplate | FunTemplate, Var | PredTemplate | FunTemplate], depth: int) -> bool:
+    def alpha_equiv_pred_term(self, e1: PredTerm, e2: PredTerm, env: dict[Var | StructVar | PredTemplate | FunTemplate, Var | StructVar | PredTemplate | FunTemplate], depth: int) -> bool:
         self.begin_log(depth, e1, e2, env)
         if isinstance(e1, PredTemplate) and isinstance(e2, PredTemplate):
             result =  self.alpha_equiv_var(e1, e2, env, depth)
@@ -86,7 +92,7 @@ class AlphaEquiv:
         self.end_log(depth, result)
         return result
 
-    def alpha_equiv_fun_term(self, e1: FunTerm, e2: FunTerm, env: dict[Var | PredTemplate | FunTemplate, Var | PredTemplate | FunTemplate], depth: int) -> bool:
+    def alpha_equiv_fun_term(self, e1: FunTerm, e2: FunTerm, env: dict[Var | StructVar | PredTemplate | FunTemplate, Var | StructVar | PredTemplate | FunTemplate], depth: int) -> bool:
         self.begin_log(depth, e1, e2, env)
         if isinstance(e1, RefDefFun) and isinstance(e2, RefDefFun):
             result = self.alpha_equiv_con(e1, e2, depth)
@@ -101,7 +107,7 @@ class AlphaEquiv:
         self.end_log(depth, result)
         return result
 
-    def alpha_equiv_term(self, e1: Term, e2: Term, env: dict[Var | PredTemplate | FunTemplate, Var | PredTemplate | FunTemplate], depth: int) -> bool:
+    def alpha_equiv_term(self, e1: Term, e2: Term, env: dict[Var | StructVar | PredTemplate | FunTemplate, Var | StructVar | PredTemplate | FunTemplate], depth: int) -> bool:
         if isinstance(e1, VarTerm) and isinstance(e2, VarTerm):
             result = self.alpha_equiv_var_term(e1, e2, env, depth)
         elif isinstance(e1, PredTerm) and isinstance(e2, PredTerm):
@@ -112,7 +118,7 @@ class AlphaEquiv:
             result = False
         return result
 
-    def alpha_equiv_symbol(self, e1: AtomicFormula, e2: AtomicFormula, env: dict[Var | PredTemplate | FunTemplate, Var | PredTemplate | FunTemplate], depth: int) -> bool:
+    def alpha_equiv_symbol(self, e1: AtomicFormula, e2: AtomicFormula, env: dict[Var | StructVar | PredTemplate | FunTemplate, Var | StructVar | PredTemplate | FunTemplate], depth: int) -> bool:
         if not self.alpha_equiv_pred_term(e1.pred, e2.pred, env, depth+1):
             return False
         if len(e1.args) != len(e2.args):
@@ -126,10 +132,10 @@ class AlphaEquiv:
                 return False
         return True
 
-    def alpha_equiv_not(self, e1: Not, e2: Not, env: dict[Var | PredTemplate | FunTemplate, Var | PredTemplate | FunTemplate], depth: int) -> bool:
+    def alpha_equiv_not(self, e1: Not, e2: Not, env: dict[Var | StructVar | PredTemplate | FunTemplate, Var | StructVar | PredTemplate | FunTemplate], depth: int) -> bool:
         return self.alpha_equiv_formula(e1.body, e2.body, env, depth+1)
 
-    def alpha_equiv_and(self, e1: Formula, e2: Formula, env: dict[Var | PredTemplate | FunTemplate, Var | PredTemplate | FunTemplate], op: type[And] | type[Or], depth: int) -> bool:
+    def alpha_equiv_and(self, e1: Formula, e2: Formula, env: dict[Var | StructVar | PredTemplate | FunTemplate, Var | StructVar | PredTemplate | FunTemplate], op: type[And] | type[Or], depth: int) -> bool:
         parts1 = flatten_op(e1, op)
         parts2 = flatten_op(e2, op)
 
@@ -149,10 +155,10 @@ class AlphaEquiv:
 
         return True
 
-    def alpha_equiv_implies(self, e1: Implies | Iff, e2: Implies | Iff, env: dict[Var | PredTemplate | FunTemplate, Var | PredTemplate | FunTemplate], depth: int) -> bool:
+    def alpha_equiv_implies(self, e1: Implies | Iff, e2: Implies | Iff, env: dict[Var | StructVar | PredTemplate | FunTemplate, Var | StructVar | PredTemplate | FunTemplate], depth: int) -> bool:
         return self.alpha_equiv_formula(e1.left, e2.left, env, depth+1) and self.alpha_equiv_formula(e1.right, e2.right, env, depth+1)
 
-    def alpha_equiv_quantifier(self, e1: Forall | Exists | ExistsUniq, e2: Forall | Exists | ExistsUniq, env: dict[Var | PredTemplate | FunTemplate, Var | PredTemplate | FunTemplate], quantifier_type: type[Forall] | type[Exists] | type[ExistsUniq], depth: int) -> bool:
+    def alpha_equiv_quantifier(self, e1: Forall | Exists | ExistsUniq, e2: Forall | Exists | ExistsUniq, env: dict[Var | StructVar | PredTemplate | FunTemplate, Var | StructVar | PredTemplate | FunTemplate], quantifier_type: type[Forall] | type[Exists] | type[ExistsUniq], depth: int) -> bool:
         if type(e1) is not type(e2):
             return False
         if isinstance(e1, Forall):
@@ -169,6 +175,9 @@ class AlphaEquiv:
         for v1, v2 in zip(vars1, vars2):
             if type(v1) is not type(v2):
                 return False
+            if isinstance(v1, StructVar) and isinstance(v2, StructVar):
+                if v1.ref_struct != v2.ref_struct:
+                    return False
             if isinstance(v1, PredTemplate) and isinstance(v2, PredTemplate):
                 if v1.arity != v2.arity:
                     return False
@@ -178,7 +187,7 @@ class AlphaEquiv:
             newenv[v1] = v2
         return self.alpha_equiv_formula(body1, body2, newenv, depth+1)
 
-    def alpha_equiv_formula(self, e1: Formula, e2: Formula, env: dict[Var | PredTemplate | FunTemplate, Var | PredTemplate | FunTemplate], depth: int) -> bool:
+    def alpha_equiv_formula(self, e1: Formula, e2: Formula, env: dict[Var | StructVar | PredTemplate | FunTemplate, Var | StructVar | PredTemplate | FunTemplate], depth: int) -> bool:
         self.begin_log(depth, e1, e2, env)
         if isinstance(e1, AtomicFormula) and isinstance(e2, AtomicFormula):
             result = self.alpha_equiv_symbol(e1, e2, env, depth)
@@ -206,8 +215,8 @@ class AlphaEquiv:
     def alpha_equiv(self, e1: Formula, e2: Formula) -> bool:
         return self.alpha_equiv_formula(e1, e2, {}, 0)
 
-def strip_forall_vars(e: Formula) -> tuple[list[Var | PredTemplate | FunTemplate], Formula]:
-    vars_: list[Var | PredTemplate | FunTemplate] = []
+def strip_forall_vars(e: Formula) -> tuple[list[Var | StructVar | PredTemplate | FunTemplate], Formula]:
+    vars_: list[Var | StructVar | PredTemplate | FunTemplate] = []
     body = e
     while isinstance(body, Forall):
         vars_.append(body.var)
@@ -222,7 +231,7 @@ def strip_exists_vars(e: Formula, quantifier_type: type[Exists] | type[ExistsUni
         body = body.body
     return vars_, body
 
-def make_forall_vars(e: Formula, vars_: list[Var | PredTemplate | FunTemplate]) -> Formula:
+def make_forall_vars(e: Formula, vars_: list[Var | StructVar | PredTemplate | FunTemplate]) -> Formula:
     body = e
     for var in reversed(vars_):
         body = Forall(var, body)
@@ -234,7 +243,7 @@ def make_exists_vars(e: Formula, quantifier_type: type[Exists] | type[ExistsUniq
         body = quantifier_type(var, body)
     return body
 
-def collect_vars(expr: Formula | Term, used_bv: set[Var] | None = None, used_bpt: set[PredTemplate] | None = None, used_bft: set[FunTemplate] | None = None) -> tuple[set[Var], set[Var], set[PredTemplate], set[PredTemplate], set[FunTemplate], set[FunTemplate]]:
+def collect_vars(expr: Formula | Term, used_bv: set[Var | StructVar] | None = None, used_bpt: set[PredTemplate] | None = None, used_bft: set[FunTemplate] | None = None) -> tuple[set[Var | StructVar], set[Var | StructVar], set[PredTemplate], set[PredTemplate], set[FunTemplate], set[FunTemplate]]:
     if used_bv is None:
         used_bv = set()
     if used_bpt is None:
@@ -242,11 +251,13 @@ def collect_vars(expr: Formula | Term, used_bv: set[Var] | None = None, used_bpt
     if used_bft is None:
         used_bft = set()
 
-    if isinstance(expr, Var):
+    if isinstance(expr, (Var, StructVar)):
         if expr in used_bv:
             return set(), set(), set(), set(), set(), set()
         else:
             return {expr}, set(), set(), set(), set(), set()
+    elif isinstance(expr, StructMemberField):
+        return collect_vars(expr.parent, used_bv, used_bpt, used_bft)
     elif isinstance(expr, PredTemplate):
         if expr in used_bpt:
             return set(), set(), set(), set(), set(), set()
@@ -280,7 +291,7 @@ def collect_vars(expr: Formula | Term, used_bv: set[Var] | None = None, used_bpt
         found_fv2, found_bv2, found_fpt2, found_bpt2, found_fft2, found_bft2 = collect_vars(expr.right, used_bv, used_bpt, used_bft)
         return found_fv1 | found_fv2, found_bv1 | found_bv2, found_fpt1 | found_fpt2, found_bpt1 | found_bpt2, found_fft1 | found_fft2, found_bft1 | found_bft2
     elif isinstance(expr, (Forall, Exists, ExistsUniq)):
-        if isinstance(expr.var, Var):
+        if isinstance(expr.var, (Var, StructVar)):
             found_fv, found_bv, found_fpt, found_bpt, found_fft, found_bft = collect_vars(expr.body, used_bv | {expr.var}, used_bpt, used_bft)
             found_bv.add(expr.var)
         elif isinstance(expr.var, PredTemplate):
@@ -316,7 +327,7 @@ class DefExpander:
     counter: dict[RefDefFunTerm | RefDefPred, int] = field(init=False, default_factory=dict[RefDefFunTerm | RefDefPred, int])
 
     def expand_defs_var_term(self, expr: VarTerm) -> VarTerm:
-        if isinstance(expr, (Var, RefDefCon)):
+        if isinstance(expr, (Var, StructVar, StructMemberField, RefDefCon)):
             return expr
         elif isinstance(expr, Compound):
             if isinstance(expr.fun, RefDefFunTerm):
@@ -412,7 +423,7 @@ def normalize_neg(expr: Formula) -> Formula:
     else:
         raise LogicError(f"Unexpected type: {type(expr)}")
 
-def fresh_name(item: Var | PredTemplate | FunTemplate, used_items: set[Var | PredTemplate | FunTemplate]) -> str:
+def fresh_name(item: Var | StructVar | PredTemplate | FunTemplate, used_items: set[Var | StructVar | PredTemplate | FunTemplate]) -> str:
     used_names = {item.name for item in used_items}
     if item.name not in used_names:
         return item.name
@@ -429,13 +440,16 @@ def fresh_name(item: Var | PredTemplate | FunTemplate, used_items: set[Var | Pre
         new_name = f"{base_name}_{i}"
     return new_name
 
-def fresh_var(var: Var, used_items: set[Var | PredTemplate | FunTemplate]) -> Var:
+def fresh_var(var: Var, used_items: set[Var | StructVar | PredTemplate | FunTemplate]) -> Var:
     return Var(fresh_name(var, used_items))
 
-def fresh_pred_tmpl(pred_tmpl: PredTemplate, used_items: set[Var | PredTemplate | FunTemplate]) -> PredTemplate:
+def fresh_struct_var(var: StructVar, used_items: set[Var | StructVar | PredTemplate | FunTemplate]) -> StructVar:
+    return StructVar(fresh_name(var, used_items), var.ref_struct)
+
+def fresh_pred_tmpl(pred_tmpl: PredTemplate, used_items: set[Var | StructVar | PredTemplate | FunTemplate]) -> PredTemplate:
     return PredTemplate(fresh_name(pred_tmpl, used_items), pred_tmpl.arity)
 
-def fresh_fun_tmpl(fun_tmpl: FunTemplate, used_items: set[Var | PredTemplate | FunTemplate]) -> FunTemplate:
+def fresh_fun_tmpl(fun_tmpl: FunTemplate, used_items: set[Var | StructVar | PredTemplate | FunTemplate]) -> FunTemplate:
     return FunTemplate(fresh_name(fun_tmpl, used_items), fun_tmpl.arity)
 
 @dataclass
@@ -459,8 +473,13 @@ class Substitutor:
         substituted = self._apply_substitute(expr, self.mapping[0])
         if substituted is not None:
             return substituted
-        if isinstance(expr, (Var, RefDefCon)):
+        if isinstance(expr, (Var, StructVar, RefDefCon)):
             return expr
+        elif isinstance(expr, StructMemberField):
+            new_parent = self.substitute_var_term(expr.parent)
+            if not isinstance(new_parent, (StructVar, StructMemberField)):
+                raise LogicError(f"Unexpected type: {type(new_parent)}")
+            return StructMemberField(new_parent, expr.struct_field, expr.ref_struct)
         elif isinstance(expr, Compound):
             return Compound(self.substitute_fun_term(expr.fun), tuple(self.substitute_term(arg) for arg in expr.args))
         else:
@@ -554,13 +573,17 @@ def beta_reduction_formula(formula: Formula) -> Formula:
         raise LogicError(f"Unexpected type: {type(formula)}")
 
 class AlphaRename:
-    def __init__(self, rename_map_var: dict[Var, Var], rename_map_pred_tmpl: dict[PredTemplate, PredTemplate], rename_map_fun_tmpl: dict[FunTemplate, FunTemplate]) -> None:
+    def __init__(self, rename_map_var: dict[Var, Var], rename_map_struct_var: dict[StructVar, StructVar], rename_map_pred_tmpl: dict[PredTemplate, PredTemplate], rename_map_fun_tmpl: dict[FunTemplate, FunTemplate]) -> None:
         self.rename_map_var = rename_map_var
+        self.rename_map_struct_var = rename_map_struct_var
         self.rename_map_pred_tmpl = rename_map_pred_tmpl
         self.rename_map_fun_tmpl = rename_map_fun_tmpl
 
     def alpha_rename_var(self, expr: Var) -> Var:
         return self.rename_map_var.get(expr, expr)
+
+    def alpha_rename_struct_var(self, expr: StructVar) -> StructVar:
+        return self.rename_map_struct_var.get(expr, expr)
 
     def alpha_rename_pred_tmpl(self, expr: PredTemplate) -> PredTemplate:
         return self.rename_map_pred_tmpl.get(expr, expr)
@@ -568,9 +591,11 @@ class AlphaRename:
     def alpha_rename_fun_tmpl(self, expr: FunTemplate) -> FunTemplate:
         return self.rename_map_fun_tmpl.get(expr, expr)
 
-    def alpha_rename_var_or_pred_tmpl_or_fun_tmpl(self, expr: Var | PredTemplate | FunTemplate) -> Var | PredTemplate | FunTemplate:
+    def alpha_rename_var_or_pred_tmpl_or_fun_tmpl(self, expr: Var | StructVar | PredTemplate | FunTemplate) -> Var | StructVar | PredTemplate | FunTemplate:
         if isinstance(expr, Var):
             return self.alpha_rename_var(expr)
+        elif isinstance(expr, StructVar):
+            return self.alpha_rename_struct_var(expr)
         elif isinstance(expr, PredTemplate):
             return self.alpha_rename_pred_tmpl(expr)
         elif isinstance(expr, FunTemplate):
@@ -581,6 +606,13 @@ class AlphaRename:
     def alpha_rename_var_term(self, expr: VarTerm) -> VarTerm:
         if isinstance(expr, Var):
             return self.alpha_rename_var(expr)
+        elif isinstance(expr, StructVar):
+            return self.alpha_rename_struct_var(expr)
+        elif isinstance(expr, StructMemberField):
+            new_parent = self.alpha_rename_var_term(expr.parent)
+            if not isinstance(new_parent, (StructVar, StructMemberField)):
+                raise LogicError(f"Unexpected type: {type(new_parent)}")
+            return StructMemberField(new_parent, expr.struct_field, expr.ref_struct)
         elif isinstance(expr, RefDefCon):
             return expr
         elif isinstance(expr, Compound):
@@ -633,13 +665,14 @@ class AlphaRename:
             raise LogicError(f"Unexpected type: {type(expr)}")
 
 def alpha_safe(expr: Formula | Term, mapping: Mapping[Term, Term]) -> AlphaRename:
-    items_to_substitute: set[Var | PredTemplate | FunTemplate] = set()
+    items_to_substitute: set[Var | StructVar | PredTemplate | FunTemplate] = set()
     for term in mapping.values():
         fv, bv, fpt, bpt, fft, bft = collect_vars(term)
         items_to_substitute.update(fv | bv | fpt | bpt | fft | bft)
     used_free_vars, used_bound_vars, used_free_pred_tmpls, used_bound_pred_tmpls, used_free_fun_tmpls, used_bound_fun_tmpls = collect_vars(expr)
     items_to_substitute.update(used_free_vars | used_free_pred_tmpls | used_free_fun_tmpls)
     rename_map_var: dict[Var, Var] = {}
+    rename_map_struct_var: dict[StructVar, StructVar] = {}
     rename_map_pred_tmpl: dict[PredTemplate, PredTemplate] = {}
     rename_map_fun_tmpl: dict[FunTemplate, FunTemplate] = {}
     for target in used_bound_vars | used_bound_pred_tmpls | used_bound_fun_tmpls:
@@ -647,6 +680,11 @@ def alpha_safe(expr: Formula | Term, mapping: Mapping[Term, Term]) -> AlphaRenam
             new_v = fresh_var(target, items_to_substitute)
             if new_v != target:
                 rename_map_var[target] = new_v
+            items_to_substitute.add(new_v)
+        elif isinstance(target, StructVar):
+            new_v = fresh_struct_var(target, items_to_substitute)
+            if new_v != target:
+                rename_map_struct_var[target] = new_v
             items_to_substitute.add(new_v)
         elif isinstance(target, PredTemplate):
             new_pt = fresh_pred_tmpl(target, items_to_substitute)
@@ -660,7 +698,7 @@ def alpha_safe(expr: Formula | Term, mapping: Mapping[Term, Term]) -> AlphaRenam
             items_to_substitute.add(new_ft)
         else:
             raise LogicError(f"Unexpected type: {type(target)}")
-    return AlphaRename(rename_map_var, rename_map_pred_tmpl, rename_map_fun_tmpl)
+    return AlphaRename(rename_map_var, rename_map_struct_var, rename_map_pred_tmpl, rename_map_fun_tmpl)
 
 def alpha_safe_var_term(expr: VarTerm, mapping: dict[Term, Term]) -> VarTerm:
     return alpha_safe(expr, mapping).alpha_rename_var_term(expr)
