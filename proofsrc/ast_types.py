@@ -418,6 +418,11 @@ class RefStructPred:
     name: str
 
 @dataclass(frozen=True)
+class StructMemberPred(PredTerm):
+    parent: "StructVar | StructMemberField"
+    struct_pred: RefStructPred
+
+@dataclass(frozen=True)
 class StructPred(Declaration):
     ref_struct: RefStruct
     ref: RefStructPred

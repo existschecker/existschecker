@@ -1,6 +1,6 @@
 from typing import Literal
 
-from ast_types import Term, Formula, Var, RefDefCon, RefDefFun, RefDefFunTerm, FunTemplate, FunLambda, Compound, RefEquality, RefPrimPred, RefDefPred, PredTemplate, PredLambda, AtomicFormula, Not, And, Or, Implies, Iff, Forall, Exists, ExistsUniq, Bottom, RefFact, FormatError, DeclarationContextNameSpace, PrimPred, DefPred, DefFun, DefFunTerm, DefCon, StructVar, StructMemberField
+from ast_types import Term, Formula, Var, RefDefCon, RefDefFun, RefDefFunTerm, FunTemplate, FunLambda, Compound, RefEquality, RefPrimPred, RefDefPred, PredTemplate, PredLambda, AtomicFormula, Not, And, Or, Implies, Iff, Forall, Exists, ExistsUniq, Bottom, RefFact, FormatError, DeclarationContextNameSpace, PrimPred, DefPred, DefFun, DefFunTerm, DefCon, StructVar, StructMemberField, StructMemberPred
 from logic_utils import flatten_op
 
 class ExprFormatter:
@@ -55,6 +55,8 @@ class ExprFormatter:
             return expr.name
         elif isinstance(expr, StructMemberField):
             return f"{self.pretty_term(expr.parent)}.{expr.struct_field.name}"
+        elif isinstance(expr, StructMemberPred):
+            return f"{self.pretty_term(expr.parent)}.{expr.struct_pred.name}"
         elif isinstance(expr, (RefEquality, RefPrimPred, RefDefPred, RefDefFun, RefDefFunTerm)):
             if self.mode == "source":
                 return expr.name
@@ -133,6 +135,9 @@ class ExprFormatter:
                     text = expr.pred.name
                 else:
                     text = f"{expr.pred.name}({",".join([self.pretty_term(arg) for arg in expr.args])})"
+                return text if self.__class__.FORMULA_PRECEDENCE["Symbol"] > parent_prec else f"({text})"
+            elif isinstance(expr.pred, StructMemberPred):
+                text = f"{self.pretty_term(expr.pred)}({','.join([self.pretty_term(arg) for arg in expr.args])})"
                 return text if self.__class__.FORMULA_PRECEDENCE["Symbol"] > parent_prec else f"({text})"
             else:
                 raise FormatError(f"Unexpected type: {type(expr.pred)}")
