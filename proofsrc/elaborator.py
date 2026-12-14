@@ -207,15 +207,6 @@ class Elaborator:
         return elaborated
 
     def elaborate_struct_constant(self, node: ResolvedStructCon) -> StructCon:
-        formula = self.decl.get_resolved_ast(ResolvedTheorem, node.ref_theorem.name).conclusion
-        if not isinstance(formula, ResolvedForall):
-            raise ElaborateError(node.ref_theorem, f"conclusion of {node.ref_theorem.name} is not a form of \\forall ...")
-        if not isinstance(formula.var, ResolvedStructVar):
-            raise ElaborateError(node.ref_theorem, f"conclusion of {node.ref_theorem.name} is not a form of \\forall x: X ...")
-        if formula.var.ref_struct.name != node.ref_struct.name:
-            raise ElaborateError(node.ref_theorem, f"conclusion of {node.ref_theorem.name} is not a form of \\forall x: {node.ref_struct.name} ...")
-        if not isinstance(formula.body, ResolvedExistsUniq):
-            raise ElaborateError(node.ref_theorem, f"conclusion of {node.ref_theorem.name} is not a form of \\forall x: {node.ref_struct.name} \\exists! y ...")
         ref_struct = RefStruct(node.ref_struct.name)
         self.add_node_to_token(ref_struct, node.ref_struct)
         ref = RefStructCon(node.ref.name)

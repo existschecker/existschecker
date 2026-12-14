@@ -156,6 +156,23 @@ class Checker:
         self.add_proofinfo(node, ProofInfo(ProofStatus.PASSED))
 
     def check_struct_constant(self, node: StructCon) -> None:
+        formula = self.decl.get_ast(Theorem, node.ref_theorem.name).conclusion
+        if not isinstance(formula, Forall):
+            self.add_lsp_error(node, f"conclusion of {node.ref_theorem.name} is not a form of \\forall ...")
+            self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED))
+            return
+        if not isinstance(formula.var, StructVar):
+            self.add_lsp_error(node, f"conclusion of {node.ref_theorem.name} is not a form of \\forall x: X ...")
+            self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED))
+            return
+        if formula.var.ref_struct.name != node.ref_struct.name:
+            self.add_lsp_error(node, f"conclusion of {node.ref_theorem.name} is not a form of \\forall x: {node.ref_struct.name} ...")
+            self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED))
+            return
+        if not isinstance(formula.body, ExistsUniq):
+            self.add_lsp_error(node, f"conclusion of {node.ref_theorem.name} is not a form of \\forall x: {node.ref_struct.name} \\exists! y ...")
+            self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED))
+            return
         self.add_proofinfo(node, ProofInfo(ProofStatus.PASSED))
 
     def check_control(self, node: Control, context: Context) -> Context:
