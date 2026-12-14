@@ -1,11 +1,11 @@
 from lsprotocol import types as lsp
 from pygls import uris
 from immutables import Map
-from ast_types import LexedUnit, Term, Declaration, PrimPred, Axiom, Theorem, DefPred, DefCon, DefFun, DefFunTerm, Equality, InvalidDeclaration, Formula, AtomicFormula, Not, And, Or, Implies, Iff, Forall, Exists, ExistsUniq, PredTemplate, Var, FunTemplate, RefEquality, Compound, RefPrimPred, RefDefPred, RefDefCon, RefDefFun, RefDefFunTerm, VarTerm, PredTerm, FunTerm, Control, Any, Assume, Divide, Some, Deny, Case, Contradict, Explode, Apply, Lift, Characterize, Invoke, Expand, Fold, Pad, Split, Connect, Substitute, Show, Assert, InvalidControl, RefAxiom, RefTheorem, RefDefConExist, RefDefConUniq, RefDefFunExist, RefDefFunUniq, RefFact, PredLambda, FunLambda, Bottom, Include, InvalidInclude, DeclarationContextNameSpace, RefStruct, Struct, RefStructCondition, StructVar, RefStructPred, StructPred, ElaboratedUnit, StructCon, RefStructCon, ContextError
+from ast_types import LexedUnit, Term, Declaration, PrimPred, Axiom, Theorem, DefPred, DefCon, DefFun, DefFunTerm, Equality, InvalidDeclaration, Formula, AtomicFormula, Not, And, Or, Implies, Iff, Forall, Exists, ExistsUniq, PredTemplate, Var, FunTemplate, RefEquality, Compound, RefPrimPred, RefDefPred, RefDefCon, RefDefFun, RefDefFunTerm, VarTerm, PredTerm, FunTerm, Control, Any, Assume, Divide, Some, Deny, Case, Contradict, Explode, Apply, Lift, Characterize, Invoke, Expand, Fold, Pad, Split, Connect, Substitute, Show, Assert, InvalidControl, RefAxiom, RefTheorem, RefDefConExist, RefDefConUniq, RefDefFunExist, RefDefFunUniq, RefFact, PredLambda, FunLambda, Bottom, Include, InvalidInclude, DeclarationContextNameSpace, RefStruct, Struct, RefStructCondition, RefStructMemberCondition, StructVar, RefStructField, StructMemberField, RefStructPred, StructPred, ElaboratedUnit, StructCon, RefStructCon, ContextError
 from resolved_ast_types import ResolvedTerm, ResolvedFormula, ResolvedVarTerm, ResolvedVar, ResolvedRefDefCon, ResolvedFunTerm, ResolvedRefDefFun, ResolvedRefDefFunTerm, ResolvedFunTemplate, ResolvedFunLambda, ResolvedCompound, ResolvedPredTerm, ResolvedRefEquality, ResolvedRefPrimPred, ResolvedRefDefPred, ResolvedPredTemplate, ResolvedPredLambda, ResolvedAtomicFormula, ResolvedNot, ResolvedAnd, ResolvedOr, ResolvedImplies, ResolvedIff, ResolvedForall, ResolvedExists, ResolvedExistsUniq, ResolvedBottom, ResolvedRefFact, ResolvedRefAxiom, ResolvedRefTheorem, ResolvedRefDefConExist, ResolvedRefDefConUniq, ResolvedRefDefFunExist, ResolvedRefDefFunUniq, ResolvedControl, ResolvedInvalidControl, ResolvedAssume, ResolvedAny, ResolvedCase, ResolvedDivide, ResolvedSome, ResolvedDeny, ResolvedContradict, ResolvedExplode, ResolvedApply, ResolvedLift, ResolvedCharacterize, ResolvedInvoke, ResolvedExpand, ResolvedFold, ResolvedPad, ResolvedSplit, ResolvedConnect, ResolvedSubstitute, ResolvedShow, ResolvedAssert, ResolvedDeclaration, ResolvedInvalidDeclaration, ResolvedPrimPred, ResolvedAxiom, ResolvedTheorem, ResolvedDefPred, ResolvedDefCon, ResolvedDefFun, ResolvedDefFunTerm, ResolvedEquality, ResolvedInclude, ResolvedInvalidInclude, ResolvedRefStruct, ResolvedStructVar, ResolvedStructMemberField, ResolvedRefStructCondition, ResolvedRefStructMemberCondition, ResolvedStruct, ResolvedStructPred, ResolvedStructMemberPred, ResolvedRefStructPred, ResolvedUnit, ResolvedStructCon, ResolvedRefStructCon
 from lexer import Token
-from logic_utils import Substitutor, DefExpander, strip_forall_vars, alpha_safe_formula, LogicError, beta_reduction_formula, mapping_adapter
-from decl_logic import make_formula_from_fact, DeclLogicError
+from logic_utils import Substitutor, LogicError, beta_reduction_formula
+from decl_logic import DeclLogicError
 
 class ElaborateError(Exception):
     def __init__(self, node: ResolvedDeclaration | ResolvedControl | ResolvedFormula | ResolvedTerm | ResolvedRefFact, msg: str) -> None:
@@ -315,12 +315,8 @@ class Elaborator:
                 self.add_node_to_token(control, node)
                 body = (control,)
             elif isinstance(item, ResolvedStructVar):
-                fields, conditions = self.collect_struct_members(item)
-                for condition in reversed(conditions.values()):
-                    control = Assume(condition, body)
-                    self.add_node_to_token(control, node)
-                    body = (control,)
-                control = Any(tuple(fields), body)
+                var = self.elaborate_struct_var(item)
+                control = Any((var,), body)
                 self.add_node_to_token(control, node)
                 body = (control,)
             elif isinstance(item, ResolvedPredTemplate):
@@ -393,72 +389,10 @@ class Elaborator:
 
     def elaborate_apply(self, node: ResolvedApply) -> tuple[Control, ...]:
         reference_or_formula = self.elaborate_reference_or_formula(node.fact)
-        struct_used = False
-        for term in node.terms:
-            if isinstance(term, ResolvedStructVar):
-                struct_used = True
-                break
-            elif isinstance(term, ResolvedStructMemberField) and term.ref_struct is not None:
-                struct_used = True
-                break
-        if not struct_used:
-            terms_or_none = [None if term is None else self.elaborate_term(term) for term in node.terms]
-            apply = Apply(node.invoke, reference_or_formula, tuple(terms_or_none))
-            self.add_node_to_token(apply, node)
-            return (apply,)
-        first = True
-        fact = reference_or_formula
-        controls: list[Control] = []
-        for term in node.terms:
-            if term is None:
-                raise ElaborateError(node, "Struct and None cannot be used together")
-            if isinstance(term, ResolvedStructVar):
-                terms, conditions = self.collect_struct_members(term)
-            elif isinstance(term, ResolvedStructMemberField):
-                if term.ref_struct is None:
-                    raise ElaborateError(term, "ref_struct is unknown")
-                terms, conditions = self.collect_struct_members(ResolvedStructVar(self.get_struct_access_name(term), term.ref_struct))
-            else:
-                terms = [self.elaborate_term(term)]
-                conditions = {}
-            if isinstance(fact, RefFact):
-                fact = make_formula_from_fact(fact, self.decl)
-            if isinstance(fact, AtomicFormula) and isinstance(fact.pred, RefDefPred):
-                fact = DefExpander([fact.pred], self.decl, {fact.pred: [1]}).expand_defs_formula(fact)
-            vars_, _ = strip_forall_vars(fact)
-            if len(vars_) < len(terms):
-                raise ElaborateError(node, f"{len(terms)} terms are given to {len(vars_)} forall vars")
-            apply = Apply("none", reference_or_formula if first else fact, tuple(terms + [None] * (len(vars_) - len(terms))))
-            first = False
-            self.add_node_to_token(apply, node)
-            controls.append(apply)
-            mapping: dict[Term, Term] = {}
-            for term in terms:
-                if not isinstance(fact, Forall):
-                    raise ElaborateError(node, f"Expected Forall, got {type(fact)}")
-                mapping[fact.var] = term
-                fact = fact.body
-            fact = alpha_safe_formula(fact, mapping)
-            fact = beta_reduction_formula(Substitutor(mapping_adapter(mapping)).substitute_formula(fact))
-            for _ in range(len(conditions)):
-                if not isinstance(fact, Implies):
-                    raise ElaborateError(node, f"Expected Implies, got {type(fact)}")
-                invoke = Invoke("none", fact)
-                self.add_node_to_token(invoke, node)
-                controls.append(invoke)
-                fact = fact.right
-        if node.invoke != "none":
-            if not isinstance(fact, (Implies, Iff)):
-                raise ElaborateError(node, f"Expected Implies of Iff, got {type(fact)}")
-            if node.invoke == "invoke":
-                invoke = Invoke("none", fact)
-            elif node.invoke == "invoke-rightward":
-                invoke = Invoke("rightward", fact)
-            else:
-                invoke = Invoke("leftward", fact)
-            self.add_node_to_token(invoke, node)
-            controls.append(invoke)
-        return tuple(controls)
+        terms_or_none = [None if term is None else self.elaborate_term(term) for term in node.terms]
+        apply = Apply(node.invoke, reference_or_formula, tuple(terms_or_none))
+        self.add_node_to_token(apply, node)
+        return (apply,)
 
     def elaborate_lift(self, node: ResolvedLift) -> tuple[Control, ...]:
         varterms: list[VarTerm | None] = []
@@ -615,10 +549,13 @@ class Elaborator:
             elif isinstance(node, ResolvedRefDefFunUniq):
                 elaborated = RefDefFunUniq(node.name, self.elaborate_refdeffun(node.parent))
             elif isinstance(node, ResolvedRefStructMemberCondition):
-                parent_name = self.get_struct_access_name(node.parent)
-                full_name = f"{parent_name}.{node.struct_condition.name}"
-                _, conditions = self.collect_struct_members(node.parent)
-                elaborated = conditions[RefStructCondition(full_name)]
+                parent = self.elaborate_var_term(node.parent)
+                if not isinstance(parent, (StructVar, StructMemberField)):
+                    raise ElaborateError(node.parent, f"Unexpected type {type(parent)}")
+                ref_cond = RefStructCondition(node.struct_condition.name)
+                self.add_node_to_token(ref_cond, node.struct_condition)
+                full_name = f"{self.get_struct_access_name(node.parent)}.{node.struct_condition.name}"
+                elaborated = RefStructMemberCondition(full_name, parent, ref_cond)
             else:
                 raise ElaborateError(node, f"Unexpected type {type(node)}")
             self.add_node_to_token(elaborated, node)
@@ -645,12 +582,8 @@ class Elaborator:
                 var = self.elaborate_var(node.var)
                 elaborated = Forall(var, body)
             elif isinstance(node.var, ResolvedStructVar):
-                fields, conditions = self.collect_struct_members(node.var)
-                elaborated = body
-                for condition in reversed(conditions.values()):
-                    elaborated = Implies(condition, elaborated)
-                for field in reversed(fields):
-                    elaborated = Forall(field, elaborated)
+                var = self.elaborate_struct_var(node.var)
+                elaborated = Forall(var, body)
             elif isinstance(node.var, ResolvedPredTemplate):
                 var = self.elaborate_pred_tmpl(node.var)
                 elaborated = Forall(var, body)
@@ -676,21 +609,7 @@ class Elaborator:
 
     def elaborate_atomic_formula(self, node: ResolvedAtomicFormula) -> Formula:
         if isinstance(node.pred, ResolvedStructMemberPred):
-            if isinstance(node.pred.parent, ResolvedStructVar):
-                ref_struct = node.pred.parent.ref_struct
-            elif isinstance(node.pred.parent, ResolvedStructMemberField):
-                if node.pred.parent.ref_struct is None:
-                    raise ElaborateError(node.pred.parent, "Parent is not a struct")
-                ref_struct = node.pred.parent.ref_struct
-            else:
-                raise ElaborateError(node.pred.parent, f"Unexpected type {type(node.pred.parent)}")
-            fields, _ = self.collect_struct_members(node.pred.parent)
-            prefix = self.get_struct_access_name(node.pred.parent)
-            mapping_field: dict[VarTerm, VarTerm] = {}
-            for field in fields:
-                if not field.name.startswith(prefix + "."):
-                    continue
-                mapping_field[Var(field.name[len(prefix) + 1:])] = field
+            ref_struct, mapping_field = self.build_struct_field_mapping(node.pred.parent)
             structpred = self.decl.get_ast(StructPred, f"{ref_struct.name}.{node.pred.struct_pred.name}")
             ref_args: list[VarTerm] = []
             for arg in node.args:
@@ -728,12 +647,24 @@ class Elaborator:
             args = [self.elaborate_term(arg) for arg in node.args]
             elaborated = Compound(fun, tuple(args))
         elif isinstance(node, ResolvedStructVar):
-            raise ElaborateError(node, f"Unexpected type {type(node)}")
+            return self.elaborate_struct_var(node)
         elif isinstance(node, ResolvedStructMemberField):
-            name = self.get_struct_access_name(node)
-            elaborated = Var(name)
+            parent = self.elaborate_var_term(node.parent)
+            if not isinstance(parent, (StructVar, StructMemberField)):
+                raise ElaborateError(node.parent, f"Unexpected type {type(parent)}")
+            ref_field = RefStructField(node.struct_field.name)
+            ref_struct = None if node.ref_struct is None else RefStruct(node.ref_struct.name)
+            elaborated = StructMemberField(parent, ref_field, ref_struct)
         else:
             raise ElaborateError(node, f"Unexpected type {type(node)}")
+        self.add_node_to_token(elaborated, node)
+        return elaborated
+
+    def elaborate_struct_var(self, node: ResolvedStructVar) -> StructVar:
+        ref_struct = RefStruct(node.ref_struct.name)
+        if id(node.ref_struct) in self.resolved_unit.resolved_node_to_token:
+            self.add_node_to_token(ref_struct, node.ref_struct)
+        elaborated = StructVar(node.name, ref_struct)
         self.add_node_to_token(elaborated, node)
         return elaborated
 
@@ -765,21 +696,7 @@ class Elaborator:
             body = self.elaborate_formula(node.body)
             elaborated = PredLambda(args, body)
         elif isinstance(node, ResolvedStructMemberPred):
-            if isinstance(node.parent, ResolvedStructVar):
-                ref_struct = node.parent.ref_struct
-            elif isinstance(node.parent, ResolvedStructMemberField):
-                if node.parent.ref_struct is None:
-                    raise ElaborateError(node.parent, "Parent is not a struct")
-                ref_struct = node.parent.ref_struct
-            else:
-                raise ElaborateError(node.parent, f"Unexpected type {type(node.parent)}")
-            fields, _ = self.collect_struct_members(node.parent)
-            prefix = self.get_struct_access_name(node.parent)
-            mapping_field: dict[VarTerm, VarTerm] = {}
-            for field in fields:
-                if not field.name.startswith(prefix + "."):
-                    continue
-                mapping_field[Var(field.name[len(prefix) + 1:])] = field
+            ref_struct, mapping_field = self.build_struct_field_mapping(node.parent)
             structpred = self.decl.get_ast(StructPred, f"{ref_struct.name}.{node.struct_pred.name}")
             formula = beta_reduction_formula(Substitutor((mapping_field, {}, {})).substitute_formula(structpred.formula))
             elaborated = PredLambda(tuple(structpred.args), formula)
@@ -789,6 +706,19 @@ class Elaborator:
             raise ElaborateError(node, f"Unexpected node type {type(node)}")
         self.add_node_to_token(elaborated, node)
         return elaborated
+
+    def build_struct_field_mapping(self, parent_node: ResolvedStructVar | ResolvedStructMemberField) -> tuple[RefStruct, dict[VarTerm, VarTerm]]:
+        parent = self.elaborate_var_term(parent_node)
+        if not isinstance(parent, (StructVar, StructMemberField)) or parent.ref_struct is None:
+            raise ElaborateError(parent_node, "Parent is not a struct")
+        struct = self.decl.get_ast(Struct, parent.ref_struct.name)
+        mapping: dict[VarTerm, VarTerm] = {}
+        for field in struct.fields:
+            if isinstance(field, Var):
+                mapping[field] = StructMemberField(parent, RefStructField(field.name), None)
+            else:
+                mapping[field] = StructMemberField(parent, RefStructField(field.name), field.ref_struct)
+        return parent.ref_struct, mapping
 
     def elaborate_fun_term(self, node: ResolvedFunTerm) -> FunTerm:
         if isinstance(node, ResolvedRefDefFun):
@@ -853,25 +783,3 @@ class Elaborator:
         fun_tmpl = FunTemplate(node.name, node.arity)
         self.add_node_to_token(fun_tmpl, node)
         return fun_tmpl
-
-    def collect_struct_members(self, var: ResolvedStructVar | ResolvedStructMemberField) -> tuple[list[Var], dict[RefStructCondition, Formula]]:
-        if isinstance(var, ResolvedStructVar):
-            struct = self.decl.get_ast(Struct, var.ref_struct.name)
-            fields: list[Var] = []
-            conditions = dict(struct.conditions)
-            for field in struct.fields:
-                if isinstance(field, Var):
-                    fields.append(field)
-                else:
-                    child_fields, child_conditions = self.collect_struct_members(ResolvedStructVar(field.name, ResolvedRefStruct(field.ref_struct.name)))
-                    fields.extend(child_fields)
-                    conditions.update(child_conditions)
-            full_fields = [Var(f"{var.name}.{field.name}") for field in fields]
-            full_conditions: dict[RefStructCondition, Formula] = {}
-            for ref, condition in conditions.items():
-                full_ref = RefStructCondition(f"{var.name}.{ref.name}")
-                mapping: dict[VarTerm, VarTerm] = {field: Var(f"{var.name}.{field.name}") for field in fields}
-                full_conditions[full_ref] = beta_reduction_formula(Substitutor((mapping, {}, {})).substitute_formula(condition))
-            return full_fields, full_conditions
-        else:
-            return self.collect_struct_members(var.parent)
