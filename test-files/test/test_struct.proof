@@ -295,3 +295,21 @@ theorem test22 \forall p: Subset (psubset(p.inX, p.inX)) {
     apply test21 for p.inX
   }
 }
+
+theorem test23 \forall p: Subset \forall z (in(z, p.X) \to in(z, p.Y)) {
+  any p: Subset {
+    apply test02 for p, _
+  }
+}
+
+theorem test24 \forall p: Subset \exists! x (equal(x, p.X)) {
+  any p: Subset {
+    any x' {
+      assume equal(x', p.X) {}
+    }
+    connect equal(p.X, p.X) \wedge \forall x' (equal(x', p.X) \to equal(x', p.X))
+    characterize for p.X conclude \exists! x (equal(x, p.X))
+  }
+}
+
+struct Subset constant first by test24
