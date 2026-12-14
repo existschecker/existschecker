@@ -8,7 +8,7 @@ from typing import Sequence
 from immutables import Map
 from dependency import DependencyResolver, DependencyResult
 from lexer import KEYWORDS, STRINGS, Token
-from ast_types import DeclarationUnit, Workspace, Declaration, Include, Control, Formula, Term, RefFact, FormatError, RenderError, Bottom, DeclarationContextNameSpace, RefStruct, RefStructCondition, StructVar, RefStructPred, Equality, PrimPred, DefPred, DefFunTerm, Var, PredTemplate, DefCon, DefFun, Struct, StructPred, LexedUnit, RefStructCon, ProofInfo
+from ast_types import DeclarationUnit, Workspace, Declaration, Include, Control, Formula, Term, RefFact, FormatError, RenderError, Bottom, DeclarationContextNameSpace, RefStruct, RefStructCondition, StructVar, RefStructPred, Equality, PrimPred, DefPred, DefFunTerm, Var, PredTemplate, DefCon, DefFun, Struct, StructPred, LexedUnit, RefStructCon, ProofInfo, StructCon
 from resolved_ast_types import ResolvedInclude, ResolvedDeclaration, ResolvedControl, ResolvedFormula, ResolvedTerm, ResolvedRefFact, ResolvedRefStruct, ResolvedRefStructField, ResolvedRefStructCondition, ResolvedStructVar, ResolvedRefEquality, ResolvedRefPrimPred, ResolvedRefDefPred, ResolvedRefDefCon, ResolvedRefDefFun, ResolvedRefDefFunTerm, ResolvedPredLambda, ResolvedFunLambda, ResolvedRefStructPred, ResolvedRefStructCon, ResolvedRefAxiom, ResolvedRefTheorem
 from splitter import split
 from to_html import Renderer
@@ -289,6 +289,14 @@ class Analyzer:
                     preds.append(unit.elaborated_unit.ast)
         return preds
 
+    def find_struct_constant(self, type_name: str, order: list[str]) -> list[StructCon]:
+        cons: list[StructCon] = []
+        for path in order:
+            for unit in self.old_workspace.file_units[path]:
+                if isinstance(unit.elaborated_unit.ast, StructCon) and unit.elaborated_unit.ast.name.startswith(f"{type_name}."):
+                    cons.append(unit.elaborated_unit.ast)
+        return cons
+
     def get_completion_expected(self, params: lsp.CompletionParams, source: str) -> list[tuple[str, lsp.CompletionItemKind]]:
         path = uris.to_fs_path(params.text_document.uri)
         if path is None:
@@ -341,6 +349,8 @@ class Analyzer:
                                     candidates.extend((condition.name, lsp.CompletionItemKind.Function) for condition in struct.conditions)
                                     preds = self.find_struct_predicate(type_name, order)
                                     candidates.extend((pred.ref.name, lsp.CompletionItemKind.Variable) for pred in preds)
+                                    cons = self.find_struct_constant(type_name, order)
+                                    candidates.extend((con.ref.name, lsp.CompletionItemKind.Constant) for con in cons)
                 else:
                     args = self.get_signature_help_args(e, path)
                     if e.call is None:

@@ -383,6 +383,19 @@ class ResolvedRefStructCon:
     name: str
 
 @dataclass(frozen=True)
+class ResolvedStructMemberCon(ResolvedVarTerm):
+    parent: ResolvedStructVar | ResolvedStructMemberField
+    struct_con: ResolvedRefStructCon
+
+@dataclass(frozen=True)
+class ResolvedRefStructMemberConExist(ResolvedRefFact):
+    parent: ResolvedStructMemberCon
+
+@dataclass(frozen=True)
+class ResolvedRefStructMemberConUniq(ResolvedRefFact):
+    parent: ResolvedStructMemberCon
+
+@dataclass(frozen=True)
 class ResolvedStructCon(ResolvedDeclaration):
     ref_struct: ResolvedRefStruct
     ref: ResolvedRefStructCon

@@ -1,4 +1,4 @@
-from ast_types import Or, Not, Forall, Exists, ExistsUniq, Implies, Iff, And, AtomicFormula, Compound, RefDefCon, Var, Bottom, Term, Formula, PredTemplate, PredLambda, VarTerm, PredTerm, FunTemplate, FunTerm, FunLambda, RefPrimPred, RefDefPred, RefDefFun, RefDefFunTerm, RefEquality, LogicError, DeclarationContextNameSpace, DefFunTerm, DefPred, StructVar, StructMemberField, StructMemberPred, StructPred, Struct, RefStructField
+from ast_types import Or, Not, Forall, Exists, ExistsUniq, Implies, Iff, And, AtomicFormula, Compound, RefDefCon, Var, Bottom, Term, Formula, PredTemplate, PredLambda, VarTerm, PredTerm, FunTemplate, FunTerm, FunLambda, RefPrimPred, RefDefPred, RefDefFun, RefDefFunTerm, RefEquality, LogicError, DeclarationContextNameSpace, DefFunTerm, DefPred, StructVar, StructMemberField, StructMemberPred, StructPred, Struct, RefStructField, StructMemberCon
 from copy import deepcopy
 from typing import Mapping, Sequence
 from dataclasses import dataclass, field
@@ -66,6 +66,11 @@ class AlphaEquiv:
                 and e1.ref_struct == e2.ref_struct
                 and self.alpha_equiv_var_term(e1.parent, e2.parent, env, depth + 1)
             )
+        elif isinstance(e1, StructMemberCon) and isinstance(e2, StructMemberCon):
+            result = (
+                e1.struct_con == e2.struct_con
+                and self.alpha_equiv_var_term(e1.parent, e2.parent, env, depth + 1)
+            )            
         elif isinstance(e1, RefDefCon) and isinstance(e2, RefDefCon):
             result = self.alpha_equiv_con(e1, e2, depth)
         elif isinstance(e1, Compound) and isinstance(e2, Compound):
@@ -258,7 +263,7 @@ def collect_vars(expr: Formula | Term, used_bv: set[Var | StructVar] | None = No
             return set(), set(), set(), set(), set(), set()
         else:
             return {expr}, set(), set(), set(), set(), set()
-    elif isinstance(expr, (StructMemberField, StructMemberPred)):
+    elif isinstance(expr, (StructMemberField, StructMemberPred, StructMemberCon)):
         return collect_vars(expr.parent, used_bv, used_bpt, used_bft)
     elif isinstance(expr, PredTemplate):
         if expr in used_bpt:
@@ -342,7 +347,7 @@ class DefExpander:
         return structpred, mapping
 
     def expand_defs_var_term(self, expr: VarTerm) -> VarTerm:
-        if isinstance(expr, (Var, StructVar, StructMemberField, RefDefCon)):
+        if isinstance(expr, (Var, StructVar, StructMemberField, StructMemberCon, RefDefCon)):
             return expr
         elif isinstance(expr, Compound):
             if isinstance(expr.fun, RefDefFunTerm):
@@ -510,6 +515,11 @@ class Substitutor:
             if not isinstance(new_parent, (StructVar, StructMemberField)):
                 raise LogicError(f"Unexpected type: {type(new_parent)}")
             return StructMemberField(new_parent, expr.struct_field, expr.ref_struct)
+        elif isinstance(expr, StructMemberCon):
+            new_parent = self.substitute_var_term(expr.parent)
+            if not isinstance(new_parent, (StructVar, StructMemberField)):
+                raise LogicError(f"Unexpected type: {type(new_parent)}")
+            return StructMemberCon(new_parent, expr.struct_con)
         elif isinstance(expr, Compound):
             return Compound(self.substitute_fun_term(expr.fun), tuple(self.substitute_term(arg) for arg in expr.args))
         else:
@@ -648,6 +658,11 @@ class AlphaRename:
             if not isinstance(new_parent, (StructVar, StructMemberField)):
                 raise LogicError(f"Unexpected type: {type(new_parent)}")
             return StructMemberField(new_parent, expr.struct_field, expr.ref_struct)
+        elif isinstance(expr, StructMemberCon):
+            new_parent = self.alpha_rename_var_term(expr.parent)
+            if not isinstance(new_parent, (StructVar, StructMemberField)):
+                raise LogicError(f"Unexpected type: {type(new_parent)}")
+            return StructMemberCon(new_parent, expr.struct_con)
         elif isinstance(expr, RefDefCon):
             return expr
         elif isinstance(expr, Compound):

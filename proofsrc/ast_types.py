@@ -434,6 +434,19 @@ class RefStructCon:
     name: str
 
 @dataclass(frozen=True)
+class StructMemberCon(VarTerm):
+    parent: "StructVar | StructMemberField"
+    struct_con: RefStructCon
+
+@dataclass(frozen=True)
+class RefStructMemberConExist(RefFact):
+    parent: StructMemberCon
+
+@dataclass(frozen=True)
+class RefStructMemberConUniq(RefFact):
+    parent: StructMemberCon
+
+@dataclass(frozen=True)
 class StructCon(Declaration):
     ref_struct: RefStruct
     ref: RefStructCon

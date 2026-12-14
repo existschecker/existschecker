@@ -8,6 +8,8 @@ from ast_types import (
     AtomicFormula,
     RefPrimPred,
     Var,
+    RefStructCon,
+    StructMemberCon
 )
 from formatter import ExprFormatter
 
@@ -31,3 +33,13 @@ def test_format_forall_struct_var():
     formula = Forall(p, AtomicFormula(RefPrimPred("in"), (Var("z"), p_x)))
 
     assert formatter.pretty_formula(formula) == "\\forall p: Subset (in( z , p.X ))"
+
+def test_format_struct_member_con():
+    formatter = ExprFormatter(DeclarationContextNameSpace.init())
+    s = RefStruct("Subset")
+    sp = RefStruct("SubsetPair")
+    p = StructVar("p", sp)
+    p_u = StructMemberField(p, RefStructField("u"), s)
+    p_u_first = StructMemberCon(p_u, RefStructCon("first"))
+
+    assert formatter.pretty_term(p_u_first) == "p.u.first"

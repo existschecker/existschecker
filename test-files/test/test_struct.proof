@@ -313,3 +313,47 @@ theorem test24 \forall p: Subset \exists! x (equal(x, p.X)) {
 }
 
 struct Subset constant first by test24
+
+theorem test25 \forall p: Subset (equal(p.first, p.X)) {
+  any p: Subset {
+    assert p.first.existence
+  }
+}
+
+theorem test26 \forall p: Subset \forall y (equal(y, p.X) \to equal(y, p.first)) {
+  any p: Subset, y {
+    assume equal(y, p.X) {
+      apply invoke p.first.uniqueness for y
+    }
+  }
+}
+
+theorem test27 \forall p: SubsetPair (equal(p.u.first, p.u.X)) {
+  any p: SubsetPair {
+    assert p.u.first.existence
+  }
+}
+
+theorem test28 \forall p: SubsetPair \forall y (equal(y, p.u.X) \to equal(y, p.u.first)) {
+  any p: SubsetPair, y {
+    assume equal(y, p.u.X) {
+      apply invoke p.u.first.uniqueness for y
+    }
+  }
+}
+
+theorem test29 \forall p: Subset \forall y (in(y, p.first) \to in(y, p.Y)) {
+  any p: Subset, y {
+    assume in(y, p.first) {
+      assert p.first.existence
+      substitute in(y, p.first) for p.first: p.X
+      apply invoke p.relation for y
+    }
+  }
+}
+
+theorem test30 \forall p: SubsetPair (equal(p.u.first, p.u.X)) {
+  any p: SubsetPair {
+    apply test25 for p.u
+  }
+}
