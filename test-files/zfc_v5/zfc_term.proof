@@ -1,0 +1,608 @@
+include "zfc_lang.proof"
+
+struct Lang predicate termclosed(T) as subset(var, T) \wedge subset(const, T) \wedge \forall n \forall f \forall t (in(n, rem(omega, emptyset)) \wedge in(f, fun) \wedge map(t, n, T) \wedge in(op(f, n), ar) \to in(op(f, t), T))
+
+struct Lang predicate termset(T) as termclosed(T) \wedge \forall S (termclosed(S) \to subset(T, S))
+
+struct Lang predicate termgenstep(X, Y) as \forall t (in(t, Y) \leftrightarrow in(t, X) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, fun) \wedge in(op(f, n), ar) \wedge map(s, n, X) \wedge equal(t, op(f, s))))
+
+theorem termgenstep_is_unique \forall lang: Lang \forall X \forall Y \forall Y' (lang.termgenstep(X, Y) \wedge lang.termgenstep(X, Y') \to equal(Y, Y')) {
+  any lang: Lang, X, Y, Y' {
+    assume lang.termgenstep(X, Y) \wedge lang.termgenstep(X, Y') {
+      apply invoke set_is_unique_for_predicate for \lambda^P t. in(t, X) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.ar) \wedge map(s, n, X) \wedge equal(t, op(f, s))), Y, Y'
+    }
+  }
+}
+
+theorem termgenstep_is_functional \forall lang: Lang (functional(lang.termgenstep)) {
+  any lang: Lang {
+    apply termgenstep_is_unique for lang, _, _, _
+    fold for functional conclude functional(lang.termgenstep)
+  }
+}
+
+theorem termgenstep_subset \forall lang: Lang \forall X \forall Y (lang.termgenstep(X, Y) \to subset(X, Y)) {
+  any lang: Lang, X, Y {
+    assume lang.termgenstep(X, Y) {
+      any t {
+        assume in(t, X) {
+          pad in(t, X) conclude in(t, X) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.ar) \wedge map(s, n, X) \wedge equal(t, op(f, s)))
+          apply invoke leftward lang.termgenstep(X, Y) for t
+        }
+      }
+      fold for subset conclude subset(X, Y)
+    }
+  }
+}
+
+theorem map_subset_codomain \forall s \forall n \forall X \forall Y (map(s, n, X) \wedge subset(X, Y) \to map(s, n, Y)) {
+  any s, n, X, Y {
+    assume map(s, n, X) \wedge subset(X, Y) {
+      split map(s, n, X) \wedge subset(X, Y)
+      split map(s, n, X)
+      connect subset(fran(s), X) \wedge subset(X, Y)
+      apply invoke subset_transivity for fran(s), X, Y
+      connect map(s, n, Y)
+    }
+  }
+}
+
+theorem termgenstep_exists \forall lang: Lang \forall X \exists Y (lang.termgenstep(X, Y)) {
+  any lang: Lang, X {
+    any f, Z, Z' {
+      assume \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.ar) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, op(f, s)), Z)) \wedge \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.ar) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, op(f, s)), Z')) {
+        split \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.ar) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, op(f, s)), Z)) \wedge \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.ar) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, op(f, s)), Z'))
+        some n, W such \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.ar) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, op(f, s)), Z)) {
+          split in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.ar) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, op(f, s)), Z)
+          some n', W' such \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.ar) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, op(f, s)), Z')) {
+            split in(n', rem(omega, emptyset)) \wedge in(op(f, n'), lang.ar) \wedge mapset(n', X, W') \wedge replacement(W', \lambda^P s, t. equal(t, op(f, s)), Z')
+            split 1 lang.condition11
+            split 2 fun(lang.ar)
+            connect in(op(f, n), lang.ar) \wedge in(op(f, n'), lang.ar)
+            apply invoke \forall x \forall y \forall y' (in(op(x, y), lang.ar) \wedge in(op(x, y'), lang.ar) \to equal(y, y')) for f, n, n'
+            substitute mapset(n', X, W') for n': n
+            connect mapset(n, X, W) \wedge mapset(n, X, W')
+            expand mapset(n, X, W) \wedge mapset(n, X, W') for mapset
+            apply invoke set_is_unique_for_predicate for \lambda^P s. map(s, n, X), W, W'
+            substitute replacement(W', \lambda^P s, t. equal(t, op(f, s)), Z') for W': W
+            connect replacement(W, \lambda^P s, t. equal(t, op(f, s)), Z) \wedge replacement(W, \lambda^P s, t. equal(t, op(f, s)), Z')
+            apply invoke replacement_is_unique for W, \lambda^P s, t. equal(t, op(f, s)), Z, Z'
+          }
+        }
+      }
+    }
+    fold for functional conclude functional(\lambda^P f, Z. \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.ar) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, op(f, s)), Z)))
+    apply invoke axiom_of_replacement for lang.fun, \lambda^P f, Z. \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.ar) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, op(f, s)), Z))
+    some H such \exists H (replacement(lang.fun, \lambda^P f, Z. \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.ar) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, op(f, s)), Z)), H)) {
+      any t {
+        assume in(t, fcup(X, fbigcup(H))) {
+          apply invoke rightward fcup_characterization for X, fbigcup(H), t
+          divide in(t, X) \vee in(t, fbigcup(H))
+            case in(t, X) {
+              pad in(t, X) conclude in(t, X) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.ar) \wedge map(s, n, X) \wedge equal(t, op(f, s)))
+            }
+            case in(t, fbigcup(H)) {
+              apply invoke rightward fbigcup_characterization for H, t
+              some Z such \exists Z (in(t, Z) \wedge in(Z, H)) {
+                split in(t, Z) \wedge in(Z, H)
+                apply invoke rightward replacement(lang.fun, \lambda^P f, Z. \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.ar) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, op(f, s)), Z)), H) for Z
+                some f such \exists f (in(f, lang.fun) \wedge \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.ar) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, op(f, s)), Z))) {
+                  split in(f, lang.fun) \wedge \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.ar) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, op(f, s)), Z))
+                  some n, W such \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.ar) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, op(f, s)), Z)) {
+                    split in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.ar) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, op(f, s)), Z)
+                    apply invoke rightward replacement(W, \lambda^P s, t. equal(t, op(f, s)), Z) for t
+                    some s such \exists s (in(s, W) \wedge equal(t, op(f, s))) {
+                      split in(s, W) \wedge equal(t, op(f, s))
+                      apply invoke rightward mapset(n, X, W) for s
+                      connect in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.ar) \wedge map(s, n, X) \wedge equal(t, op(f, s))
+                      lift for n, f, s conclude \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.ar) \wedge map(s, n, X) \wedge equal(t, op(f, s)))
+                      pad \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.ar) \wedge map(s, n, X) \wedge equal(t, op(f, s))) conclude in(t, X) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.ar) \wedge map(s, n, X) \wedge equal(t, op(f, s)))
+                    }
+                  }
+                }
+              }
+            }
+        }
+        assume in(t, X) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.ar) \wedge map(s, n, X) \wedge equal(t, op(f, s))) {
+          divide in(t, X) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.ar) \wedge map(s, n, X) \wedge equal(t, op(f, s)))
+            case in(t, X) {
+              pad in(t, X) conclude in(t, X) \vee in(t, fbigcup(H))
+              apply invoke leftward fcup_characterization for X, fbigcup(H), t
+            }
+            case \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.ar) \wedge map(s, n, X) \wedge equal(t, op(f, s))) {
+              some n, f, s such \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.ar) \wedge map(s, n, X) \wedge equal(t, op(f, s))) {
+                split in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.ar) \wedge map(s, n, X) \wedge equal(t, op(f, s))
+                apply invoke rightward rem.existence for omega, emptyset, n
+                split 1 in(n, omega) \wedge neq(n, emptyset)
+                apply invoke rightward omega.existence for n
+                apply invoke mapset_from_natural_exists for X, n
+                some W such \exists W (mapset(n, X, W)) {
+                  any s', t', t'' {
+                    assume equal(t', op(f, s')) \wedge equal(t'', op(f, s')) {
+                      split equal(t', op(f, s')) \wedge equal(t'', op(f, s'))
+                      substitute equal(t', op(f, s')) for op(f, s'): t''
+                    }
+                  }
+                  fold for functional conclude functional(\lambda^P s', t'. equal(t', op(f, s')))
+                  apply invoke axiom_of_replacement for W, \lambda^P s', t'. equal(t', op(f, s'))
+                  some Z such \exists Z (replacement(W, \lambda^P s', t'. equal(t', op(f, s')), Z)) {
+                    apply invoke leftward mapset(n, X, W) for s
+                    connect in(s, W) \wedge equal(t, op(f, s))
+                    lift for s conclude \exists s (in(s, W) \wedge equal(t, op(f, s)))
+                    apply invoke leftward replacement(W, \lambda^P s', t'. equal(t', op(f, s')), Z) for t
+                    connect in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.ar) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s', t'. equal(t', op(f, s')), Z)
+                    lift for n, W conclude \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.ar) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s', t'. equal(t', op(f, s')), Z))
+                    connect in(f, lang.fun) \wedge \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.ar) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s', t'. equal(t', op(f, s')), Z))
+                    lift for f conclude \exists f (in(f, lang.fun) \wedge \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.ar) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s', t'. equal(t', op(f, s')), Z)))
+                    apply invoke leftward replacement(lang.fun, \lambda^P f, Z. \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.ar) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, op(f, s)), Z)), H) for Z
+                    connect in(t, Z) \wedge in(Z, H)
+                    lift for Z conclude \exists Z (in(t, Z) \wedge in(Z, H))
+                    apply invoke leftward fbigcup_characterization for H, t
+                    pad in(t, fbigcup(H)) conclude in(t, X) \vee in(t, fbigcup(H))
+                    apply invoke leftward fcup_characterization for X, fbigcup(H), t
+                  }
+                }
+              }
+            }
+        }
+        connect in(t, fcup(X, fbigcup(H))) \leftrightarrow in(t, X) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.ar) \wedge map(s, n, X) \wedge equal(t, op(f, s)))
+      }
+      lift for fcup(X, fbigcup(H)) conclude \exists Y (lang.termgenstep(X, Y))
+    }
+  }
+}
+
+theorem piterate_termgenstep_monotonic \forall lang: Lang \forall a \forall b \forall Xa \forall Xb (natural(a) \wedge natural(b) \wedge (in(a, b) \vee equal(a, b)) \wedge piterate(lang.termgenstep, a, fcup(lang.var, lang.const), Xa) \wedge piterate(lang.termgenstep, b, fcup(lang.var, lang.const), Xb) \to subset(Xa, Xb)) {
+  any lang: Lang {
+    apply termgenstep_is_functional for lang
+    any a, Xa, Xb {
+      assume natural(a) \wedge (in(a, emptyset) \vee equal(a, emptyset)) \wedge piterate(lang.termgenstep, a, fcup(lang.var, lang.const), Xa) \wedge piterate(lang.termgenstep, emptyset, fcup(lang.var, lang.const), Xb) {
+        split natural(a) \wedge (in(a, emptyset) \vee equal(a, emptyset)) \wedge piterate(lang.termgenstep, a, fcup(lang.var, lang.const), Xa) \wedge piterate(lang.termgenstep, emptyset, fcup(lang.var, lang.const), Xb)
+        divide in(a, emptyset) \vee equal(a, emptyset)
+          case in(a, emptyset) {
+            apply emptyset.existence for a
+            contradict in(a, emptyset)
+            explode subset(Xa, Xb)
+          }
+          case equal(a, emptyset) {
+            substitute piterate(lang.termgenstep, a, fcup(lang.var, lang.const), Xa) for a: emptyset
+            apply invoke piterate_is_unique_base_step for lang.termgenstep, fcup(lang.var, lang.const), Xa
+            apply invoke piterate_is_unique_base_step for lang.termgenstep, fcup(lang.var, lang.const), Xb
+            substitute equal(Xa, fcup(lang.var, lang.const)) for fcup(lang.var, lang.const): Xb
+            apply invoke equal_implies_subset for Xa, Xb
+          }
+      }
+    }
+    any b {
+      assume natural(b) {
+        assume \forall a \forall Xa \forall Xb (natural(a) \wedge (in(a, b) \vee equal(a, b)) \wedge piterate(lang.termgenstep, a, fcup(lang.var, lang.const), Xa) \wedge piterate(lang.termgenstep, b, fcup(lang.var, lang.const), Xb) \to subset(Xa, Xb)) {
+          any a, Xa, Xb {
+            assume natural(a) \wedge (in(a, suc(b)) \vee equal(a, suc(b))) \wedge piterate(lang.termgenstep, a, fcup(lang.var, lang.const), Xa) \wedge piterate(lang.termgenstep, suc(b), fcup(lang.var, lang.const), Xb) {
+              split natural(a) \wedge (in(a, suc(b)) \vee equal(a, suc(b))) \wedge piterate(lang.termgenstep, a, fcup(lang.var, lang.const), Xa) \wedge piterate(lang.termgenstep, suc(b), fcup(lang.var, lang.const), Xb)
+              divide in(a, suc(b)) \vee equal(a, suc(b))
+                case in(a, suc(b)) {
+                  apply invoke rightward suc_characterization for b, a
+                  connect natural(b) \wedge piterate(lang.termgenstep, suc(b), fcup(lang.var, lang.const), Xb)
+                  apply invoke piterate_last_step for lang.termgenstep, b, fcup(lang.var, lang.const), Xb
+                  some Y such \exists Y (piterate(lang.termgenstep, b, fcup(lang.var, lang.const), Y) \wedge lang.termgenstep(Y, Xb)) {
+                    split piterate(lang.termgenstep, b, fcup(lang.var, lang.const), Y) \wedge lang.termgenstep(Y, Xb)
+                    connect natural(a) \wedge (in(a, b) \vee equal(a, b)) \wedge piterate(lang.termgenstep, a, fcup(lang.var, lang.const), Xa) \wedge piterate(lang.termgenstep, b, fcup(lang.var, lang.const), Y)
+                    apply invoke \forall a \forall Xa \forall Xb (natural(a) \wedge (in(a, b) \vee equal(a, b)) \wedge piterate(lang.termgenstep, a, fcup(lang.var, lang.const), Xa) \wedge piterate(lang.termgenstep, b, fcup(lang.var, lang.const), Xb) \to subset(Xa, Xb)) for a, Xa, Y
+                    apply invoke termgenstep_subset for lang, Y, Xb
+                    connect subset(Xa, Y) \wedge subset(Y, Xb)
+                    apply invoke subset_transivity for Xa, Y, Xb
+                  }
+                }
+                case equal(a, suc(b)) {
+                  substitute piterate(lang.termgenstep, a, fcup(lang.var, lang.const), Xa) for a: suc(b)
+                  apply invoke suc_of_natural_is_natural for b
+                  connect natural(suc(b)) \wedge functional(lang.termgenstep) \wedge piterate(lang.termgenstep, suc(b), fcup(lang.var, lang.const), Xa) \wedge piterate(lang.termgenstep, suc(b), fcup(lang.var, lang.const), Xb)
+                  apply invoke piterate_is_unique for lang.termgenstep, suc(b), fcup(lang.var, lang.const), Xa, Xb
+                  apply invoke equal_implies_subset for Xa, Xb
+                }
+            }
+          }
+        }
+      }
+    }
+    connect \forall a \forall Xa \forall Xb (natural(a) \wedge (in(a, emptyset) \vee equal(a, emptyset)) \wedge piterate(lang.termgenstep, a, fcup(lang.var, lang.const), Xa) \wedge piterate(lang.termgenstep, emptyset, fcup(lang.var, lang.const), Xb) \to subset(Xa, Xb)) \wedge \forall b (natural(b) \to (\forall a \forall Xa \forall Xb (natural(a) \wedge (in(a, b) \vee equal(a, b)) \wedge piterate(lang.termgenstep, a, fcup(lang.var, lang.const), Xa) \wedge piterate(lang.termgenstep, b, fcup(lang.var, lang.const), Xb) \to subset(Xa, Xb)) \to \forall a \forall Xa \forall Xb (natural(a) \wedge (in(a, suc(b)) \vee equal(a, suc(b))) \wedge piterate(lang.termgenstep, a, fcup(lang.var, lang.const), Xa) \wedge piterate(lang.termgenstep, suc(b), fcup(lang.var, lang.const), Xb) \to subset(Xa, Xb))))
+    apply invoke natural_induction for \lambda^P b. \forall a \forall Xa \forall Xb (natural(a) \wedge (in(a, b) \vee equal(a, b)) \wedge piterate(lang.termgenstep, a, fcup(lang.var, lang.const), Xa) \wedge piterate(lang.termgenstep, b, fcup(lang.var, lang.const), Xb) \to subset(Xa, Xb))
+    any a, b, Xa, Xb {
+      assume natural(a) \wedge natural(b) \wedge (in(a, b) \vee equal(a, b)) \wedge piterate(lang.termgenstep, a, fcup(lang.var, lang.const), Xa) \wedge piterate(lang.termgenstep, b, fcup(lang.var, lang.const), Xb) {
+        split natural(a) \wedge natural(b) \wedge (in(a, b) \vee equal(a, b)) \wedge piterate(lang.termgenstep, a, fcup(lang.var, lang.const), Xa) \wedge piterate(lang.termgenstep, b, fcup(lang.var, lang.const), Xb)
+        apply invoke \forall b (natural(b) \to \forall a \forall Xa \forall Xb (natural(a) \wedge (in(a, b) \vee equal(a, b)) \wedge piterate(lang.termgenstep, a, fcup(lang.var, lang.const), Xa) \wedge piterate(lang.termgenstep, b, fcup(lang.var, lang.const), Xb) \to subset(Xa, Xb))) for b
+        connect natural(a) \wedge (in(a, b) \vee equal(a, b)) \wedge piterate(lang.termgenstep, a, fcup(lang.var, lang.const), Xa) \wedge piterate(lang.termgenstep, b, fcup(lang.var, lang.const), Xb)
+        apply invoke \forall a \forall Xa \forall Xb (natural(a) \wedge (in(a, b) \vee equal(a, b)) \wedge piterate(lang.termgenstep, a, fcup(lang.var, lang.const), Xa) \wedge piterate(lang.termgenstep, b, fcup(lang.var, lang.const), Xb) \to subset(Xa, Xb)) for a, Xa, Xb
+      }
+    }
+  }
+}
+
+theorem map_into_termgen_union_factors \forall lang: Lang \forall T (\forall t (in(t, T) \leftrightarrow \exists m \exists X (natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge in(t, X))) \to \forall n (natural(n) \to \forall s (map(s, n, T) \to \exists m \exists X (natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge map(s, n, X))))) {
+  any lang: Lang, T {
+    assume \forall t (in(t, T) \leftrightarrow \exists m \exists X (natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge in(t, X))) {
+      any s {
+        assume map(s, emptyset, T) {
+          split map(s, emptyset, T)
+          split fun(s)
+          apply fdom.existence for s
+          substitute dom(s, fdom(s)) for fdom(s): emptyset
+          connect rel(s) \wedge dom(s, emptyset)
+          apply invoke rel_with_dom_emptyset_is_emptyset for s
+          assert emptyset_is_fun
+          assert dom_of_emptyset_is_emptyset
+          apply invoke fdom.uniqueness for emptyset, emptyset
+          assert ran_of_emptyset_is_emptyset
+          apply invoke fran.uniqueness for emptyset, emptyset
+          apply emptyset_is_subset_of_any_set for fcup(lang.var, lang.const)
+          substitute subset(emptyset, fcup(lang.var, lang.const)) for emptyset: fran(emptyset)
+          connect map(emptyset, emptyset, fcup(lang.var, lang.const))
+          substitute map(emptyset, emptyset, fcup(lang.var, lang.const)) for emptyset[1]: s
+          assert emptyset_is_natural
+          apply piterate_base_step for lang.termgenstep, fcup(lang.var, lang.const)
+          connect natural(emptyset) \wedge piterate(lang.termgenstep, emptyset, fcup(lang.var, lang.const), fcup(lang.var, lang.const)) \wedge map(s, emptyset, fcup(lang.var, lang.const))
+          lift for emptyset, fcup(lang.var, lang.const) conclude \exists m \exists X (natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge map(s, emptyset, X))
+        }
+      }
+      any n {
+        assume natural(n) {
+          assume \forall s (map(s, n, T) \to \exists m \exists X (natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge map(s, n, X))) {
+            any s {
+              assume map(s, suc(n), T) {
+                split map(s, suc(n), T)
+                apply fdom.existence for s
+                substitute dom(s, fdom(s)) for fdom(s): suc(n)
+                apply in_suc for n
+                apply invoke rightward dom(s, suc(n)) for n
+                some x such \exists x (in(op(n, x), s)) {
+                  apply invoke removing_op_fun for s, n, x
+                  connect fun(s) \wedge dom(s, suc(n)) \wedge in(op(n, x), s)
+                  apply invoke removing_op_dom for s, suc(n), n, x
+                  apply invoke natural_is_pirrefrel for n
+                  apply invoke rem_suc for n
+                  substitute dom(rem(s, op(n, x)), rem(suc(n), n)) for rem(suc(n), n): n
+                  apply invoke fdom.uniqueness for rem(s, op(n, x)), n
+                  any y {
+                    assume in(y, fran(rem(s, op(n, x)))) {
+                      apply fran.existence for rem(s, op(n, x))
+                      apply invoke rightward ran(rem(s, op(n, x)), fran(rem(s, op(n, x)))) for y
+                      some k such \exists k (in(op(k, y), rem(s, op(n, x)))) {
+                        apply invoke rightward rem.existence for s, op(n, x), op(k, y)
+                        split 1 in(op(k, y), s) \wedge neq(op(k, y), op(n, x))
+                        lift for k conclude \exists k (in(op(k, y), s))
+                        apply fran.existence for s
+                        apply invoke leftward ran(s, fran(s)) for y
+                        apply invoke subset(fran(s), T) for y
+                      }
+                    }
+                  }
+                  fold for subset conclude subset(fran(rem(s, op(n, x))), T)
+                  connect map(rem(s, op(n, x)), n, T)
+                  apply invoke \forall s (map(s, n, T) \to \exists m \exists X (natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge map(s, n, X))) for rem(s, op(n, x))
+                  some m1, X1 such \exists m \exists X (natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge map(rem(s, op(n, x)), n, X)) {
+                    split natural(m1) \wedge piterate(lang.termgenstep, m1, fcup(lang.var, lang.const), X1) \wedge map(rem(s, op(n, x)), n, X1)
+                    lift for n conclude \exists k (in(op(k, x), s))
+                    apply fran.existence for s
+                    apply invoke leftward ran(s, fran(s)) for x
+                    apply invoke subset(fran(s), T) for x
+                    apply invoke rightward \forall t (in(t, T) \leftrightarrow \exists m \exists X (natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge in(t, X))) for x
+                    some m2, X2 such \exists m \exists X (natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge in(x, X)) {
+                      split natural(m2) \wedge piterate(lang.termgenstep, m2, fcup(lang.var, lang.const), X2) \wedge in(x, X2)
+                      connect natural(m1) \wedge natural(m2)
+                      apply invoke natural_trichotomy_in for m1, m2
+                      divide in(m1, m2) \vee equal(m1, m2) \vee in(m2, m1)
+                        case in(m1, m2) {
+                          pad in(m1, m2) conclude in(m1, m2) \vee equal(m1, m2)
+                          connect natural(m1) \wedge natural(m2) \wedge (in(m1, m2) \vee equal(m1, m2)) \wedge piterate(lang.termgenstep, m1, fcup(lang.var, lang.const), X1) \wedge piterate(lang.termgenstep, m2, fcup(lang.var, lang.const), X2)
+                          apply invoke piterate_termgenstep_monotonic for lang, m1, m2, X1, X2
+                          connect map(rem(s, op(n, x)), n, X1) \wedge subset(X1, X2)
+                          apply invoke map_subset_codomain for rem(s, op(n, x)), n, X1, X2
+                          split map(rem(s, op(n, x)), n, X2)
+                          any y {
+                            assume in(y, fran(s)) {
+                              apply invoke rightward ran(s, fran(s)) for y
+                              some k such \exists k (in(op(k, y), s)) {
+                                apply law_of_excluded_middle for \lambda^P. equal(op(k, y), op(n, x))
+                                divide equal(op(k, y), op(n, x)) \vee neq(op(k, y), op(n, x))
+                                  case equal(op(k, y), op(n, x)) {
+                                    apply invoke op_characterization for k, y, n, x
+                                    split 2 equal(k, n) \wedge equal(y, x)
+                                    substitute in(x, X2) for x: y
+                                  }
+                                  case neq(op(k, y), op(n, x)) {
+                                    connect in(op(k, y), s) \wedge neq(op(k, y), op(n, x))
+                                    apply invoke leftward rem.existence for s, op(n, x), op(k, y)
+                                    lift for k conclude \exists k (in(op(k, y), rem(s, op(n, x))))
+                                    apply fran.existence for rem(s, op(n, x))
+                                    apply invoke leftward ran(rem(s, op(n, x)), fran(rem(s, op(n, x)))) for y
+                                    apply invoke subset(fran(rem(s, op(n, x))), X2) for y
+                                  }
+                              }
+                            }
+                          }
+                          fold for subset conclude subset(fran(s), X2)
+                          connect map(s, suc(n), X2)
+                          connect natural(m2) \wedge piterate(lang.termgenstep, m2, fcup(lang.var, lang.const), X2) \wedge map(s, suc(n), X2)
+                          lift for m2, X2 conclude \exists m \exists X (natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge map(s, suc(n), X))
+                        }
+                        case equal(m1, m2) {
+                          pad equal(m1, m2) conclude in(m1, m2) \vee equal(m1, m2)
+                          connect natural(m1) \wedge natural(m2) \wedge (in(m1, m2) \vee equal(m1, m2)) \wedge piterate(lang.termgenstep, m1, fcup(lang.var, lang.const), X1) \wedge piterate(lang.termgenstep, m2, fcup(lang.var, lang.const), X2)
+                          apply invoke piterate_termgenstep_monotonic for lang, m1, m2, X1, X2
+                          connect map(rem(s, op(n, x)), n, X1) \wedge subset(X1, X2)
+                          apply invoke map_subset_codomain for rem(s, op(n, x)), n, X1, X2
+                          split map(rem(s, op(n, x)), n, X2)
+                          any y {
+                            assume in(y, fran(s)) {
+                              apply invoke rightward ran(s, fran(s)) for y
+                              some k such \exists k (in(op(k, y), s)) {
+                                apply law_of_excluded_middle for \lambda^P. equal(op(k, y), op(n, x))
+                                divide equal(op(k, y), op(n, x)) \vee neq(op(k, y), op(n, x))
+                                  case equal(op(k, y), op(n, x)) {
+                                    apply invoke op_characterization for k, y, n, x
+                                    split 2 equal(k, n) \wedge equal(y, x)
+                                    substitute in(x, X2) for x: y
+                                  }
+                                  case neq(op(k, y), op(n, x)) {
+                                    connect in(op(k, y), s) \wedge neq(op(k, y), op(n, x))
+                                    apply invoke leftward rem.existence for s, op(n, x), op(k, y)
+                                    lift for k conclude \exists k (in(op(k, y), rem(s, op(n, x))))
+                                    apply fran.existence for rem(s, op(n, x))
+                                    apply invoke leftward ran(rem(s, op(n, x)), fran(rem(s, op(n, x)))) for y
+                                    apply invoke subset(fran(rem(s, op(n, x))), X2) for y
+                                  }
+                              }
+                            }
+                          }
+                          fold for subset conclude subset(fran(s), X2)
+                          connect map(s, suc(n), X2)
+                          connect natural(m2) \wedge piterate(lang.termgenstep, m2, fcup(lang.var, lang.const), X2) \wedge map(s, suc(n), X2)
+                          lift for m2, X2 conclude \exists m \exists X (natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge map(s, suc(n), X))
+                        }
+                        case in(m2, m1) {
+                          pad in(m2, m1) conclude in(m2, m1) \vee equal(m2, m1)
+                          connect natural(m2) \wedge natural(m1) \wedge (in(m2, m1) \vee equal(m2, m1)) \wedge piterate(lang.termgenstep, m2, fcup(lang.var, lang.const), X2) \wedge piterate(lang.termgenstep, m1, fcup(lang.var, lang.const), X1)
+                          apply invoke piterate_termgenstep_monotonic for lang, m2, m1, X2, X1
+                          apply invoke subset(X2, X1) for x
+                          split map(rem(s, op(n, x)), n, X1)
+                          any y {
+                            assume in(y, fran(s)) {
+                              apply invoke rightward ran(s, fran(s)) for y
+                              some k such \exists k (in(op(k, y), s)) {
+                                apply law_of_excluded_middle for \lambda^P. equal(op(k, y), op(n, x))
+                                divide equal(op(k, y), op(n, x)) \vee neq(op(k, y), op(n, x))
+                                  case equal(op(k, y), op(n, x)) {
+                                    apply invoke op_characterization for k, y, n, x
+                                    split 2 equal(k, n) \wedge equal(y, x)
+                                    substitute in(x, X1) for x: y
+                                  }
+                                  case neq(op(k, y), op(n, x)) {
+                                    connect in(op(k, y), s) \wedge neq(op(k, y), op(n, x))
+                                    apply invoke leftward rem.existence for s, op(n, x), op(k, y)
+                                    lift for k conclude \exists k (in(op(k, y), rem(s, op(n, x))))
+                                    apply fran.existence for rem(s, op(n, x))
+                                    apply invoke leftward ran(rem(s, op(n, x)), fran(rem(s, op(n, x)))) for y
+                                    apply invoke subset(fran(rem(s, op(n, x))), X1) for y
+                                  }
+                              }
+                            }
+                          }
+                          fold for subset conclude subset(fran(s), X1)
+                          connect map(s, suc(n), X1)
+                          connect natural(m1) \wedge piterate(lang.termgenstep, m1, fcup(lang.var, lang.const), X1) \wedge map(s, suc(n), X1)
+                          lift for m1, X1 conclude \exists m \exists X (natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge map(s, suc(n), X))
+                        }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+      connect \forall s (map(s, emptyset, T) \to \exists m \exists X (natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge map(s, emptyset, X))) \wedge \forall n (natural(n) \to (\forall s (map(s, n, T) \to \exists m \exists X (natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge map(s, n, X))) \to \forall s (map(s, suc(n), T) \to \exists m \exists X (natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge map(s, suc(n), X)))))
+      apply invoke natural_induction for \lambda^P n. \forall s (map(s, n, T) \to \exists m \exists X (natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge map(s, n, X)))
+    }
+  }
+}
+
+theorem piterate_termgenstep_subset_termclosed \forall lang: Lang \forall S (lang.termclosed(S) \to \forall m (natural(m) \to \forall X (piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \to subset(X, S)))) {
+  any lang: Lang, S {
+    assume lang.termclosed(S) {
+      split lang.termclosed(S)
+      any X {
+        assume piterate(lang.termgenstep, emptyset, fcup(lang.var, lang.const), X) {
+          apply invoke piterate_is_unique_base_step for lang.termgenstep, fcup(lang.var, lang.const), X
+          any t {
+            assume in(t, X) {
+              substitute in(t, X) for X: fcup(lang.var, lang.const)
+              apply invoke rightward fcup_characterization for lang.var, lang.const, t
+              divide in(t, lang.var) \vee in(t, lang.const)
+                case in(t, lang.var) {
+                  apply invoke subset(lang.var, S) for t
+                }
+                case in(t, lang.const) {
+                  apply invoke subset(lang.const, S) for t
+                }
+            }
+          }
+          fold for subset conclude subset(X, S)
+        }
+      }
+      any m {
+        assume natural(m) {
+          assume \forall X (piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \to subset(X, S)) {
+            any Y {
+              assume piterate(lang.termgenstep, suc(m), fcup(lang.var, lang.const), Y) {
+                connect natural(m) \wedge piterate(lang.termgenstep, suc(m), fcup(lang.var, lang.const), Y)
+                apply invoke piterate_last_step for lang.termgenstep, m, fcup(lang.var, lang.const), Y
+                some X such \exists X (piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge lang.termgenstep(X, Y)) {
+                  split piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge lang.termgenstep(X, Y)
+                  apply invoke \forall X (piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \to subset(X, S)) for X
+                  any t {
+                    assume in(t, Y) {
+                      apply invoke rightward lang.termgenstep(X, Y) for t
+                      divide in(t, X) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.ar) \wedge map(s, n, X) \wedge equal(t, op(f, s)))
+                        case in(t, X) {
+                          apply invoke subset(X, S) for t
+                        }
+                        case \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.ar) \wedge map(s, n, X) \wedge equal(t, op(f, s))) {
+                          some n, f, s such \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.ar) \wedge map(s, n, X) \wedge equal(t, op(f, s))) {
+                            split in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.ar) \wedge map(s, n, X) \wedge equal(t, op(f, s))
+                            connect map(s, n, X) \wedge subset(X, S)
+                            apply invoke map_subset_codomain for s, n, X, S
+                            connect in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge map(s, n, S) \wedge in(op(f, n), lang.ar)
+                            apply invoke \forall n \forall f \forall t (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge map(t, n, S) \wedge in(op(f, n), lang.ar) \to in(op(f, t), S)) for n, f, s
+                            substitute in(op(f, s), S) for op(f, s): t
+                          }
+                        }
+                    }
+                  }
+                  fold for subset conclude subset(Y, S)
+                }
+              }
+            }
+          }
+        }
+      }
+      connect \forall X (piterate(lang.termgenstep, emptyset, fcup(lang.var, lang.const), X) \to subset(X, S)) \wedge \forall m (natural(m) \to (\forall X (piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \to subset(X, S)) \to \forall X (piterate(lang.termgenstep, suc(m), fcup(lang.var, lang.const), X) \to subset(X, S))))
+      apply invoke natural_induction for \lambda^P m. \forall X (piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \to subset(X, S))
+    }
+  }
+}
+
+theorem termset_exists \forall lang: Lang \exists T (lang.termset(T)) {
+  any lang: Lang {
+    apply termgenstep_is_functional for lang
+    apply invoke set_of_piterate_exists for lang.termgenstep, fcup(lang.var, lang.const)
+    some U such \exists U \forall X (in(X, U) \leftrightarrow \exists m (natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X))) {
+      any t {
+        assume in(t, fbigcup(U)) {
+          apply invoke rightward fbigcup_characterization for U, t
+          some X such \exists X (in(t, X) \wedge in(X, U)) {
+            split in(t, X) \wedge in(X, U)
+            apply invoke rightward \forall X (in(X, U) \leftrightarrow \exists m (natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X))) for X
+            some m such \exists m (natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X)) {
+              split natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X)
+              connect natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge in(t, X)
+              lift for m, X conclude \exists m \exists X (natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge in(t, X))
+            }
+          }
+        }
+        assume \exists m \exists X (natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge in(t, X)) {
+          some m, X such \exists m \exists X (natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge in(t, X)) {
+            split natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge in(t, X)
+            connect natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X)
+            lift for m conclude \exists m (natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X))
+            apply invoke leftward \forall X (in(X, U) \leftrightarrow \exists m (natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X))) for X
+            connect in(t, X) \wedge in(X, U)
+            lift for X conclude \exists X (in(t, X) \wedge in(X, U))
+            apply invoke leftward fbigcup_characterization for U, t
+          }
+        }
+        connect in(t, fbigcup(U)) \leftrightarrow \exists m \exists X (natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge in(t, X))
+      }
+      assert emptyset_is_natural
+      apply piterate_base_step for lang.termgenstep, fcup(lang.var, lang.const)
+      any v {
+        assume in(v, lang.var) {
+          pad in(v, lang.var) conclude in(v, lang.var) \vee in(v, lang.const)
+          apply invoke leftward fcup_characterization for lang.var, lang.const, v
+          connect natural(emptyset) \wedge piterate(lang.termgenstep, emptyset, fcup(lang.var, lang.const), fcup(lang.var, lang.const)) \wedge in(v, fcup(lang.var, lang.const))
+          lift for emptyset, fcup(lang.var, lang.const) conclude \exists m \exists X (natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge in(v, X))
+          apply invoke leftward \forall t (in(t, fbigcup(U)) \leftrightarrow \exists m \exists X (natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge in(t, X))) for v
+        }
+      }
+      fold for subset conclude subset(lang.var, fbigcup(U))
+      any c {
+        assume in(c, lang.const) {
+          pad in(c, lang.const) conclude in(c, lang.var) \vee in(c, lang.const)
+          apply invoke leftward fcup_characterization for lang.var, lang.const, c
+          connect natural(emptyset) \wedge piterate(lang.termgenstep, emptyset, fcup(lang.var, lang.const), fcup(lang.var, lang.const)) \wedge in(c, fcup(lang.var, lang.const))
+          lift for emptyset, fcup(lang.var, lang.const) conclude \exists m \exists X (natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge in(c, X))
+          apply invoke leftward \forall t (in(t, fbigcup(U)) \leftrightarrow \exists m \exists X (natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge in(t, X))) for c
+        }
+      }
+      fold for subset conclude subset(lang.const, fbigcup(U))
+      apply invoke map_into_termgen_union_factors for lang, fbigcup(U)
+      any n, f, s {
+        assume in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge map(s, n, fbigcup(U)) \wedge in(op(f, n), lang.ar) {
+          split in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge map(s, n, fbigcup(U)) \wedge in(op(f, n), lang.ar)
+          apply invoke rightward rem.existence for omega, emptyset, n
+          split 1 in(n, omega) \wedge neq(n, emptyset)
+          apply invoke rightward omega.existence for n
+          apply invoke \forall n (natural(n) \to \forall s (map(s, n, fbigcup(U)) \to \exists m \exists X (natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge map(s, n, X)))) for n
+          apply invoke \forall s (map(s, n, fbigcup(U)) \to \exists m \exists X (natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge map(s, n, X))) for s
+          some m, X such \exists m \exists X (natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge map(s, n, X)) {
+            split natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge map(s, n, X)
+            apply termgenstep_exists for lang, X
+            some Y such \exists Y (lang.termgenstep(X, Y)) {
+              connect natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge lang.termgenstep(X, Y)
+              apply invoke piterate_induction_step for lang.termgenstep, m, fcup(lang.var, lang.const), X, Y
+              apply invoke suc_of_natural_is_natural for m
+              connect in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.ar) \wedge map(s, n, X) \wedge equal(op(f, s), op(f, s))
+              lift for n, f, s conclude \exists n \exists f \exists s' (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.ar) \wedge map(s', n, X) \wedge equal(op(f, s), op(f, s')))
+              pad \exists n \exists f \exists s' (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.ar) \wedge map(s', n, X) \wedge equal(op(f, s), op(f, s'))) conclude in(op(f, s), X) \vee \exists n \exists f \exists s' (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.ar) \wedge map(s', n, X) \wedge equal(op(f, s), op(f, s')))
+              apply invoke leftward lang.termgenstep(X, Y) for op(f, s)
+              connect natural(suc(m)) \wedge piterate(lang.termgenstep, suc(m), fcup(lang.var, lang.const), Y) \wedge in(op(f, s), Y)
+              lift for suc(m), Y conclude \exists m \exists X (natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge in(op(f, s), X))
+              apply invoke leftward \forall t (in(t, fbigcup(U)) \leftrightarrow \exists m \exists X (natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge in(t, X))) for op(f, s)
+            }
+          }
+        }
+      }
+      connect lang.termclosed(fbigcup(U))
+      any S {
+        assume lang.termclosed(S) {
+          apply invoke piterate_termgenstep_subset_termclosed for lang, S
+          any t {
+            assume in(t, fbigcup(U)) {
+              apply invoke rightward \forall t (in(t, fbigcup(U)) \leftrightarrow \exists m \exists X (natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge in(t, X))) for t
+              some m, X such \exists m \exists X (natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge in(t, X)) {
+                split natural(m) \wedge piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \wedge in(t, X)
+                apply invoke \forall m (natural(m) \to \forall X (piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \to subset(X, S))) for m
+                apply invoke \forall X (piterate(lang.termgenstep, m, fcup(lang.var, lang.const), X) \to subset(X, S)) for X
+                apply invoke subset(X, S) for t
+              }
+            }
+          }
+          fold for subset conclude subset(fbigcup(U), S)
+        }
+      }
+      connect lang.termset(fbigcup(U))
+      lift for fbigcup(U) conclude \exists T (lang.termset(T))
+    }
+  }
+}
+
+theorem termset_is_unique \forall lang: Lang \forall T \forall T' (lang.termset(T) \wedge lang.termset(T') \to equal(T, T')) {
+  any lang: Lang, T, T' {
+    assume lang.termset(T) \wedge lang.termset(T') {
+      split lang.termset(T) \wedge lang.termset(T')
+      split lang.termset(T)
+      split lang.termset(T')
+      apply invoke \forall S (lang.termclosed(S) \to subset(T, S)) for T'
+      apply invoke \forall S (lang.termclosed(S) \to subset(T', S)) for T
+      connect subset(T, T') \wedge subset(T', T)
+      apply invoke subset_antisymmetry for T, T'
+    }
+  }
+}
+
+theorem termset_exists_uniquely \forall lang: Lang \exists! T (lang.termset(T)) {
+  any lang: Lang {
+    apply termset_exists for lang
+    some T such \exists T (lang.termset(T)) {
+      any T' {
+        assume lang.termset(T') {
+          connect lang.termset(T') \wedge lang.termset(T)
+          apply invoke termset_is_unique for lang, T', T
+        }
+      }
+      connect lang.termset(T) \wedge \forall T' (lang.termset(T') \to equal(T', T))
+      characterize for T conclude \exists! T (lang.termset(T))
+    }
+  }
+}
+
+struct Lang constant terms by termset_exists_uniquely
