@@ -18,6 +18,8 @@ header { font-size: 0.9em; color: gray; margin-left: 1em; }
 .syntax-controls { font-weight:600; color:#c41a16; margin-right:0.3rem; }
 .semantic-function { color:#1e7f68; font-weight:600; margin-right:0.4rem; }
 .semantic-constant { color:#1e7f68; font-weight:600; margin-right:0.4rem; }
+.semantic-variable { color:#1e7f68; font-weight:600; margin-right:0.4rem; }
+.semantic-struct { color:#1e7f68; font-weight:600; margin-right:0.4rem; }
 .collapsed { display:none; }
 .jp-view { display: none; font-size: 0.95em; }
 .syntax-mode .jp-view { display: none; }

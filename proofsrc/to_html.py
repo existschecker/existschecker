@@ -1,6 +1,7 @@
 from datetime import datetime
 from html import escape
-from ast_types import PrimPred, Axiom, Theorem, DefPred, DefCon, DefFun, DefFunTerm, Equality, Any, Assume, Connect, Expand, Split, Apply, Invoke, Deny, Some, Contradict, Lift, Pad, Divide, Case, Explode, Characterize, Substitute, Show, AtomicFormula, Compound, Control, Declaration, Bottom, Formula, Term, Var, Include, Assert, Fold, PredTemplate, RefDefPred, RefDefFunTerm, InvalidDeclaration, InvalidControl, RefFact, RefEquality, RefPrimPred, RefDefCon, RefDefFun, RenderError, DeclarationContextNameSpace, ProofInfo, DeclarationUnit
+import re
+from ast_types import PrimPred, Axiom, Theorem, DefPred, DefCon, DefFun, DefFunTerm, Equality, Any, Assume, Connect, Expand, Split, Apply, Invoke, Deny, Some, Contradict, Lift, Pad, Divide, Case, Explode, Characterize, Substitute, Show, AtomicFormula, Compound, Control, Declaration, Bottom, Formula, Term, Var, Include, Assert, Fold, PredTemplate, RefDefPred, RefDefFunTerm, InvalidDeclaration, InvalidControl, RefFact, RefEquality, RefPrimPred, RefDefCon, RefDefFun, RenderError, DeclarationContextNameSpace, ProofInfo, DeclarationUnit, Struct, StructPred, StructCon, RefStruct, RefStructCondition, RefStructPred, RefStructCon, StructVar, StructSelf, StructMemberPred
 from svg import output_svg
 from typing import Sequence, Mapping, TypeVar
 from formatter import ExprFormatter
@@ -79,9 +80,13 @@ class Renderer:
         else:
             return keyword
 
-    def render_identifier(self, ref: RefFact | RefEquality | RefPrimPred | RefDefPred | RefDefCon | RefDefFun | RefDefFunTerm) -> str:
-        if isinstance(ref, RefFact):
+    def render_identifier(self, ref: RefFact | RefEquality | RefPrimPred | RefDefPred | RefDefCon | RefDefFun | RefDefFunTerm | RefStruct | RefStructCondition | RefStructPred | RefStructCon) -> str:
+        if isinstance(ref, (RefFact, RefStructCondition)):
             return f"<span class='semantic-function'>{escape(ref.name)}</span>"
+        elif isinstance(ref, RefStruct):
+            return f"<span class='semantic-struct'>{escape(ref.name)}</span>"
+        elif isinstance(ref, (RefStructPred, RefStructCon)):
+            return f"<span class='semantic-variable'>{escape(ref.name)}</span>"
         else:
             return f"<span class='semantic-constant'>{escape(ref.name)}</span>"
 
@@ -255,6 +260,86 @@ class Renderer:
                         self.render_tex(node.tex)]
         return header_parts, header_parts_jp, ""
 
+    def render_struct_field(self, field: Var | StructVar) -> str:
+        if isinstance(field, StructVar):
+            return f"{self.render_expr(field)}: {self.render_identifier(field.ref_struct)}"
+        else:
+            return self.render_expr(field)
+
+    @staticmethod
+    def natural_sort_key(name: str) -> list[int | str]:
+        return [int(part) if part.isdigit() else part for part in re.split(r"(\d+)", name)]
+
+    def render_struct(self, node: Struct):
+        header_parts = [self.toggle,
+                        self.render_keyword("struct"),
+                        self.render_identifier(node.ref)]
+        header_parts_jp = [self.toggle,
+                           self.render_keyword("構造体定義"),
+                           self.render_identifier(node.ref)]
+        fields_str = ", ".join(self.render_struct_field(field) for field in node.fields)
+        field_block = (
+            f"  <div class='block'><div class='block-header'>"
+            f"<div class='syntax-view'>{self.bullet} {self.render_keyword('field')} {fields_str}</div>"
+            f"<div class='jp-view'>{self.bullet} {self.render_keyword('フィールド')} {fields_str}</div>"
+            f"</div></div>"
+        )
+        cond_blocks: list[str] = []
+        for ref_cond, cond_formula in sorted(node.conditions.items(), key=lambda item: self.natural_sort_key(item[0].name)):
+            cond_name = self.render_identifier(ref_cond)
+            cond_expr = self.render_expr(cond_formula)
+            cond_blocks.append(
+                f"  <div class='block'><div class='block-header'>"
+                f"<div class='syntax-view'>{self.bullet} {cond_name}: {cond_expr}</div>"
+                f"<div class='jp-view'>{self.bullet} {cond_name}: {cond_expr}</div>"
+                f"</div></div>"
+            )
+        cond_section = (
+            f"  <div class='block'><div class='block-header'>"
+            f"<div class='syntax-view'>{self.toggle} {self.render_keyword('condition')}</div>"
+            f"<div class='jp-view'>{self.toggle} {self.render_keyword('条件')}</div>"
+            f"</div><div class='block-content'>{''.join(cond_blocks)}</div></div>"
+        )
+        body_html = field_block + cond_section
+        return header_parts, header_parts_jp, body_html
+
+    def render_structpred(self, node: StructPred):
+        pred_formula = AtomicFormula(StructMemberPred(StructSelf(node.ref_struct), node.ref), tuple(node.args))
+        header_parts = [self.bullet,
+                        self.render_keyword("struct"),
+                        self.render_identifier(node.ref_struct),
+                        self.render_keyword("predicate"),
+                        self.render_identifier(node.ref),
+                        self.render_expr(pred_formula),
+                        self.render_keyword("as"),
+                        self.render_expr(node.formula)]
+        header_parts_jp = [self.bullet,
+                           self.render_keyword("構造体述語定義"),
+                           self.render_identifier(node.ref_struct),
+                           self.render_identifier(node.ref),
+                           self.render_expr(pred_formula),
+                           "を",
+                           self.render_expr(node.formula),
+                           "により定める。"]
+        return header_parts, header_parts_jp, ""
+
+    def render_structcon(self, node: StructCon):
+        header_parts = [self.bullet,
+                        self.render_keyword("struct"),
+                        self.render_identifier(node.ref_struct),
+                        self.render_keyword("constant"),
+                        self.render_identifier(node.ref),
+                        self.render_keyword("by"),
+                        self.render_identifier(node.ref_theorem)]
+        header_parts_jp = [self.bullet,
+                           self.render_keyword("構造体定数定義"),
+                           self.render_identifier(node.ref_struct),
+                           self.render_identifier(node.ref),
+                           "存在と一意性は",
+                           self.render_identifier(node.ref_theorem),
+                           "により示された。"]
+        return header_parts, header_parts_jp, ""
+
     def render_invalid_declaration(self, node: InvalidDeclaration):
         header_parts = [self.bullet,
                         self.render_keyword(f"InvalidDeclaration")]
@@ -279,6 +364,12 @@ class Renderer:
             return self.render_deffunterm(node)
         elif isinstance(node, Equality):
             return self.render_equality(node)
+        elif isinstance(node, Struct):
+            return self.render_struct(node)
+        elif isinstance(node, StructPred):
+            return self.render_structpred(node)
+        elif isinstance(node, StructCon):
+            return self.render_structcon(node)
         elif isinstance(node, InvalidDeclaration):
             return self.render_invalid_declaration(node)
         else:

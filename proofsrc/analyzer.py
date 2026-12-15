@@ -29,6 +29,8 @@ HTML_TEMPLATE = """<!doctype html>
     .syntax-controls {{ color: #C586C0; }}
     .semantic-function {{ color: #DCDCAA; }}
     .semantic-constant {{ color: #4FC1FF; }}
+    .semantic-variable {{ color: #9CDCFE; }}
+    .semantic-struct {{ color: #4EC9B0; }}
     .statement {{ min-height: 1.5em; }}
     .status-icon {{ display: inline-block; min-width: 100px; background: rgba(128, 128, 128, 0.5); border-radius: 12px; text-align: center; }}
     table {{ width: 100%; }}
@@ -83,7 +85,35 @@ def render_expr_list(renderer: Renderer, formulas: Sequence[RefFact | Bottom | F
         return f"{e.__class__.__name__}: {e.msg}"
 
 def render_proofinfo(node: Include | Declaration | Control, decl: DeclarationContextNameSpace, proofs: Map[int, ProofInfo]) -> str:
-    if isinstance(node, Declaration):
+    if isinstance(node, Struct):
+        statement = render_statement(node, decl, proofs)
+        status = proofs.get(id(node), ProofInfo()).status
+        renderer = Renderer(decl, proofs)
+        fields_parts: list[str] = []
+        for field in node.fields:
+            try:
+                fields_parts.append(renderer.render_struct_field(field))
+            except (FormatError, RenderError) as e:
+                fields_parts.append(f"{e.__class__.__name__}: {e.msg}")
+        fields_html = ", ".join(fields_parts)
+        rows = [f'    <tr class="block"><td>field</td><td>{fields_html}</td></tr>']
+        for ref_cond, cond_formula in sorted(node.conditions.items(), key=lambda item: Renderer.natural_sort_key(item[0].name)):
+            cond_name = renderer.render_identifier(ref_cond)
+            try:
+                cond_expr = renderer.render_expr(cond_formula)
+            except (FormatError, RenderError) as e:
+                cond_expr = f"{e.__class__.__name__}: {e.msg}"
+            rows.append(f'    <tr class="current"><td>{cond_name}</td><td>{cond_expr}</td></tr>')
+        rows_html = "\n".join(rows)
+        return f"""<div class="statement">
+    <span class="status-icon">{status}</span>
+    {statement}
+</div>
+<table>
+{rows_html}
+</table>
+"""
+    elif isinstance(node, Declaration):
         statement = render_statement(node, decl, proofs)
         status = proofs.get(id(node), ProofInfo()).status
         return f"""<div class="statement">

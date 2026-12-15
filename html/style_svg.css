@@ -15,6 +15,8 @@ header { font-size: 0.9em; color: gray; margin-left: 1em; }
 .syntax-controls { color:#c41a16; margin-right:0.3rem; font-size: 1.0em; line-height: 2.0em; }
 .semantic-function { color:#1e7f68; margin-right:0.4rem; font-size: 1.0em; line-height: 2.0em; }
 .semantic-constant { color:#1e7f68; margin-right:0.4rem; font-size: 1.0em; line-height: 2.0em; }
+.semantic-variable { color:#1e7f68; margin-right:0.4rem; font-size: 1.0em; line-height: 2.0em; }
+.semantic-struct { color:#1e7f68; margin-right:0.4rem; font-size: 1.0em; line-height: 2.0em; }
 #infoPanel img { vertical-align: middle; }
 .collapsed { display:none; }
 .jp-view { display: none; font-size: 0.95em; }
