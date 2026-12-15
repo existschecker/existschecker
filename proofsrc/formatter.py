@@ -1,6 +1,6 @@
 from typing import Literal
 
-from ast_types import Term, Formula, Var, RefDefCon, RefDefFun, RefDefFunTerm, FunTemplate, FunLambda, Compound, RefEquality, RefPrimPred, RefDefPred, PredTemplate, PredLambda, AtomicFormula, Not, And, Or, Implies, Iff, Forall, Exists, ExistsUniq, Bottom, RefFact, FormatError, DeclarationContextNameSpace, PrimPred, DefPred, DefFun, DefFunTerm, DefCon, StructVar, StructMemberField, StructMemberPred, StructMemberCon, StructSelf
+from ast_types import Term, Formula, Var, RefDefCon, RefDefConTerm, RefDefFun, RefDefFunTerm, FunTemplate, FunLambda, Compound, RefEquality, RefPrimPred, RefDefPred, PredTemplate, PredLambda, AtomicFormula, Not, And, Or, Implies, Iff, Forall, Exists, ExistsUniq, Bottom, RefFact, FormatError, DeclarationContextNameSpace, PrimPred, DefPred, DefFun, DefFunTerm, DefCon, DefConTerm, StructVar, StructMemberField, StructMemberPred, StructMemberCon, StructSelf
 from logic_utils import flatten_op
 
 class ExprFormatter:
@@ -74,6 +74,13 @@ class ExprFormatter:
             return expr.name
         elif isinstance(expr, RefDefCon):
             fragments = self.decl.get_ast(DefCon, expr.name).tex
+            if len(fragments) != 1:
+                raise FormatError("arity is different")
+            return fragments[0]
+        elif isinstance(expr, RefDefConTerm):
+            if self.mode == "source":
+                return expr.name
+            fragments = self.decl.get_ast(DefConTerm, expr.name).tex
             if len(fragments) != 1:
                 raise FormatError("arity is different")
             return fragments[0]

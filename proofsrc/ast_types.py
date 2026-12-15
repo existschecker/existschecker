@@ -58,6 +58,10 @@ class RefDefCon(VarTerm):
     name: str
 
 @dataclass(frozen=True)
+class RefDefConTerm(VarTerm):
+    name: str
+
+@dataclass(frozen=True)
 class FunTerm(Term):
     pass
 
@@ -284,13 +288,13 @@ class Invoke(Control):
 @dataclass(frozen=True)
 class Expand(Control):
     fact: RefFact | Formula
-    refs: tuple[RefDefFunTerm | RefDefPred, ...]
-    indexes: Map[RefDefFunTerm | RefDefPred, tuple[int, ...]]
+    refs: tuple[RefDefConTerm | RefDefFunTerm | RefDefPred, ...]
+    indexes: Map[RefDefConTerm | RefDefFunTerm | RefDefPred, tuple[int, ...]]
 
 @dataclass(frozen=True)
 class Fold(Control):
-    refs: tuple[RefDefFunTerm | RefDefPred, ...]
-    indexes: Map[RefDefFunTerm | RefDefPred, tuple[int, ...]]
+    refs: tuple[RefDefConTerm | RefDefFunTerm | RefDefPred, ...]
+    indexes: Map[RefDefConTerm | RefDefFunTerm | RefDefPred, tuple[int, ...]]
     conclusion: Formula
 
 @dataclass(frozen=True)
@@ -359,6 +363,12 @@ class DefPred(Declaration):
 class DefCon(Declaration):
     ref: RefDefCon
     ref_theorem: RefTheorem
+    tex: tuple[str, ...]
+
+@dataclass(frozen=True)
+class DefConTerm(Declaration):
+    ref: RefDefConTerm
+    varterm: VarTerm
     tex: tuple[str, ...]
 
 @dataclass(frozen=True)
@@ -643,7 +653,7 @@ class Workspace:
     def get_decl_def(self, name: str, order: list[str]) -> Token | None:
         for path in order:
             for unit in self.file_units[path]:
-                if isinstance(unit.elaborated_unit.ast, (Equality, PrimPred, Axiom, Theorem, DefPred, DefCon, DefFun, DefFunTerm, Struct)) and name == unit.elaborated_unit.ast.name:
+                if isinstance(unit.elaborated_unit.ast, (Equality, PrimPred, Axiom, Theorem, DefPred, DefCon, DefConTerm, DefFun, DefFunTerm, Struct)) and name == unit.elaborated_unit.ast.name:
                     return unit.elaborated_unit.node_to_token[id(unit.elaborated_unit.ast.ref)][0]
         return None
 
@@ -659,7 +669,7 @@ class Workspace:
         def_unit = None
         for path in order:
             for unit in self.file_units[path]:
-                if isinstance(unit.elaborated_unit.ast, (Equality, PrimPred, Axiom, Theorem, DefPred, DefCon, DefFun, DefFunTerm, Struct, StructPred, StructCon)) and def_unit_name == unit.elaborated_unit.ast.name:
+                if isinstance(unit.elaborated_unit.ast, (Equality, PrimPred, Axiom, Theorem, DefPred, DefCon, DefConTerm, DefFun, DefFunTerm, Struct, StructPred, StructCon)) and def_unit_name == unit.elaborated_unit.ast.name:
                     def_unit = unit
         if def_unit is None:
             return None

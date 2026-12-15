@@ -25,6 +25,10 @@ class ResolvedRefDefCon(ResolvedVarTerm):
     name: str
 
 @dataclass(frozen=True)
+class ResolvedRefDefConTerm(ResolvedVarTerm):
+    name: str
+
+@dataclass(frozen=True)
 class ResolvedFunTerm(ResolvedTerm):
     pass
 
@@ -224,13 +228,13 @@ class ResolvedInvoke(ResolvedControl):
 @dataclass(frozen=True)
 class ResolvedExpand(ResolvedControl):
     fact: ResolvedRefFact | ResolvedFormula
-    refs: tuple[ResolvedRefDefFunTerm | ResolvedRefDefPred, ...]
-    indexes: Map[ResolvedRefDefFunTerm | ResolvedRefDefPred, tuple[int, ...]]
+    refs: tuple[ResolvedRefDefConTerm | ResolvedRefDefFunTerm | ResolvedRefDefPred, ...]
+    indexes: Map[ResolvedRefDefConTerm | ResolvedRefDefFunTerm | ResolvedRefDefPred, tuple[int, ...]]
 
 @dataclass(frozen=True)
 class ResolvedFold(ResolvedControl):
-    refs: tuple[ResolvedRefDefFunTerm | ResolvedRefDefPred, ...]
-    indexes: Map[ResolvedRefDefFunTerm | ResolvedRefDefPred, tuple[int, ...]]
+    refs: tuple[ResolvedRefDefConTerm | ResolvedRefDefFunTerm | ResolvedRefDefPred, ...]
+    indexes: Map[ResolvedRefDefConTerm | ResolvedRefDefFunTerm | ResolvedRefDefPred, tuple[int, ...]]
     conclusion: ResolvedFormula
 
 @dataclass(frozen=True)
@@ -299,6 +303,12 @@ class ResolvedDefPred(ResolvedDeclaration):
 class ResolvedDefCon(ResolvedDeclaration):
     ref: ResolvedRefDefCon
     ref_theorem: ResolvedRefTheorem
+    tex: tuple[str, ...]
+
+@dataclass(frozen=True)
+class ResolvedDefConTerm(ResolvedDeclaration):
+    ref: ResolvedRefDefConTerm
+    varterm: ResolvedVarTerm
     tex: tuple[str, ...]
 
 @dataclass(frozen=True)

@@ -1,5 +1,5 @@
 from ast_types import LexedUnit, ContextError, ParseError
-from parsed_ast_types import ParsedExpr, ParsedIdent, ParsedIdentArgs, ParsedFunTemplate, ParsedFunLambda, ParsedPredTemplate, ParsedPredLambda, ParsedNot, ParsedAnd, ParsedOr, ParsedImplies, ParsedIff, ParsedForall, ParsedExists, ParsedExistsUniq, ParsedBottom, ParsedControl, ParsedInvalidControl, ParsedAny, ParsedAssume, ParsedDivide, ParsedSome, ParsedDeny, ParsedContradict, ParsedCase, ParsedExplode, ParsedApply, ParsedLift, ParsedCharacterize, ParsedInvoke, ParsedExpand, ParsedFold, ParsedPad, ParsedSplit, ParsedConnect, ParsedSubstitute, ParsedShow, ParsedAssert, ParsedDeclaration, ParsedInvalidDeclaration, ParsedPrimPred, ParsedAxiom, ParsedTheorem, ParsedDefPred, ParsedDefCon, ParsedDefFun, ParsedDefFunTerm, ParsedEquality, ParsedInclude, ParsedInvalidInclude, ParsedUnit, ParsedStruct, ParsedTypedIdent, ParsedAccess, ParsedStructPred, ParsedCall, ParsedStructCon, ParsedExistence, ParsedUniqueness
+from parsed_ast_types import ParsedExpr, ParsedIdent, ParsedIdentArgs, ParsedFunTemplate, ParsedFunLambda, ParsedPredTemplate, ParsedPredLambda, ParsedNot, ParsedAnd, ParsedOr, ParsedImplies, ParsedIff, ParsedForall, ParsedExists, ParsedExistsUniq, ParsedBottom, ParsedControl, ParsedInvalidControl, ParsedAny, ParsedAssume, ParsedDivide, ParsedSome, ParsedDeny, ParsedContradict, ParsedCase, ParsedExplode, ParsedApply, ParsedLift, ParsedCharacterize, ParsedInvoke, ParsedExpand, ParsedFold, ParsedPad, ParsedSplit, ParsedConnect, ParsedSubstitute, ParsedShow, ParsedAssert, ParsedDeclaration, ParsedInvalidDeclaration, ParsedPrimPred, ParsedAxiom, ParsedTheorem, ParsedDefPred, ParsedDefCon, ParsedDefConTerm, ParsedDefFun, ParsedDefFunTerm, ParsedEquality, ParsedInclude, ParsedInvalidInclude, ParsedUnit, ParsedStruct, ParsedTypedIdent, ParsedAccess, ParsedStructPred, ParsedCall, ParsedStructCon, ParsedExistence, ParsedUniqueness
 from lexer import Token
 from token_stream import TokenStream, TokenStreamError
 from immutables import Map
@@ -142,13 +142,13 @@ class Parser:
         logger.debug(f"[theorem] {name}")
         return theorem
 
-    def parse_definition(self) -> ParsedDefPred | ParsedDefCon | ParsedDefFun | ParsedDefFunTerm:
+    def parse_definition(self) -> ParsedDefPred | ParsedDefCon | ParsedDefConTerm | ParsedDefFun | ParsedDefFunTerm:
         start_token = self.stream.consume("DEFINITION")
         tok = self.stream.peek()
         if tok.type == "PREDICATE":
             return self.parse_defpred(start_token)
         elif tok.type == "CONSTANT":
-            return self.parse_defcon(start_token)
+            return self.parse_defcon_or_defconterm(start_token)
         elif tok.type == "FUNCTION":
             return self.parse_deffun_or_deffunterm(start_token)
         else:
@@ -177,9 +177,17 @@ class Parser:
         logger.debug(f"[defpred] {name}")
         return defpred
 
-    def parse_defcon(self, start_token: Token) -> ParsedDefCon:
+    def parse_defcon_or_defconterm(self, start_token: Token) -> ParsedDefCon | ParsedDefConTerm:
         self.stream.consume("CONSTANT")
         name_token = self.stream.consume("IDENT")
+        if self.stream.peek().type == "BY":
+            return self.parse_defcon(start_token, name_token)
+        elif self.stream.peek().type == "AS":
+            return self.parse_defconterm(start_token, name_token)
+        else:
+            raise ParseError(self.stream.peek(), f"by or as is required after constant {name_token.value}")
+
+    def parse_defcon(self, start_token: Token, name_token: Token) -> ParsedDefCon:
         name = name_token.value
         ref = ParsedIdent(name)
         self.add_node_to_token(ref, name_token, name_token)
@@ -193,6 +201,18 @@ class Parser:
         self.add_node_to_token(defcon, start_token, self.stream.last_token)
         logger.debug(f"[defcon] {name}")
         return defcon
+
+    def parse_defconterm(self, start_token: Token, name_token: Token) -> ParsedDefConTerm:
+        name = name_token.value
+        ref = ParsedIdent(name)
+        self.add_node_to_token(ref, name_token, name_token)
+        self.stream.consume("AS")
+        term = self.parse_term()
+        tex = self.parse_tex()
+        defconterm = ParsedDefConTerm(name=name, ref=ref, varterm=term, tex=tex)
+        self.add_node_to_token(defconterm, start_token, self.stream.last_token)
+        logger.debug(f"[defconterm] {name}")
+        return defconterm
 
     def parse_deffun_or_deffunterm(self, start_token: Token) -> ParsedDefFun | ParsedDefFunTerm:
         self.stream.consume("FUNCTION")

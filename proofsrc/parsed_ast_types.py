@@ -252,6 +252,12 @@ class ParsedDefCon(ParsedDeclaration):
     tex: tuple[str, ...]
 
 @dataclass(frozen=True)
+class ParsedDefConTerm(ParsedDeclaration):
+    ref: ParsedIdent
+    varterm: ParsedExpr
+    tex: tuple[str, ...]
+
+@dataclass(frozen=True)
 class ParsedDefFun(ParsedDeclaration):
     ref: ParsedIdent
     ref_theorem: ParsedIdent

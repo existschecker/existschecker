@@ -1,7 +1,7 @@
 from datetime import datetime
 from html import escape
 import re
-from ast_types import PrimPred, Axiom, Theorem, DefPred, DefCon, DefFun, DefFunTerm, Equality, Any, Assume, Connect, Expand, Split, Apply, Invoke, Deny, Some, Contradict, Lift, Pad, Divide, Case, Explode, Characterize, Substitute, Show, AtomicFormula, Compound, Control, Declaration, Bottom, Formula, Term, Var, Include, Assert, Fold, PredTemplate, RefDefPred, RefDefFunTerm, InvalidDeclaration, InvalidControl, RefFact, RefEquality, RefPrimPred, RefDefCon, RefDefFun, RenderError, DeclarationContextNameSpace, ProofInfo, DeclarationUnit, Struct, StructPred, StructCon, RefStruct, RefStructCondition, RefStructPred, RefStructCon, StructVar, StructSelf, StructMemberPred
+from ast_types import PrimPred, Axiom, Theorem, DefPred, DefCon, DefConTerm, DefFun, DefFunTerm, Equality, Any, Assume, Connect, Expand, Split, Apply, Invoke, Deny, Some, Contradict, Lift, Pad, Divide, Case, Explode, Characterize, Substitute, Show, AtomicFormula, Compound, Control, Declaration, Bottom, Formula, Term, Var, Include, Assert, Fold, PredTemplate, RefDefPred, RefDefFunTerm, InvalidDeclaration, InvalidControl, RefFact, RefEquality, RefPrimPred, RefDefCon, RefDefConTerm, RefDefFun, RenderError, DeclarationContextNameSpace, ProofInfo, DeclarationUnit, Struct, StructPred, StructCon, RefStruct, RefStructCondition, RefStructPred, RefStructCon, StructVar, StructSelf, StructMemberPred
 from svg import output_svg
 from typing import Sequence, Mapping, TypeVar
 from formatter import ExprFormatter
@@ -80,7 +80,7 @@ class Renderer:
         else:
             return keyword
 
-    def render_identifier(self, ref: RefFact | RefEquality | RefPrimPred | RefDefPred | RefDefCon | RefDefFun | RefDefFunTerm | RefStruct | RefStructCondition | RefStructPred | RefStructCon) -> str:
+    def render_identifier(self, ref: RefFact | RefEquality | RefPrimPred | RefDefPred | RefDefCon | RefDefConTerm | RefDefFun | RefDefFunTerm | RefStruct | RefStructCondition | RefStructPred | RefStructCon) -> str:
         if isinstance(ref, (RefFact, RefStructCondition)):
             return f"<span class='semantic-function'>{escape(ref.name)}</span>"
         elif isinstance(ref, RefStruct):
@@ -213,6 +213,23 @@ class Renderer:
                            "存在と一意性は",
                            self.render_identifier(node.ref_theorem),
                            "により示された。"]
+        return header_parts, header_parts_jp, ""
+
+    def render_defconterm(self, node: DefConTerm):
+        header_parts = [self.bullet,
+                        self.render_keyword("definition"),
+                        self.render_keyword("constant"),
+                        self.render_identifier(node.ref),
+                        self.render_tex(node.tex),
+                        self.render_keyword("as"),
+                        self.render_expr(node.varterm)]
+        header_parts_jp = [self.bullet,
+                           self.render_keyword("定数記号定義"),
+                           self.render_identifier(node.ref),
+                           self.render_tex(node.tex),
+                           "を",
+                           self.render_expr(node.varterm),
+                           "により定める。"]
         return header_parts, header_parts_jp, ""
 
     def render_deffun(self, node: DefFun):
@@ -358,6 +375,8 @@ class Renderer:
             return self.render_defpred(node)
         elif isinstance(node, DefCon):
             return self.render_defcon(node)
+        elif isinstance(node, DefConTerm):
+            return self.render_defconterm(node)
         elif isinstance(node, DefFun):
             return self.render_deffun(node)
         elif isinstance(node, DefFunTerm):

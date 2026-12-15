@@ -1,6 +1,6 @@
 from immutables import Map
 from lexer import Token
-from ast_types import Context, Theorem, Any, Assume, Divide, Case, Some, Deny, Contradict, Explode, Apply, Lift, AtomicFormula, And, Or, Implies, Forall, Exists, Not, Bottom, Iff, Axiom, Invoke, Expand, PrimPred, DefPred, DefCon, Pad, Split, Connect, ExistsUniq, DefFun, DefFunTerm, Equality, Var, Substitute, Characterize, Show, Control, Formula, Declaration, Term, Assert, Fold, VarTerm, RefDefPred, InvalidDeclaration, InvalidControl, LexedUnit, RefFact, RefEquality, CheckError, ContextError, LogicError, FormatError, DeclarationContextNameSpace, Struct, StructPred, ElaboratedUnit, CheckedUnit, StructCon, ProofInfo, ProofStatus, StructVar, StructMemberField, StructMemberPred
+from ast_types import Context, Theorem, Any, Assume, Divide, Case, Some, Deny, Contradict, Explode, Apply, Lift, AtomicFormula, And, Or, Implies, Forall, Exists, Not, Bottom, Iff, Axiom, Invoke, Expand, PrimPred, DefPred, DefCon, DefConTerm, Pad, Split, Connect, ExistsUniq, DefFun, DefFunTerm, Equality, Var, Substitute, Characterize, Show, Control, Formula, Declaration, Term, Assert, Fold, VarTerm, RefDefPred, InvalidDeclaration, InvalidControl, LexedUnit, RefFact, RefEquality, CheckError, ContextError, LogicError, FormatError, DeclarationContextNameSpace, Struct, StructPred, ElaboratedUnit, CheckedUnit, StructCon, ProofInfo, ProofStatus, StructVar, StructMemberField, StructMemberPred
 from logic_utils import Substitutor, DefExpander, strip_forall_vars, strip_exists_vars, make_forall_vars, make_exists_vars, collect_vars, flatten_op, fresh_var, alpha_equiv_with_defs, alpha_safe_formula, beta_reduction_formula, mapping_adapter, expand_struct_member_pred_once
 from formatter import ExprFormatter
 from lsprotocol import types as lsp
@@ -88,6 +88,8 @@ class Checker:
                 self.check_defpred(node)
             elif isinstance(node, DefCon):
                 self.check_defcon(node)
+            elif isinstance(node, DefConTerm):
+                self.check_defconterm(node)
             elif isinstance(node, DefFun):
                 self.check_deffun(node)
             elif isinstance(node, DefFunTerm):
@@ -137,6 +139,14 @@ class Checker:
         existsuniq = self.decl.get_ast(Theorem, node.ref_theorem.name).conclusion
         if not isinstance(existsuniq, ExistsUniq):
             self.add_lsp_error(node, f"Not ExistsUniq object: {ExprFormatter(self.decl).pretty_expr(existsuniq)}")
+            self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED))
+            return
+        self.add_proofinfo(node, ProofInfo(ProofStatus.PASSED))
+
+    def check_defconterm(self, node: DefConTerm) -> None:
+        fv, _, fpt, _, fft, _ = collect_vars(node.varterm)
+        if set(fv) | set(fpt) | set(fft):
+            self.add_lsp_error(node, f"free vars are not allowed in constant definition: {set(fv) | set(fpt) | set(fft)}")
             self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED))
             return
         self.add_proofinfo(node, ProofInfo(ProofStatus.PASSED))
