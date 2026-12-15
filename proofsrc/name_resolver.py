@@ -3,7 +3,7 @@ from pygls import uris
 from typing import Sequence
 from immutables import Map
 from ast_types import DeclarationContextNameSpace, LexedUnit, ContextError
-from resolved_ast_types import ResolvedTerm, ResolvedFormula, ResolvedVarTerm, ResolvedVar, ResolvedRefDefCon, ResolvedFunTerm, ResolvedRefDefFun, ResolvedRefDefFunTerm, ResolvedFunTemplate, ResolvedFunLambda, ResolvedCompound, ResolvedPredTerm, ResolvedRefEquality, ResolvedRefPrimPred, ResolvedRefDefPred, ResolvedPredTemplate, ResolvedPredLambda, ResolvedAtomicFormula, ResolvedNot, ResolvedAnd, ResolvedOr, ResolvedImplies, ResolvedIff, ResolvedForall, ResolvedExists, ResolvedExistsUniq, ResolvedBottom, ResolvedRefFact, ResolvedRefAxiom, ResolvedRefTheorem, ResolvedRefDefConExist, ResolvedRefDefConUniq, ResolvedRefDefFunExist, ResolvedRefDefFunUniq, ResolvedControl, ResolvedInvalidControl, ResolvedAssume, ResolvedAny, ResolvedCase, ResolvedDivide, ResolvedSome, ResolvedDeny, ResolvedContradict, ResolvedExplode, ResolvedApply, ResolvedLift, ResolvedCharacterize, ResolvedInvoke, ResolvedExpand, ResolvedFold, ResolvedPad, ResolvedSplit, ResolvedConnect, ResolvedSubstitute, ResolvedShow, ResolvedAssert, ResolvedDeclaration, ResolvedInvalidDeclaration, ResolvedPrimPred, ResolvedAxiom, ResolvedTheorem, ResolvedDefPred, ResolvedDefCon, ResolvedDefFun, ResolvedDefFunTerm, ResolvedEquality, ResolvedInclude, ResolvedInvalidInclude, ResolvedRefStruct, ResolvedStructVar, ResolvedRefStructField, ResolvedStructMemberField, ResolvedRefStructCondition, ResolvedRefStructMemberCondition, ResolvedStruct, ResolvedFormulaContext, ResolvedControlContext, ResolvedContext, ResolvedStructPred, ResolvedRefStructPred, ResolvedStructMemberPred, ResolvedUnit, ResolvedStructCon, ResolvedRefStructCon, ResolvedStructMemberCon, ResolvedRefStructMemberConExist, ResolvedRefStructMemberConUniq
+from resolved_ast_types import ResolvedTerm, ResolvedFormula, ResolvedVarTerm, ResolvedVar, ResolvedRefDefCon, ResolvedFunTerm, ResolvedRefDefFun, ResolvedRefDefFunTerm, ResolvedFunTemplate, ResolvedFunLambda, ResolvedCompound, ResolvedPredTerm, ResolvedRefEquality, ResolvedRefPrimPred, ResolvedRefDefPred, ResolvedPredTemplate, ResolvedPredLambda, ResolvedAtomicFormula, ResolvedNot, ResolvedAnd, ResolvedOr, ResolvedImplies, ResolvedIff, ResolvedForall, ResolvedExists, ResolvedExistsUniq, ResolvedBottom, ResolvedRefFact, ResolvedRefAxiom, ResolvedRefTheorem, ResolvedRefDefConExist, ResolvedRefDefConUniq, ResolvedRefDefFunExist, ResolvedRefDefFunUniq, ResolvedControl, ResolvedInvalidControl, ResolvedAssume, ResolvedAny, ResolvedCase, ResolvedDivide, ResolvedSome, ResolvedDeny, ResolvedContradict, ResolvedExplode, ResolvedApply, ResolvedLift, ResolvedCharacterize, ResolvedInvoke, ResolvedExpand, ResolvedFold, ResolvedPad, ResolvedSplit, ResolvedConnect, ResolvedSubstitute, ResolvedShow, ResolvedAssert, ResolvedDeclaration, ResolvedInvalidDeclaration, ResolvedPrimPred, ResolvedAxiom, ResolvedTheorem, ResolvedDefPred, ResolvedDefCon, ResolvedDefFun, ResolvedDefFunTerm, ResolvedEquality, ResolvedInclude, ResolvedInvalidInclude, ResolvedRefStruct, ResolvedStructVar, ResolvedRefStructField, ResolvedStructMemberField, ResolvedRefStructCondition, ResolvedRefStructMemberCondition, ResolvedStruct, ResolvedFormulaContext, ResolvedControlContext, ResolvedContext, ResolvedStructPred, ResolvedRefStructPred, ResolvedStructMemberPred, ResolvedUnit, ResolvedStructCon, ResolvedRefStructCon, ResolvedStructMemberCon, ResolvedRefStructMemberConExist, ResolvedRefStructMemberConUniq, ResolvedStructSelf
 from parsed_ast_types import ParsedExpr, ParsedIdent, ParsedIdentArgs, ParsedFunTemplate, ParsedFunLambda, ParsedPredTemplate, ParsedPredLambda, ParsedNot, ParsedAnd, ParsedOr, ParsedImplies, ParsedIff, ParsedForall, ParsedExists, ParsedExistsUniq, ParsedBottom, ParsedControl, ParsedInvalidControl, ParsedAny, ParsedAssume, ParsedDivide, ParsedSome, ParsedDeny, ParsedContradict, ParsedCase, ParsedExplode, ParsedApply, ParsedLift, ParsedCharacterize, ParsedInvoke, ParsedExpand, ParsedFold, ParsedPad, ParsedSplit, ParsedConnect, ParsedSubstitute, ParsedShow, ParsedAssert, ParsedDeclaration, ParsedInvalidDeclaration, ParsedPrimPred, ParsedAxiom, ParsedTheorem, ParsedDefPred, ParsedDefCon, ParsedDefFun, ParsedDefFunTerm, ParsedEquality, ParsedInclude, ParsedInvalidInclude, ParsedUnit, ParsedStruct, ParsedTypedIdent, ParsedAccess, ParsedStructPred, ParsedCall, ParsedStructCon, ParsedExistence, ParsedUniqueness
 from lexer import Token
 
@@ -754,6 +754,7 @@ class NameResolver:
         elif isinstance(node, ParsedIdentArgs):
             name = node.name.name
             equality = self.decl.get_resolved_equality()
+            struct = None if context.ref_struct is None else self.decl.get_resolved_ast(ResolvedStruct, context.ref_struct.name)
             if any(pred_tmpl.name == name for pred_tmpl in context.form.items if isinstance(pred_tmpl, ResolvedPredTemplate)):
                 def_pred_tmpl = next(pred_tmpl for pred_tmpl in context.form.items if isinstance(pred_tmpl, ResolvedPredTemplate) and pred_tmpl.name == name)
                 pred = ResolvedPredTemplate(name, def_pred_tmpl.arity)
@@ -766,6 +767,15 @@ class NameResolver:
                 self.add_node_to_token(pred, node.name)
                 self.add_ctrl_defs_refs(def_pred_tmpl, pred)
                 defargs = [ResolvedVar(f"x_{i}") for i in range(pred.arity)]
+            elif struct is not None and self.decl.has_resolved_ast(ResolvedStructPred, f"{struct.name}.{name}"):
+                def_predicate = self.decl.get_resolved_ast(ResolvedStructPred, f"{struct.name}.{name}")
+                ref_predicate = ResolvedRefStructPred(name)
+                self.add_node_to_token(ref_predicate, node.name)
+                self.add_ctrl_defs_refs(def_predicate.ref, ref_predicate, def_predicate.name)
+                self_node = ResolvedStructSelf(ResolvedRefStruct(struct.name))
+                pred = ResolvedStructMemberPred(self_node, ref_predicate)
+                self.add_node_to_token(pred, node.name)
+                defargs = def_predicate.args
             elif equality is not None and name == equality.ref.name:
                 pred = ResolvedRefEquality(name)
                 self.add_node_to_token(pred, node.name)
@@ -854,6 +864,24 @@ class NameResolver:
                 self.add_node_to_token(ref_field, node)
                 self.add_ctrl_defs_refs(def_field, ref_field, struct.name)
                 return ref_field
+            elif struct is not None and self.decl.has_resolved_ast(ResolvedStructCon, f"{struct.name}.{name}"):
+                def_constant = self.decl.get_resolved_ast(ResolvedStructCon, f"{struct.name}.{name}")
+                ref_constant = ResolvedRefStructCon(name)
+                self.add_node_to_token(ref_constant, node)
+                self.add_ctrl_defs_refs(def_constant.ref, ref_constant, def_constant.name)
+                self_node = ResolvedStructSelf(ResolvedRefStruct(struct.name))
+                access = ResolvedStructMemberCon(self_node, ref_constant)
+                self.add_node_to_token(access, node)
+                return access
+            elif struct is not None and self.decl.has_resolved_ast(ResolvedStructPred, f"{struct.name}.{name}"):
+                def_predicate = self.decl.get_resolved_ast(ResolvedStructPred, f"{struct.name}.{name}")
+                ref_predicate = ResolvedRefStructPred(name)
+                self.add_node_to_token(ref_predicate, node)
+                self.add_ctrl_defs_refs(def_predicate.ref, ref_predicate, def_predicate.name)
+                self_node = ResolvedStructSelf(ResolvedRefStruct(struct.name))
+                access = ResolvedStructMemberPred(self_node, ref_predicate)
+                self.add_node_to_token(access, node)
+                return access
             elif self.decl.has_resolved_ast(ResolvedDefCon, name):
                 ref = ResolvedRefDefCon(name)
                 self.add_node_to_token(ref, node)

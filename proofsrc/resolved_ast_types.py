@@ -363,6 +363,10 @@ class ResolvedStruct(ResolvedDeclaration):
     conditions: Map[ResolvedRefStructCondition, ResolvedFormula]
 
 @dataclass(frozen=True)
+class ResolvedStructSelf(ResolvedVarTerm):
+    ref_struct: ResolvedRefStruct
+
+@dataclass(frozen=True)
 class ResolvedRefStructPred:
     name: str
 
@@ -375,7 +379,7 @@ class ResolvedStructPred(ResolvedDeclaration):
 
 @dataclass(frozen=True)
 class ResolvedStructMemberPred(ResolvedPredTerm):
-    parent: ResolvedStructVar | ResolvedStructMemberField
+    parent: ResolvedStructVar | ResolvedStructMemberField | ResolvedStructSelf
     struct_pred: ResolvedRefStructPred
 
 @dataclass(frozen=True)
@@ -384,7 +388,7 @@ class ResolvedRefStructCon:
 
 @dataclass(frozen=True)
 class ResolvedStructMemberCon(ResolvedVarTerm):
-    parent: ResolvedStructVar | ResolvedStructMemberField
+    parent: ResolvedStructVar | ResolvedStructMemberField | ResolvedStructSelf
     struct_con: ResolvedRefStructCon
 
 @dataclass(frozen=True)

@@ -1,4 +1,4 @@
-from ast_types import RefFact, RefAxiom, RefTheorem, RefDefConExist, RefDefConUniq, RefDefFunExist, RefDefFunUniq, DeclarationContextNameSpace, Formula, Axiom, Theorem, DefCon, DefFun, ExistsUniq, RefDefCon, RefDefFun, Forall, Implies, AtomicFormula, Compound, Var, RefEquality, StructVar, StructMemberField, RefStructCondition, Struct, Term, RefStructField, RefStructMemberCondition, StructCon, StructMemberCon, RefStructMemberConExist, RefStructMemberConUniq
+from ast_types import RefFact, RefAxiom, RefTheorem, RefDefConExist, RefDefConUniq, RefDefFunExist, RefDefFunUniq, DeclarationContextNameSpace, Formula, Axiom, Theorem, DefCon, DefFun, ExistsUniq, RefDefCon, RefDefFun, Forall, Implies, AtomicFormula, Compound, Var, RefEquality, StructVar, StructMemberField, RefStructCondition, Struct, Term, RefStructField, RefStructMemberCondition, StructCon, StructMemberCon, RefStructMemberConExist, RefStructMemberConUniq, StructSelf
 from logic_utils import Substitutor, collect_vars, fresh_var, strip_forall_vars, make_forall_vars, beta_reduction_formula, alpha_safe_formula, mapping_adapter
 
 class DeclLogicError(Exception):
@@ -55,6 +55,8 @@ def make_formula_from_fact(fact: RefFact, decl: DeclarationContextNameSpace) -> 
         formula = conditions[key]
     elif isinstance(fact, (RefStructMemberConExist, RefStructMemberConUniq)):
         target = fact.parent.parent
+        if isinstance(target, StructSelf):
+            raise DeclLogicError(f"Unexpected StructSelf: {target}")
         ref_struct = target.ref_struct
         if ref_struct is None:
             raise DeclLogicError(f"ref_struct of {target} is unknown")

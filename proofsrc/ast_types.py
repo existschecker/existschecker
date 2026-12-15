@@ -414,12 +414,16 @@ class Struct(Declaration):
     conditions: Map[RefStructCondition, Formula]
 
 @dataclass(frozen=True)
+class StructSelf(VarTerm):
+    ref_struct: RefStruct
+
+@dataclass(frozen=True)
 class RefStructPred:
     name: str
 
 @dataclass(frozen=True)
 class StructMemberPred(PredTerm):
-    parent: "StructVar | StructMemberField"
+    parent: "StructVar | StructMemberField | StructSelf"
     struct_pred: RefStructPred
 
 @dataclass(frozen=True)
@@ -435,7 +439,7 @@ class RefStructCon:
 
 @dataclass(frozen=True)
 class StructMemberCon(VarTerm):
-    parent: "StructVar | StructMemberField"
+    parent: "StructVar | StructMemberField | StructSelf"
     struct_con: RefStructCon
 
 @dataclass(frozen=True)

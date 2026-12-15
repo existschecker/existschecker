@@ -357,3 +357,66 @@ theorem test30 \forall p: SubsetPair (equal(p.u.first, p.u.X)) {
     apply test25 for p.u
   }
 }
+
+struct Subset predicate inFirst(a) as in(a, first)
+
+struct Subset predicate inFirstAndY(a) as inFirst(a) \wedge inY(a)
+
+theorem test31 \forall p: Subset \forall a (p.inFirst(a) \to p.inY(a)) {
+  any p: Subset, a {
+    assume p.inFirst(a) {
+      assert p.first.existence
+      substitute in(a, p.first) for p.first: p.X
+      apply invoke p.relation for a
+    }
+  }
+}
+
+theorem test32 \forall p: SubsetPair \forall a (p.u.inFirst(a) \to p.u.inY(a)) {
+  any p: SubsetPair, a {
+    assume p.u.inFirst(a) {
+      assert p.u.first.existence
+      substitute in(a, p.u.first) for p.u.first: p.u.X
+      apply invoke p.u.relation for a
+    }
+  }
+}
+
+theorem test33 \forall p: Subset \forall a (p.inFirst(a) \to p.inFirstAndY(a)) {
+  any p: Subset, a {
+    assume p.inFirst(a) {
+      apply invoke test31 for p, a
+      connect p.inFirstAndY(a)
+    }
+  }
+}
+
+theorem test34 \forall p: Subset \forall a (p.inFirstAndY(a) \to p.inY(a)) {
+  any p: Subset, a {
+    assume p.inFirstAndY(a) {
+      split 2 p.inFirstAndY(a)
+    }
+  }
+}
+
+theorem test35 \forall p: Subset (psubset(p.inFirst, p.inY)) {
+  any p: Subset {
+    any a {
+      assume p.inFirst(a) {
+        apply invoke test31 for p, a
+      }
+    }
+    fold for psubset conclude psubset(p.inFirst, p.inY)
+  }
+}
+
+struct Subset predicate firstSubY(a) as psubset(inFirst, inY) \wedge in(a, first)
+
+theorem test36 \forall p: Subset \forall a (p.inFirst(a) \to p.firstSubY(a)) {
+  any p: Subset, a {
+    assume p.inFirst(a) {
+      apply test35 for p
+      connect p.firstSubY(a)
+    }
+  }
+}

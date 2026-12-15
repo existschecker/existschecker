@@ -1,7 +1,7 @@
 from immutables import Map
 from lexer import Token
-from ast_types import Context, Theorem, Any, Assume, Divide, Case, Some, Deny, Contradict, Explode, Apply, Lift, AtomicFormula, And, Or, Implies, Forall, Exists, Not, Bottom, Iff, Axiom, Invoke, Expand, PrimPred, DefPred, DefCon, Pad, Split, Connect, ExistsUniq, DefFun, DefFunTerm, Equality, Var, Substitute, Characterize, Show, Control, Formula, Declaration, Term, Assert, Fold, VarTerm, RefDefPred, InvalidDeclaration, InvalidControl, LexedUnit, RefFact, RefEquality, CheckError, ContextError, LogicError, FormatError, DeclarationContextNameSpace, Struct, StructPred, ElaboratedUnit, CheckedUnit, StructCon, ProofInfo, ProofStatus, StructVar, StructMemberField
-from logic_utils import Substitutor, DefExpander, strip_forall_vars, strip_exists_vars, make_forall_vars, make_exists_vars, collect_vars, flatten_op, fresh_var, alpha_equiv_with_defs, alpha_safe_formula, beta_reduction_formula, mapping_adapter
+from ast_types import Context, Theorem, Any, Assume, Divide, Case, Some, Deny, Contradict, Explode, Apply, Lift, AtomicFormula, And, Or, Implies, Forall, Exists, Not, Bottom, Iff, Axiom, Invoke, Expand, PrimPred, DefPred, DefCon, Pad, Split, Connect, ExistsUniq, DefFun, DefFunTerm, Equality, Var, Substitute, Characterize, Show, Control, Formula, Declaration, Term, Assert, Fold, VarTerm, RefDefPred, InvalidDeclaration, InvalidControl, LexedUnit, RefFact, RefEquality, CheckError, ContextError, LogicError, FormatError, DeclarationContextNameSpace, Struct, StructPred, ElaboratedUnit, CheckedUnit, StructCon, ProofInfo, ProofStatus, StructVar, StructMemberField, StructMemberPred
+from logic_utils import Substitutor, DefExpander, strip_forall_vars, strip_exists_vars, make_forall_vars, make_exists_vars, collect_vars, flatten_op, fresh_var, alpha_equiv_with_defs, alpha_safe_formula, beta_reduction_formula, mapping_adapter, expand_struct_member_pred_once
 from formatter import ExprFormatter
 from lsprotocol import types as lsp
 from pygls import uris
@@ -22,16 +22,22 @@ def get_fact(fact: RefFact | Formula, node: Declaration | Control, decl: Declara
     elif not isinstance(fact, Formula):
         msg = f"Expected Formula, got {type(fact)}"
         raise CheckError(node, msg)
-    if expand_symbol and isinstance(fact, AtomicFormula) and isinstance(fact.pred, RefDefPred):
-        fact = DefExpander([fact.pred], decl, {fact.pred: [1]}).expand_defs_formula(fact)
+    if expand_symbol and isinstance(fact, AtomicFormula):
+        if isinstance(fact.pred, RefDefPred):
+            fact = DefExpander([fact.pred], decl, {fact.pred: [1]}).expand_defs_formula(fact)
+        elif isinstance(fact.pred, StructMemberPred):
+            fact = expand_struct_member_pred_once(fact, decl)
     return fact
 
 def expand_if_atomic(formula: Formula, node: Declaration | Control, decl: DeclarationContextNameSpace) -> Formula:
     if isinstance(formula, AtomicFormula):
-        if not isinstance(formula.pred, RefDefPred):
-            msg = f"Expected RefDefPred, got {type(formula.pred)}"
+        if isinstance(formula.pred, RefDefPred):
+            return DefExpander([formula.pred], decl).expand_defs_formula(formula)
+        elif isinstance(formula.pred, StructMemberPred):
+            return expand_struct_member_pred_once(formula, decl)
+        else:
+            msg = f"Expected RefDefPred or StructMemberPred, got {type(formula.pred)}"
             raise CheckError(node, msg)
-        return DefExpander([formula.pred], decl).expand_defs_formula(formula)
     else:
         return formula
 
