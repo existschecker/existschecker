@@ -512,56 +512,6 @@ theorem mapset_from_natural_exists \forall X \forall n (natural(n) \to \exists F
   }
 }
 
-theorem fun_of_mapset_exists \forall x \exists! y \forall z (in(z, y) \leftrightarrow \exists n \exists w (natural(n) \wedge mapset(n, x, w) \wedge equal(z, op(n, w)))) {
-  any x {
-    any n, z, z' {
-      assume \exists w (natural(n) \wedge mapset(n, x, w) \wedge equal(z, op(n, w))) \wedge \exists w (natural(n) \wedge mapset(n, x, w) \wedge equal(z', op(n, w))) {
-        split \exists w (natural(n) \wedge mapset(n, x, w) \wedge equal(z, op(n, w))) \wedge \exists w (natural(n) \wedge mapset(n, x, w) \wedge equal(z', op(n, w)))
-        some w such \exists w (natural(n) \wedge mapset(n, x, w) \wedge equal(z, op(n, w))) {
-          split natural(n) \wedge mapset(n, x, w) \wedge equal(z, op(n, w))
-          some w' such \exists w' (natural(n) \wedge mapset(n, x, w') \wedge equal(z', op(n, w'))) {
-            split natural(n) \wedge mapset(n, x, w') \wedge equal(z', op(n, w'))
-            connect mapset(n, x, w) \wedge mapset(n, x, w')
-            expand mapset(n, x, w) \wedge mapset(n, x, w') for mapset
-            apply invoke set_is_unique_for_predicate for \lambda^P f. map(f, n, x), w, w'
-            substitute equal(z, op(n, w)) for w: w'
-            substitute equal(z, op(n, w')) for op(n, w'): z'
-          }
-        }
-      }
-    }
-    fold for functional conclude functional(\lambda^P n, z. \exists w (natural(n) \wedge mapset(n, x, w) \wedge equal(z, op(n, w))))
-    apply invoke axiom_of_replacement for omega, \lambda^P n, z. \exists w (natural(n) \wedge mapset(n, x, w) \wedge equal(z, op(n, w)))
-    some y such \exists y (replacement(omega, \lambda^P n, z. \exists w (natural(n) \wedge mapset(n, x, w) \wedge equal(z, op(n, w))), y)) {
-      any z {
-        assume in(z, y) {
-          apply invoke rightward replacement(omega, \lambda^P n, z. \exists w (natural(n) \wedge mapset(n, x, w) \wedge equal(z, op(n, w))), y) for z
-          some n such \exists n (in(n, omega) \wedge \exists w (natural(n) \wedge mapset(n, x, w) \wedge equal(z, op(n, w)))) {
-            split 2 in(n, omega) \wedge \exists w (natural(n) \wedge mapset(n, x, w) \wedge equal(z, op(n, w)))
-            lift for n, _ conclude \exists n \exists w (natural(n) \wedge mapset(n, x, w) \wedge equal(z, op(n, w)))
-          }
-        }
-        assume \exists n \exists w (natural(n) \wedge mapset(n, x, w) \wedge equal(z, op(n, w))) {
-          some n, _ such \exists n \exists w (natural(n) \wedge mapset(n, x, w) \wedge equal(z, op(n, w))) {
-            some w such \exists w (natural(n) \wedge mapset(n, x, w) \wedge equal(z, op(n, w))) {
-              split natural(n) \wedge mapset(n, x, w) \wedge equal(z, op(n, w))
-              apply invoke leftward omega.existence for n
-            }
-            connect in(n, omega) \wedge \exists w (natural(n) \wedge mapset(n, x, w) \wedge equal(z, op(n, w)))
-            lift for n conclude \exists n (in(n, omega) \wedge \exists w (natural(n) \wedge mapset(n, x, w) \wedge equal(z, op(n, w))))
-            apply invoke leftward replacement(omega, \lambda^P n, z. \exists w (natural(n) \wedge mapset(n, x, w) \wedge equal(z, op(n, w))), y) for z
-          }
-        }
-        connect in(z, y) \leftrightarrow \exists n (\exists w (natural(n) \wedge mapset(n, x, w) \wedge equal(z, op(n, w))))
-      }
-      lift for y conclude \exists y \forall z (in(z, y) \leftrightarrow \exists n (\exists w (natural(n) \wedge mapset(n, x, w) \wedge equal(z, op(n, w)))))
-    }
-    apply invoke set_exists_implies_set_exists_uniquely for \lambda^P z. \exists n (\exists w (natural(n) \wedge mapset(n, x, w) \wedge equal(z, op(n, w))))
-  }
-}
-
-definition function mapsetrow by fun_of_mapset_exists
-
 theorem threepair_exists_uniquely \forall x \forall y \forall z \exists! w \forall v (in(v, w) \leftrightarrow equal(v, x) \vee equal(v, y) \vee equal(v, z)) {
   any x, y, z {
     any v {
@@ -638,30 +588,3 @@ struct Lang {
     condition11: map(ar, fcup(pred, fun), rem(omega, emptyset))
   }
 }
-
-struct Lang predicate termstep(X, Y) as \forall t (in(t, Y) \leftrightarrow in(t, X) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, fun) \wedge in(op(f, n), ar) \wedge in(op(n, s), mapsetrow(X)) \wedge equal(t, op(f, s))))
-
-theorem termstep_is_unique \forall lang: Lang \forall X \forall Y \forall Y' (lang.termstep(X, Y) \wedge lang.termstep(X, Y') \to equal(Y, Y')) {
-  any lang: Lang, X, Y, Y' {
-    assume lang.termstep(X, Y) \wedge lang.termstep(X, Y') {
-      apply invoke set_is_unique_for_predicate for \lambda^P t. in(t, X) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.ar) \wedge in(op(n, s), mapsetrow(X)) \wedge equal(t, op(f, s))), Y, Y'
-    }
-  }
-}
-
-theorem termstep_is_functional \forall lang: Lang (functional(lang.termstep)) {
-  any lang: Lang {
-    apply termstep_is_unique for lang, _, _, _
-    fold for functional conclude functional(lang.termstep)
-  }
-}
-
-theorem set_of_piterate_of_termstep_exists \forall lang: Lang \exists! X \forall x (in(x, X) \leftrightarrow \exists n (natural(n) \wedge piterate(lang.termstep, n, fcup(lang.var, lang.const), x))) {
-  any lang: Lang {
-    apply termstep_is_functional for lang
-    apply invoke set_of_piterate_exists for lang.termstep, fcup(lang.var, lang.const)
-    apply invoke set_exists_implies_set_exists_uniquely for \lambda^P x. \exists n (natural(n) \wedge piterate(lang.termstep, n, fcup(lang.var, lang.const), x))
-  }
-}
-
-struct Lang constant term by set_of_piterate_of_termstep_exists
