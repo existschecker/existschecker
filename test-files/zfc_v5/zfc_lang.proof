@@ -512,79 +512,72 @@ theorem mapset_from_natural_exists \forall X \forall n (natural(n) \to \exists F
   }
 }
 
-theorem threepair_exists_uniquely \forall x \forall y \forall z \exists! w \forall v (in(v, w) \leftrightarrow equal(v, x) \vee equal(v, y) \vee equal(v, z)) {
-  any x, y, z {
-    any v {
-      assume in(v, adj(pair(x, y), z)) {
-        apply invoke rightward adj.existence for pair(x, y), z, v
-        divide in(v, pair(x, y)) \vee equal(v, z)
-          case in(v, pair(x, y)) {
-            apply invoke rightward pair_characterization for x, y, v
-            pad equal(v, x) \vee equal(v, y) conclude equal(v, x) \vee equal(v, y) \vee equal(v, z)
-          }
-          case equal(v, z) {
-            pad equal(v, z) conclude equal(v, x) \vee equal(v, y) \vee equal(v, z)
-          }
+definition constant zero as emptyset tex "0"
+
+definition constant one as suc(zero) tex "1"
+
+definition constant two as suc(one) tex "2"
+
+theorem zero_neq_one neq(zero, one) {
+  apply suc_is_not_emptyset for emptyset
+  deny equal(zero, one) {
+    expand equal(zero, one) for zero, one
+    substitute neq(suc(emptyset), emptyset) for suc(emptyset): emptyset
+    contradict equal(emptyset, emptyset)
+  }
+}
+
+theorem zero_neq_two neq(zero, two) {
+  apply suc_is_not_emptyset for one
+  deny equal(zero, two) {
+    expand equal(zero, two) for zero, two
+    substitute neq(suc(one), emptyset) for suc(one): emptyset
+    contradict equal(emptyset, emptyset)
+  }
+}
+
+theorem one_neq_two neq(one, two) {
+  assert emptyset_is_natural
+  assert zero_neq_one
+  deny equal(one, two) {
+    expand equal(one, two) for two
+    expand equal(one, suc(one)) for one[1]
+    expand equal(suc(zero), suc(one)) for zero
+    connect natural(emptyset) \wedge equal(suc(emptyset), suc(one))
+    apply invoke natural_implies_suc_is_injection for emptyset, one
+    fold for zero conclude equal(zero, one)
+    contradict equal(zero, one)
+  }
+}
+
+theorem tagged_exists_uniquely \forall k \forall X \exists! Y \forall z (in(z, Y) \leftrightarrow \exists x (in(x, X) \wedge equal(z, op(k, x)))) {
+  any k, X {
+    any x, z, z' {
+      assume equal(z, op(k, x)) \wedge equal(z', op(k, x)) {
+        split equal(z, op(k, x)) \wedge equal(z', op(k, x))
+        substitute equal(z, op(k, x)) for op(k, x): z'
       }
-      assume equal(v, x) \vee equal(v, y) \vee equal(v, z) {
-        divide equal(v, x) \vee equal(v, y) \vee equal(v, z)
-          case equal(v, x) {
-            apply pair_cor1 for x, y
-            apply invoke adj_cor1 for pair(x, y), z, x
-            substitute in(x, adj(pair(x, y), z)) for x[1]: v
-          }
-          case equal(v, y) {
-            apply pair_cor2 for x, y
-            apply invoke adj_cor1 for pair(x, y), z, y
-            substitute in(y, adj(pair(x, y), z)) for y[1]: v
-          }
-          case equal(v, z) {
-            apply adj_cor3 for pair(x, y), z
-            substitute in(z, adj(pair(x, y), z)) for z[1]: v
-          }
-      }
-      connect in(v, adj(pair(x, y), z)) \leftrightarrow equal(v, x) \vee equal(v, y) \vee equal(v, z)
     }
-    lift for adj(pair(x, y), z) conclude \exists w \forall v (in(v, w) \leftrightarrow equal(v, x) \vee equal(v, y) \vee equal(v, z))
-    apply invoke set_exists_implies_set_exists_uniquely for \lambda^P v. equal(v, x) \vee equal(v, y) \vee equal(v, z)
+    fold for functional conclude functional(\lambda^P x, z. equal(z, op(k, x)))
+    apply invoke axiom_of_replacement for X, \lambda^P x, z. equal(z, op(k, x))
+    expand \exists Y (replacement(X, \lambda^P x, z. equal(z, op(k, x)), Y)) for replacement
+    apply invoke set_exists_implies_set_exists_uniquely for \lambda^P z. \exists x (in(x, X) \wedge equal(z, op(k, x)))
   }
 }
 
-definition function threepair by threepair_exists_uniquely
-
-struct Logic {
-  field {
-    gwedge,
-    gneg,
-    gexists
-  }
-  condition {
-    condition1: neq(gwedge, gneg),
-    condition2: neq(gwedge, gexists),
-    condition3: neq(gneg, gexists)
-  }
-}
+definition function tagged by tagged_exists_uniquely
 
 struct Lang {
   field {
-    logic: Logic,
     var,
     pred,
     const,
     fun,
-    ar
+    arpred,
+    arfun
   }
   condition {
-    condition1: equal(cap(threepair(logic.gwedge, logic.gneg, logic.gexists), var), emptyset),
-    condition2: equal(cap(threepair(logic.gwedge, logic.gneg, logic.gexists), pred), emptyset),
-    condition3: equal(cap(threepair(logic.gwedge, logic.gneg, logic.gexists), const), emptyset),
-    condition4: equal(cap(threepair(logic.gwedge, logic.gneg, logic.gexists), fun), emptyset),
-    condition5: equal(cap(var, pred), emptyset),
-    condition6: equal(cap(var, const), emptyset),
-    condition7: equal(cap(var, fun), emptyset),
-    condition8: equal(cap(pred, const), emptyset),
-    condition9: equal(cap(pred, fun), emptyset),
-    condition10: equal(cap(const, fun), emptyset),
-    condition11: map(ar, fcup(pred, fun), rem(omega, emptyset))
+    arpred_map: map(arpred, pred, rem(omega, emptyset)),
+    arfun_map: map(arfun, fun, rem(omega, emptyset))
   }
 }
