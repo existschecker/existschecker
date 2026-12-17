@@ -307,6 +307,17 @@ def test_logic_utils_parameterized_struct():
     assert renamed_inner.body.args[0] == b_v
     assert renamed_inner.body.args[1] == renamed_inner.var
 
+    # Substitutor leaves free b: Box(x)'s type_args intact when substituting inner bound x -> y
+    y = Var("y")
+    sub_body = Substitutor(({x: y}, {}, {})).substitute_formula(AtomicFormula(in_pred, (b_v, x)))
+    assert sub_body == AtomicFormula(in_pred, (b_v, y))
+
+    # Substitutor DOES rewrite bound StructVar's type_args in Forall(b: Box(x), ...)
+    sub_forall = Substitutor(({x: y}, {}, {})).substitute_formula(Forall(b_x, AtomicFormula(in_pred, (b_v, x))))
+    b_y = StructVar("b", box_ref, (y,))
+    b_y_v = StructMemberField(b_y, RefStructField("v"), None)
+    assert sub_forall == Forall(b_y, AtomicFormula(in_pred, (b_y_v, y)))
+
 
 def test_soundness_arity_and_kind_errors(tmp_path):
     # 1. Missing type argument

@@ -615,87 +615,123 @@ class Substitutor:
                     return expr
         return None
 
-    def substitute_var_term(self, expr: VarTerm) -> VarTerm:
-        substituted = self._apply_substitute(expr, self.mapping[0])
-        if substituted is not None:
-            return substituted
-        if isinstance(expr, (Var, StructSelf, RefDefCon, RefDefConTerm)):
-            return expr
-        elif isinstance(expr, StructVar):
-            if self.rewrite_type_args and expr.type_args:
-                return StructVar(expr.name, expr.ref_struct, tuple(self.substitute_var_term(arg) for arg in expr.type_args))
+    def substitute_var_term(
+        self,
+        expr: VarTerm,
+        bound_struct: dict[StructVar, StructVar] | None = None,
+        shadowed: frozenset[Var | StructVar | PredTemplate | FunTemplate] = frozenset(),
+    ) -> VarTerm:
+        if bound_struct is None:
+            bound_struct = {}
+        if isinstance(expr, StructVar) and expr in bound_struct:
+            return bound_struct[expr]
+        if not isinstance(expr, (Var, StructVar)) or expr not in shadowed:
+            substituted = self._apply_substitute(expr, self.mapping[0])
+            if substituted is not None:
+                return substituted
+        if isinstance(expr, (Var, StructVar, StructSelf, RefDefCon, RefDefConTerm)):
             return expr
         elif isinstance(expr, StructMemberField):
-            new_parent = self.substitute_var_term(expr.parent)
+            new_parent = self.substitute_var_term(expr.parent, bound_struct, shadowed)
             if not isinstance(new_parent, (StructVar, StructMemberField)):
                 raise LogicError(f"Unexpected type: {type(new_parent)}")
-            new_type_args = tuple(self.substitute_var_term(arg) for arg in expr.type_args) if self.rewrite_type_args else expr.type_args
+            if new_parent == expr.parent:
+                return expr
+            new_type_args = tuple(self.substitute_var_term(arg, bound_struct, shadowed) for arg in expr.type_args) if self.rewrite_type_args else expr.type_args
             return StructMemberField(new_parent, expr.struct_field, expr.ref_struct, new_type_args)
         elif isinstance(expr, StructMemberCon):
-            new_parent = self.substitute_var_term(expr.parent)
+            new_parent = self.substitute_var_term(expr.parent, bound_struct, shadowed)
             if not isinstance(new_parent, (StructVar, StructMemberField, StructSelf)):
                 raise LogicError(f"Unexpected type: {type(new_parent)}")
             return StructMemberCon(new_parent, expr.struct_con)
         elif isinstance(expr, Compound):
-            return Compound(self.substitute_fun_term(expr.fun), tuple(self.substitute_term(arg) for arg in expr.args))
+            return Compound(self.substitute_fun_term(expr.fun, bound_struct, shadowed), tuple(self.substitute_term(arg, bound_struct, shadowed) for arg in expr.args))
         else:
             raise LogicError(f"Unexpected type: {type(expr)}")
 
-    def substitute_pred_term(self, expr: PredTerm) -> PredTerm:
-        substituted = self._apply_substitute(expr, self.mapping[1])
-        if substituted is not None:
-            return substituted
+    def substitute_pred_term(
+        self,
+        expr: PredTerm,
+        bound_struct: dict[StructVar, StructVar] | None = None,
+        shadowed: frozenset[Var | StructVar | PredTemplate | FunTemplate] = frozenset(),
+    ) -> PredTerm:
+        if bound_struct is None:
+            bound_struct = {}
+        if not isinstance(expr, PredTemplate) or expr not in shadowed:
+            substituted = self._apply_substitute(expr, self.mapping[1])
+            if substituted is not None:
+                return substituted
         if isinstance(expr, (PredTemplate, RefEquality, RefPrimPred, RefDefPred)):
             return expr
         elif isinstance(expr, PredLambda):
-            return PredLambda(expr.args, self.substitute_formula(expr.body))
+            return PredLambda(expr.args, self.substitute_formula(expr.body, bound_struct, shadowed | set(expr.args)))
         elif isinstance(expr, StructMemberPred):
-            new_parent = self.substitute_var_term(expr.parent)
+            new_parent = self.substitute_var_term(expr.parent, bound_struct, shadowed)
             if not isinstance(new_parent, (StructVar, StructMemberField, StructSelf)):
                 raise LogicError(f"Unexpected type: {type(new_parent)}")
             return StructMemberPred(new_parent, expr.struct_pred)
         else:
             raise LogicError(f"Unexpected type: {type(expr)}")
 
-    def substitute_fun_term(self, expr: FunTerm) -> FunTerm:
-        substituted = self._apply_substitute(expr, self.mapping[2])
-        if substituted is not None:
-            return substituted
+    def substitute_fun_term(
+        self,
+        expr: FunTerm,
+        bound_struct: dict[StructVar, StructVar] | None = None,
+        shadowed: frozenset[Var | StructVar | PredTemplate | FunTemplate] = frozenset(),
+    ) -> FunTerm:
+        if bound_struct is None:
+            bound_struct = {}
+        if not isinstance(expr, FunTemplate) or expr not in shadowed:
+            substituted = self._apply_substitute(expr, self.mapping[2])
+            if substituted is not None:
+                return substituted
         if isinstance(expr, (FunTemplate, RefDefFun, RefDefFunTerm)):
             return expr
         elif isinstance(expr, FunLambda):
-            return FunLambda(expr.args, self.substitute_var_term(expr.body))
+            return FunLambda(expr.args, self.substitute_var_term(expr.body, bound_struct, shadowed | set(expr.args)))
         else:
             raise LogicError(f"Unexpected type: {type(expr)}")
 
-    def substitute_term(self, expr: Term) -> Term:
+    def substitute_term(
+        self,
+        expr: Term,
+        bound_struct: dict[StructVar, StructVar] | None = None,
+        shadowed: frozenset[Var | StructVar | PredTemplate | FunTemplate] = frozenset(),
+    ) -> Term:
         if isinstance(expr, VarTerm):
-            return self.substitute_var_term(expr)
+            return self.substitute_var_term(expr, bound_struct, shadowed)
         elif isinstance(expr, PredTerm):
-            return self.substitute_pred_term(expr)
+            return self.substitute_pred_term(expr, bound_struct, shadowed)
         elif isinstance(expr, FunTerm):
-            return self.substitute_fun_term(expr)
+            return self.substitute_fun_term(expr, bound_struct, shadowed)
         else:
             raise LogicError(f"Unexpected type: {type(expr)}")
 
-    def substitute_formula(self, expr: Formula) -> Formula:
+    def substitute_formula(
+        self,
+        expr: Formula,
+        bound_struct: dict[StructVar, StructVar] | None = None,
+        shadowed: frozenset[Var | StructVar | PredTemplate | FunTemplate] = frozenset(),
+    ) -> Formula:
+        if bound_struct is None:
+            bound_struct = {}
         if isinstance(expr, AtomicFormula):
-            return AtomicFormula(self.substitute_pred_term(expr.pred), tuple(self.substitute_term(arg) for arg in expr.args))
+            return AtomicFormula(self.substitute_pred_term(expr.pred, bound_struct, shadowed), tuple(self.substitute_term(arg, bound_struct, shadowed) for arg in expr.args))
 
         elif isinstance(expr, Not):
-            return Not(self.substitute_formula(expr.body))
+            return Not(self.substitute_formula(expr.body, bound_struct, shadowed))
 
         elif isinstance(expr, (And, Or, Implies, Iff)):
-            return type(expr)(self.substitute_formula(expr.left), self.substitute_formula(expr.right))
+            return type(expr)(self.substitute_formula(expr.left, bound_struct, shadowed), self.substitute_formula(expr.right, bound_struct, shadowed))
 
         elif isinstance(expr, Forall):
             if self.rewrite_type_args and isinstance(expr.var, StructVar) and expr.var.type_args:
-                new_var = StructVar(expr.var.name, expr.var.ref_struct, tuple(self.substitute_var_term(arg) for arg in expr.var.type_args))
-                return Forall(new_var, self.substitute_formula(expr.body))
-            return Forall(expr.var, self.substitute_formula(expr.body))
+                new_var = StructVar(expr.var.name, expr.var.ref_struct, tuple(self.substitute_var_term(arg, bound_struct, shadowed) for arg in expr.var.type_args))
+                return Forall(new_var, self.substitute_formula(expr.body, bound_struct | {expr.var: new_var}, shadowed | {expr.var}))
+            return Forall(expr.var, self.substitute_formula(expr.body, bound_struct, shadowed | {expr.var}))
 
         elif isinstance(expr, (Exists, ExistsUniq)):
-            return type(expr)(expr.var, self.substitute_formula(expr.body))
+            return type(expr)(expr.var, self.substitute_formula(expr.body, bound_struct, shadowed | {expr.var}))
 
         else:
             raise LogicError(f"Unexpected type: {type(expr)}")

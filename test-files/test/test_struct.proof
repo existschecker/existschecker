@@ -554,3 +554,11 @@ theorem test46 \forall x \forall b: Box(x) (\forall z (in(b.v, z)) \to \forall y
     }
   }
 }
+
+theorem test47 \forall x \forall b: Box(x) \forall y (\forall z (in(b.v, z)) \to in(b.v, y)) {
+  any x, b: Box(x), y {
+    assume \forall x (in(b.v, x)) {
+      apply \forall x (in(b.v, x)) for y
+    }
+  }
+}
