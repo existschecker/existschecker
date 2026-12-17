@@ -307,34 +307,22 @@ class Elaborator:
             return (invalid,)
 
     def elaborate_any(self, node: ResolvedAny) -> tuple[Control, ...]:
-        body = self.elaborate_block(node.body)
-        for item in reversed(node.items):
+        items: list[Var | StructVar | PredTemplate | FunTemplate] = []
+        for item in node.items:
             if isinstance(item, ResolvedVar):
-                var = self.elaborate_var(item)
-                control = Any((var,), body)
-                self.add_node_to_token(control, node)
-                body = (control,)
+                items.append(self.elaborate_var(item))
             elif isinstance(item, ResolvedStructVar):
-                var = self.elaborate_struct_var(item)
-                control = Any((var,), body)
-                self.add_node_to_token(control, node)
-                body = (control,)
+                items.append(self.elaborate_struct_var(item))
             elif isinstance(item, ResolvedPredTemplate):
-                var = self.elaborate_pred_tmpl(item)
-                control = Any((var,), body)
-                self.add_node_to_token(control, node)
-                body = (control,)
+                items.append(self.elaborate_pred_tmpl(item))
             elif isinstance(item, ResolvedFunTemplate):
-                var = self.elaborate_fun_tmpl(item)
-                control = Any((var,), body)
-                self.add_node_to_token(control, node)
-                body = (control,)
+                items.append(self.elaborate_fun_tmpl(item))
             else:
                 raise ElaborateError(node, f"Unexpected type {type(item)}")
-        result = body[0]
-        if not isinstance(result, Any):
-            raise ElaborateError(node, f"Unexpected type {type(result)}")
-        return (result,)
+        body = self.elaborate_block(node.body)
+        control = Any(tuple(items), body)
+        self.add_node_to_token(control, node)
+        return (control,)
 
     def elaborate_assume(self, node: ResolvedAssume) -> tuple[Control, ...]:
         premise = self.elaborate_formula(node.premise)

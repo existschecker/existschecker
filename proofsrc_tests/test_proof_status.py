@@ -85,3 +85,35 @@ def test_struct_condition_natural_sort_order():
         "condition10",
         "condition11",
     ]
+
+
+def test_any_multi_var_proof_status(tmp_path):
+    source = """primitive predicate in arity 2 tex infix "\\in"
+definition predicate subset(x, y) as \\forall z (in(z, x) \\to in(z, y))
+struct Subset {
+  field { X, Y }
+  condition { relation: subset(X, Y) }
+}
+theorem t \\forall p: Subset \\forall z (in(z, p.X) \\to in(z, p.Y)) {
+  any p: Subset, z {
+    assume in(z, p.X) {
+      apply invoke p.relation for z
+    }
+  }
+}
+"""
+    file_path = tmp_path / "any_multi.proof"
+    file_path.write_text(source, encoding="utf-8")
+    uri = uris.from_fs_path(str(file_path))
+    assert uri is not None
+    path = uris.to_fs_path(uri)
+    assert path is not None
+
+    analyzer = Analyzer()
+    diagnostics = analyzer.analyze(path)
+    assert all(len(diags) == 0 for diags in diagnostics.values())
+
+    # `  any p: Subset, z {` (line 8, 0-based line 7)
+    html_any = analyzer.get_proofinfo(CursorState(uri=uri, position=lsp.Position(line=7, character=2)))
+    assert r"<td>Conclusions of this statement</td><td>\(\forall p: Subset\forall z" in html_any
+    assert r"<td>New symbols in this block</td><td>\(p\), \(z\)</td>" in html_any
