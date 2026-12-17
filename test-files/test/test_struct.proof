@@ -420,3 +420,118 @@ theorem test36 \forall p: Subset \forall a (p.inFirst(a) \to p.firstSubY(a)) {
     }
   }
 }
+
+struct SubsetOf(U) {
+  field {
+    A
+  }
+  condition {
+    sub: subset(A, U)
+  }
+}
+
+theorem test37 \forall U \forall s: SubsetOf(U) \forall z (in(z, s.A) \to in(z, U)) {
+  any U, s: SubsetOf(U), z {
+    assume in(z, s.A) {
+      apply invoke s.sub for z
+    }
+  }
+}
+
+struct Refines(p: Subset) {
+  field {
+    Z
+  }
+  condition {
+    subX: subset(Z, p.X)
+  }
+}
+
+theorem test38 \forall p: Subset \forall r: Refines(p) \forall z (in(z, r.Z) \to in(z, p.Y)) {
+  any p: Subset, r: Refines(p), z {
+    assume in(z, r.Z) {
+      apply invoke r.subX for z
+      apply invoke p.relation for z
+    }
+  }
+}
+
+struct Refines predicate inZandY(a) as in(a, Z) \wedge in(a, p.Y)
+
+theorem test39 \forall p: Subset \forall r: Refines(p) \forall a (in(a, r.Z) \to r.inZandY(a)) {
+  any p: Subset, r: Refines(p), a {
+    assume in(a, r.Z) {
+      apply invoke test38 for p, r, a
+      connect in(a, r.Z) \wedge in(a, p.Y)
+      assert r.inZandY(a)
+    }
+  }
+}
+
+struct Chain(p: Subset, r: Refines(p)) {
+  field {
+    W
+  }
+  condition {
+    subZ: subset(W, r.Z)
+  }
+}
+
+theorem test40 \forall p: Subset \forall r: Refines(p) \forall c: Chain(p, r) \forall a (in(a, c.W) \to in(a, p.Y)) {
+  any p: Subset, r: Refines(p), c: Chain(p, r), a {
+    assume in(a, c.W) {
+      apply invoke c.subZ for a
+      apply invoke test38 for p, r, a
+    }
+  }
+}
+
+struct ChainPair(p: Subset) {
+  field {
+    r: Refines(p),
+    c: Chain(p, r)
+  }
+  condition {
+    ok: subset(c.W, p.Y)
+  }
+}
+
+theorem test41 \forall p: Subset \forall cp: ChainPair(p) \forall a (in(a, cp.c.W) \to in(a, p.Y)) {
+  any p: Subset, cp: ChainPair(p), a {
+    assume in(a, cp.c.W) {
+      apply invoke test40 for p, cp.r, cp.c, a
+    }
+  }
+}
+
+theorem test42 \forall p: Subset (\forall r: Refines(p) \forall c: Chain(p, r) \forall a (in(a, c.W) \to in(a, p.Y))) {
+  any p: Subset {
+    apply test40 for p, _, _, _
+  }
+}
+
+theorem test43 \forall p: Subset \forall r: Refines(p) \exists! x (equal(x, r.Z)) {
+  any p: Subset, r: Refines(p) {
+    any x' {
+      assume equal(x', r.Z) {}
+    }
+    connect equal(r.Z, r.Z) \wedge \forall x' (equal(x', r.Z) \to equal(x', r.Z))
+    characterize for r.Z conclude \exists! x (equal(x, r.Z))
+  }
+}
+
+struct Refines constant base by test43
+
+theorem test44 \forall p: Subset \forall cp: ChainPair(p) (equal(cp.r.base, cp.r.Z)) {
+  any p: Subset, cp: ChainPair(p) {
+    assert cp.r.base.existence
+  }
+}
+
+theorem test45 \forall p: Subset \forall r: Refines(p) \forall y (equal(y, r.Z) \to equal(y, r.base)) {
+  any p: Subset, r: Refines(p), y {
+    assume equal(y, r.Z) {
+      apply invoke r.base.uniqueness for y
+    }
+  }
+}

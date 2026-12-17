@@ -188,7 +188,11 @@ class ExprFormatter:
                 if isinstance(body.var, Var):
                     qvars_text += f" {self.pretty_term(body.var)}"
                 elif isinstance(body.var, StructVar):
-                    qvars_text += f" {body.var.name}: {body.var.ref_struct.name}"
+                    if body.var.type_args:
+                        args_str = ", ".join(self.pretty_term(arg) for arg in body.var.type_args)
+                        qvars_text += f" {body.var.name}: {body.var.ref_struct.name}({args_str})"
+                    else:
+                        qvars_text += f" {body.var.name}: {body.var.ref_struct.name}"
                 elif isinstance(body.var, PredTemplate):
                     qvars_text += f"^P {self.pretty_term(body.var)}"
                 elif isinstance(body.var, FunTemplate):

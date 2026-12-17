@@ -271,7 +271,7 @@ class Parser:
         ref = ParsedIdent(name)
         self.add_node_to_token(ref, name_token, name_token)
         tok = self.stream.peek()
-        if tok.type == "LBRACE":
+        if tok.type in ("LBRACE", "LPAREN"):
             return self.parse_struct_main(start_token, ref)
         elif tok.type == "PREDICATE":
             return self.parse_struct_predicate(start_token, ref)
@@ -281,6 +281,12 @@ class Parser:
             raise ParseError(tok, f"Unexpected token type {tok.type}")
 
     def parse_struct_main(self, start_token: Token, ref: ParsedIdent) -> ParsedStruct:
+        if self.stream.peek().type == "LPAREN":
+            self.stream.consume("LPAREN")
+            params = self.parse_vars_or_struct_vars()
+            self.stream.consume("RPAREN")
+        else:
+            params = ()
         self.stream.consume("LBRACE")
         self.stream.consume("FIELD")
         self.stream.consume("LBRACE")
@@ -303,7 +309,7 @@ class Parser:
                 break
         self.stream.consume("RBRACE")
         self.stream.consume("RBRACE")
-        struct = ParsedStruct(name=ref.name, ref=ref, vars=vars, formulas=Map(formulas))
+        struct = ParsedStruct(name=ref.name, ref=ref, vars=vars, formulas=Map(formulas), params=params)
         self.add_node_to_token(struct, start_token, self.stream.last_token)
         logger.debug(f"[struct] {ref.name}")
         return struct
@@ -742,7 +748,7 @@ class Parser:
             while tok.type in ("FORALL", "EXISTS", "EXISTS_UNIQ", "FORALL_PRED_TMPL", "FORALL_FUN_TMPL"):
                 self.stream.consume(tok.type)
                 if tok.type in ("FORALL", "EXISTS", "EXISTS_UNIQ"):
-                    var = self.parse_var_or_struct_var()
+                    var = self.parse_var_or_struct_var(in_quantifier=True)
                     quantified_pairs.append((tok, var))
                     tok = self.stream.peek()
                 elif tok.type == "FORALL_PRED_TMPL":
@@ -945,7 +951,24 @@ class Parser:
                 break
         return tuple(vars)
 
-    def parse_var_or_struct_var(self) -> ParsedIdent | ParsedTypedIdent:
+    def _is_quantifier_struct_type_args(self) -> bool:
+        tokens = self.stream.tokens
+        idx = self.stream.pos
+        depth = 0
+        while idx < len(tokens):
+            tok_type = tokens[idx].type
+            if tok_type == "LPAREN":
+                depth += 1
+            elif tok_type == "RPAREN":
+                depth -= 1
+                if depth == 0:
+                    if idx + 1 < len(tokens):
+                        return tokens[idx + 1].type in ("LPAREN", "FORALL", "EXISTS", "EXISTS_UNIQ", "FORALL_PRED_TMPL", "FORALL_FUN_TMPL")
+                    return False
+            idx += 1
+        return False
+
+    def parse_var_or_struct_var(self, in_quantifier: bool = False) -> ParsedIdent | ParsedTypedIdent:
         tok = self.stream.consume("IDENT")
         var_name = tok.value
         var = ParsedIdent(var_name)
@@ -955,8 +978,13 @@ class Parser:
             struct_tok = self.stream.consume("IDENT")
             struct_type = ParsedIdent(struct_tok.value)
             self.add_node_to_token(struct_type, struct_tok, struct_tok)
-            struct_var = ParsedTypedIdent(var, struct_type)
-            self.add_node_to_token(struct_var, tok, struct_tok)
+            args: tuple[ParsedExpr, ...] = ()
+            if self.stream.peek().type == "LPAREN" and (not in_quantifier or self._is_quantifier_struct_type_args()):
+                self.stream.consume("LPAREN")
+                args = self.parse_terms()
+                self.stream.consume("RPAREN")
+            struct_var = ParsedTypedIdent(var, struct_type, args)
+            self.add_node_to_token(struct_var, tok, self.stream.last_token)
             return struct_var
         else:
             return var

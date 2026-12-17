@@ -406,6 +406,7 @@ class RefStructMemberCondition(RefFact):
 class StructVar(VarTerm):
     name: str
     ref_struct: RefStruct
+    type_args: tuple[VarTerm, ...] = ()
 
 @dataclass(frozen=True)
 class RefStructField:
@@ -416,12 +417,14 @@ class StructMemberField(VarTerm):
     parent: "StructVar | StructMemberField"
     struct_field: RefStructField
     ref_struct: RefStruct | None
+    type_args: tuple[VarTerm, ...] = ()
 
 @dataclass(frozen=True)
 class Struct(Declaration):
     ref: RefStruct
     fields: tuple[Var | StructVar, ...]
     conditions: Map[RefStructCondition, Formula]
+    params: tuple[Var | StructVar, ...] = ()
 
 @dataclass(frozen=True)
 class StructSelf(VarTerm):

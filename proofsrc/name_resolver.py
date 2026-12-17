@@ -269,23 +269,34 @@ class NameResolver:
             raise ResolveError(node.ref, f"{node.ref.name} is already used")
         ref = ResolvedRefStruct(node.ref.name)
         self.add_node_to_token(ref, node.ref)
+        params: list[ResolvedVar | ResolvedStructVar] = []
+        local_ctx = ResolvedContext.init()
+        for p in node.params:
+            if isinstance(p, ParsedIdent):
+                var = self.resolve_var(p, local_ctx.ctrl)
+                params.append(var)
+                local_ctx = local_ctx.add_ctrl((var,))
+            else:
+                struct_var = self.resolve_struct_var(p, local_ctx, local_ctx.ctrl)
+                params.append(struct_var)
+                local_ctx = local_ctx.add_ctrl((struct_var,))
         symbols: list[ResolvedVar | ResolvedStructVar] = []
-        context = ResolvedContext.init()
         for v in node.vars:
             if isinstance(v, ParsedIdent):
-                var = self.resolve_var(v, context.ctrl)
+                var = self.resolve_var(v, local_ctx.ctrl)
                 symbols.append(var)
+                local_ctx = local_ctx.add_ctrl((var,))
             else:
-                struct_var = self.resolve_struct_var(v, context.ctrl)
+                struct_var = self.resolve_struct_var(v, local_ctx, local_ctx.ctrl)
                 symbols.append(struct_var)
-        local_ctx = context.add_ctrl(tuple(symbols))
+                local_ctx = local_ctx.add_ctrl((struct_var,))
         formulas: dict[ResolvedRefStructCondition, ResolvedFormula] = {}
         for k, v in node.formulas.items():
             ref_formula = ResolvedRefStructCondition(k.name)
             self.add_node_to_token(ref_formula, k)
             self.add_ctrl_defs_refs(ref_formula, ref_formula)
             formulas[ref_formula] = self.resolve_formula(v, local_ctx)
-        resolved = ResolvedStruct(node.name, ref, tuple(symbols), Map(formulas))
+        resolved = ResolvedStruct(node.name, ref, tuple(symbols), Map(formulas), tuple(params))
         self.add_node_to_token(resolved, node)
         return resolved
 
@@ -295,10 +306,11 @@ class NameResolver:
         ref_struct = ResolvedRefStruct(node.ref_struct.name)
         self.add_node_to_token(ref_struct, node.ref_struct)
         struct = self.decl.get_resolved_ast(ResolvedStruct, node.ref_struct.name)
+        param_names = [param.name for param in struct.params]
         field_names = [field.name for field in struct.fields]
         condition_names = [condition.name for condition in struct.conditions]
         predicate_names = [name[len(node.ref_struct.name) + 1:] for name in self.decl.get_used_names() if name.startswith(node.ref_struct.name + ".")]
-        if node.ref.name in field_names + condition_names + predicate_names:
+        if node.ref.name in param_names + field_names + condition_names + predicate_names:
             raise ResolveError(node.ref, f"{node.ref.name} is already used")
         ref = ResolvedRefStructPred(node.ref.name)
         self.add_node_to_token(ref, node.ref)
@@ -318,10 +330,11 @@ class NameResolver:
         ref_struct = ResolvedRefStruct(node.ref_struct.name)
         self.add_node_to_token(ref_struct, node.ref_struct)
         struct = self.decl.get_resolved_ast(ResolvedStruct, node.ref_struct.name)
+        param_names = [param.name for param in struct.params]
         field_names = [field.name for field in struct.fields]
         condition_names = [condition.name for condition in struct.conditions]
         predicate_names = [name[len(node.ref_struct.name) + 1:] for name in self.decl.get_used_names() if name.startswith(node.ref_struct.name + ".")]
-        if node.ref.name in field_names + condition_names + predicate_names:
+        if node.ref.name in param_names + field_names + condition_names + predicate_names:
             raise ResolveError(node.ref, f"{node.ref.name} is already used")
         ref = ResolvedRefStructCon(node.ref.name)
         self.add_node_to_token(ref, node.ref)
@@ -851,7 +864,7 @@ class NameResolver:
                 return ref_var
             elif any(struct_var.name == name for struct_var in context.form.items if isinstance(struct_var, ResolvedStructVar)):
                 def_var = next(struct_var for struct_var in context.form.items if isinstance(struct_var, ResolvedStructVar) and struct_var.name == name)
-                ref_var = ResolvedStructVar(name, def_var.ref_struct)
+                ref_var = ResolvedStructVar(name, def_var.ref_struct, def_var.type_args)
                 self.add_node_to_token(ref_var, node)
                 self.add_ctrl_defs_refs(def_var, ref_var)
                 return ref_var
@@ -869,7 +882,7 @@ class NameResolver:
                 return ref_var
             elif any(struct_var.name == name for struct_var in context.ctrl.items if isinstance(struct_var, ResolvedStructVar)):
                 def_var = next(struct_var for struct_var in context.ctrl.items if isinstance(struct_var, ResolvedStructVar) and struct_var.name == name)
-                ref_var = ResolvedStructVar(name, def_var.ref_struct)
+                ref_var = ResolvedStructVar(name, def_var.ref_struct, def_var.type_args)
                 self.add_node_to_token(ref_var, node)
                 self.add_ctrl_defs_refs(def_var, ref_var)
                 return ref_var
@@ -884,10 +897,19 @@ class NameResolver:
                 if isinstance(def_field, ResolvedVar):
                     ref_field = ResolvedVar(name)
                 else:
-                    ref_field = ResolvedStructVar(name, def_field.ref_struct)
+                    ref_field = ResolvedStructVar(name, def_field.ref_struct, def_field.type_args)
                 self.add_node_to_token(ref_field, node)
                 self.add_ctrl_defs_refs(def_field, ref_field, struct.name)
                 return ref_field
+            elif struct is not None and any(param.name == name for param in struct.params):
+                def_param = next(param for param in struct.params if param.name == name)
+                if isinstance(def_param, ResolvedVar):
+                    ref_param = ResolvedVar(name)
+                else:
+                    ref_param = ResolvedStructVar(name, def_param.ref_struct, def_param.type_args)
+                self.add_node_to_token(ref_param, node)
+                self.add_ctrl_defs_refs(def_param, ref_param, struct.name)
+                return ref_param
             elif struct is not None and self.decl.has_resolved_ast(ResolvedStructCon, f"{struct.name}.{name}"):
                 def_constant = self.decl.get_resolved_ast(ResolvedStructCon, f"{struct.name}.{name}")
                 ref_constant = ResolvedRefStructCon(name)
@@ -1002,11 +1024,26 @@ class NameResolver:
                 if field.name == node.child.name:
                     def_field = field
             if def_field is not None:
+                mapping: dict[ResolvedVar | ResolvedStructVar, ResolvedVarTerm] = {}
+                for param, arg in zip(def_struct.params, parent.type_args):
+                    mapping[param] = arg
+                next_type_args: tuple[ResolvedVarTerm, ...] = ()
+                for field in def_struct.fields:
+                    if isinstance(field, ResolvedVar):
+                        field_type_args: tuple[ResolvedVarTerm, ...] = ()
+                        field_ref_struct = None
+                    else:
+                        field_type_args = tuple(self._substitute_resolved_var_term(arg, mapping) for arg in field.type_args)
+                        field_ref_struct = field.ref_struct
+                    if field.name == node.child.name:
+                        next_type_args = field_type_args
+                        break
+                    mapping[field] = ResolvedStructMemberField(parent, ResolvedRefStructField(field.name), field_ref_struct, field_type_args)
                 next_ref_struct = None if isinstance(def_field, ResolvedVar) else def_field.ref_struct
                 ref_field = ResolvedRefStructField(node.child.name)
                 self.add_node_to_token(ref_field, node.child)
                 self.add_ctrl_defs_refs(def_field, ref_field, ref_struct.name)
-                access = ResolvedStructMemberField(parent, ref_field, next_ref_struct)
+                access = ResolvedStructMemberField(parent, ref_field, next_ref_struct, next_type_args)
                 self.add_node_to_token(access, node)
                 return access
             struct_constant_name = f"{ref_struct.name}.{node.child.name}"
@@ -1031,23 +1068,59 @@ class NameResolver:
         else:
             raise ResolveError(node, "Unexpected type")
 
+    def _substitute_resolved_var_term(self, term: ResolvedVarTerm, mapping: dict[ResolvedVar | ResolvedStructVar, ResolvedVarTerm]) -> ResolvedVarTerm:
+        if isinstance(term, ResolvedVar):
+            return mapping.get(term, term)
+        elif isinstance(term, ResolvedStructVar):
+            if term in mapping:
+                return mapping[term]
+            new_type_args = tuple(self._substitute_resolved_var_term(arg, mapping) for arg in term.type_args)
+            return ResolvedStructVar(term.name, term.ref_struct, new_type_args)
+        elif isinstance(term, ResolvedStructMemberField):
+            new_parent = self._substitute_resolved_var_term(term.parent, mapping)
+            if not isinstance(new_parent, (ResolvedStructVar, ResolvedStructMemberField)):
+                return term
+            new_type_args = tuple(self._substitute_resolved_var_term(arg, mapping) for arg in term.type_args)
+            return ResolvedStructMemberField(new_parent, term.struct_field, term.ref_struct, new_type_args)
+        elif isinstance(term, ResolvedStructMemberCon):
+            new_parent = self._substitute_resolved_var_term(term.parent, mapping)
+            if not isinstance(new_parent, (ResolvedStructVar, ResolvedStructMemberField, ResolvedStructSelf)):
+                return term
+            return ResolvedStructMemberCon(new_parent, term.struct_con)
+        elif isinstance(term, ResolvedCompound):
+            new_args: list[ResolvedTerm] = []
+            for arg in term.args:
+                if isinstance(arg, ResolvedVarTerm):
+                    new_args.append(self._substitute_resolved_var_term(arg, mapping))
+                else:
+                    new_args.append(arg)
+            return ResolvedCompound(term.fun, tuple(new_args))
+        else:
+            return term
+
     def resolve_vars_or_struct_vars_or_pred_tmpls_or_fun_tmpls(self, node: tuple[ParsedIdent | ParsedTypedIdent | ParsedPredTemplate | ParsedFunTemplate, ...], context: ResolvedContext) -> tuple[ResolvedVar | ResolvedStructVar | ResolvedPredTemplate | ResolvedFunTemplate, ...]:
         items: list[ResolvedVar | ResolvedStructVar | ResolvedPredTemplate | ResolvedFunTemplate] = []
+        local_ctx = context
         for item in node:
-            if item.name in [used.name for used in items]:
-                raise ResolveError(item, f"{item.name} is duplicated")
+            item_name = item.name.name if isinstance(item, ParsedTypedIdent) else item.name
+            if item_name in [used.name for used in items]:
+                raise ResolveError(item, f"{item_name} is duplicated")
             if isinstance(item, ParsedIdent):
-                var = self.resolve_var(item, context.ctrl)
+                var = self.resolve_var(item, local_ctx.ctrl)
                 items.append(var)
+                local_ctx = local_ctx.add_ctrl((var,))
             elif isinstance(item, ParsedTypedIdent):
-                struct_var = self.resolve_struct_var(item, context.ctrl)
+                struct_var = self.resolve_struct_var(item, local_ctx, local_ctx.ctrl)
                 items.append(struct_var)
+                local_ctx = local_ctx.add_ctrl((struct_var,))
             elif isinstance(item, ParsedPredTemplate):
-                pred_tmpl = self.resolve_pred_tmpl(item, context.ctrl)
+                pred_tmpl = self.resolve_pred_tmpl(item, local_ctx.ctrl)
                 items.append(pred_tmpl)
+                local_ctx = local_ctx.add_ctrl((pred_tmpl,))
             elif isinstance(item, ParsedFunTemplate):
-                fun_tmpl = self.resolve_fun_tmpl(item, context.ctrl)
+                fun_tmpl = self.resolve_fun_tmpl(item, local_ctx.ctrl)
                 items.append(fun_tmpl)
+                local_ctx = local_ctx.add_ctrl((fun_tmpl,))
             else:
                 raise ResolveError(item, f"Unexpected type {type(item)}")
         return tuple(items)
@@ -1074,7 +1147,7 @@ class NameResolver:
         if isinstance(node, ParsedIdent):
             return self.resolve_var(node, context.form)
         elif isinstance(node, ParsedTypedIdent):
-            return self.resolve_struct_var(node, context.form)
+            return self.resolve_struct_var(node, context, context.form)
         elif isinstance(node, ParsedPredTemplate):
             return self.resolve_pred_tmpl(node, context.form)
         elif isinstance(node, ParsedFunTemplate):
@@ -1108,16 +1181,34 @@ class NameResolver:
         if isinstance(node, ParsedIdent):
             return self.resolve_var(node, context.form)
         else:
-            return self.resolve_struct_var(node, context.form)
+            return self.resolve_struct_var(node, context, context.form)
 
-    def resolve_struct_var(self, node: ParsedTypedIdent, context: ResolvedControlContext | ResolvedFormulaContext) -> ResolvedStructVar:
-        if node.name.name in [item.name for item in context.items]:
+    def resolve_struct_var(self, node: ParsedTypedIdent, context: ResolvedContext, scope: ResolvedControlContext | ResolvedFormulaContext) -> ResolvedStructVar:
+        if node.name.name in [item.name for item in scope.items]:
             raise ResolveError(node.name, f"{node.name.name} is already used")
         if not self.decl.has_resolved_ast(ResolvedStruct, node.type.name):
             raise ResolveError(node.type, f"{node.type.name} is unknown")
+        def_struct = self.decl.get_resolved_ast(ResolvedStruct, node.type.name)
+        if len(node.args) != len(def_struct.params):
+            raise ResolveError(node, f"{node.type.name} expects {len(def_struct.params)} type argument(s), got {len(node.args)}")
+        type_args: list[ResolvedVarTerm] = []
+        for param, arg in zip(def_struct.params, node.args):
+            resolved_arg = self.resolve_term(arg, context)
+            if not isinstance(resolved_arg, ResolvedVarTerm):
+                raise ResolveError(arg, f"ResolvedVarTerm is expected for parameter {param.name}, got {type(resolved_arg)}")
+            if isinstance(param, ResolvedStructVar):
+                if isinstance(resolved_arg, ResolvedStructVar):
+                    arg_ref_struct = resolved_arg.ref_struct
+                elif isinstance(resolved_arg, ResolvedStructMemberField) and resolved_arg.ref_struct is not None:
+                    arg_ref_struct = resolved_arg.ref_struct
+                else:
+                    raise ResolveError(arg, f"Struct {param.ref_struct.name} is expected for parameter {param.name}")
+                if arg_ref_struct != param.ref_struct:
+                    raise ResolveError(arg, f"Struct {param.ref_struct.name} is expected for parameter {param.name}, got {arg_ref_struct.name}")
+            type_args.append(resolved_arg)
         ref = ResolvedRefStruct(node.type.name)
         self.add_node_to_token(ref, node.type)
-        resolved = ResolvedStructVar(node.name.name, ref)
+        resolved = ResolvedStructVar(node.name.name, ref, tuple(type_args))
         self.add_node_to_token(resolved, node)
         self.add_ctrl_defs_refs(resolved, resolved)
         return resolved

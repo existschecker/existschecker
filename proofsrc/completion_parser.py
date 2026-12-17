@@ -235,27 +235,34 @@ class CompletionParser:
         self.stream.consume("STRUCT")
         self.stream.consume("IDENT")
         tok = self.stream.peek()
-        if tok.type == "LBRACE":
+        if tok.type in ("LBRACE", "LPAREN"):
             return self.parse_struct_main()
         elif tok.type == "PREDICATE":
             return self.parse_struct_predicate()
         elif tok.type == "CONSTANT":
             return self.parse_struct_constant()
         else:
-            raise ExpectedTokenError(("LBRACE", "PREDICATE", "CONSTANT"))
+            raise ExpectedTokenError(("LBRACE", "LPAREN", "PREDICATE", "CONSTANT"))
 
     def parse_struct_main(self) -> None:
+        local_ctx = CompletionContext.init()
+        if self.stream.peek().type == "LPAREN":
+            self.stream.consume("LPAREN")
+            params = self.parse_vars_or_struct_vars(local_ctx)
+            local_ctx = local_ctx.add_ctrl(params)
+            self.stream.consume("RPAREN")
         self.stream.consume("LBRACE")
         self.stream.consume("FIELD")
         self.stream.consume("LBRACE")
-        self.parse_vars_or_struct_vars()
+        fields = self.parse_vars_or_struct_vars(local_ctx)
+        local_ctx = local_ctx.add_ctrl(fields)
         self.stream.consume("RBRACE")
         self.stream.consume("CONDITION")
         self.stream.consume("LBRACE")
         while True:
             self.stream.consume("IDENT")
             self.stream.consume("COLON")
-            self.parse_formula(CompletionContext.init())
+            self.parse_formula(local_ctx)
             if self.stream.peek().type == "COMMA":
                 self.stream.consume("COMMA")
             else:
@@ -357,7 +364,7 @@ class CompletionParser:
 
     def parse_any(self, context: CompletionContext) -> None:
         self.stream.consume("ANY")
-        items = self.parse_vars_or_struct_vars_or_pred_tmpls_or_fun_tmpls()
+        items = self.parse_vars_or_struct_vars_or_pred_tmpls_or_fun_tmpls(context)
         local_ctx = context.add_ctrl(items)
         self.stream.consume("LBRACE")
         self.parse_block(local_ctx)
@@ -561,19 +568,21 @@ class CompletionParser:
             self.stream.consume("RPAREN")
 
         elif tok.type in ("FORALL", "EXISTS", "EXISTS_UNIQ", "FORALL_PRED_TMPL", "FORALL_FUN_TMPL"):
-            items: list[CompletionVar | CompletionTypedVar | CompletionPredTemplate | CompletionFunTemplate] = []
+            local_ctx = context
             while tok.type in ("FORALL", "EXISTS", "EXISTS_UNIQ", "FORALL_PRED_TMPL", "FORALL_FUN_TMPL"):
                 self.stream.consume(tok.type)
                 if tok.type in ("FORALL", "EXISTS", "EXISTS_UNIQ"):
-                    items.append(self.parse_var_or_struct_var())
+                    item = self.parse_var_or_struct_var(local_ctx, in_quantifier=True)
+                    local_ctx = local_ctx.add_form((item,))
                     tok = self.stream.peek()
                 elif tok.type == "FORALL_PRED_TMPL":
-                    items.append(self.parse_pred_tmpl())
+                    item = self.parse_pred_tmpl()
+                    local_ctx = local_ctx.add_form((item,))
                     tok = self.stream.peek()
                 else:
-                    items.append(self.parse_fun_tmpl())
+                    item = self.parse_fun_tmpl()
+                    local_ctx = local_ctx.add_form((item,))
                     tok = self.stream.peek()
-            local_ctx = context.add_form(tuple(items))
             self.stream.consume("LPAREN")
             self.parse_formula(local_ctx, call)
             self.stream.consume("RPAREN")
@@ -665,25 +674,33 @@ class CompletionParser:
                     else:
                         break
 
-    def parse_vars_or_struct_vars(self) -> None:
+    def parse_vars_or_struct_vars(self, context: CompletionContext) -> tuple[CompletionVar | CompletionTypedVar, ...]:
+        items: list[CompletionVar | CompletionTypedVar] = []
+        local_ctx = context
         while True:
-            self.parse_var_or_struct_var()
+            item = self.parse_var_or_struct_var(local_ctx)
+            items.append(item)
+            local_ctx = local_ctx.add_ctrl((item,))
             if self.stream.peek().type == "COMMA":
                 self.stream.consume("COMMA")
             else:
                 break
+        return tuple(items)
 
-    def parse_vars_or_struct_vars_or_pred_tmpls_or_fun_tmpls(self) -> tuple[CompletionVar | CompletionTypedVar | CompletionPredTemplate | CompletionFunTemplate, ...]:
+    def parse_vars_or_struct_vars_or_pred_tmpls_or_fun_tmpls(self, context: CompletionContext) -> tuple[CompletionVar | CompletionTypedVar | CompletionPredTemplate | CompletionFunTemplate, ...]:
         items: list[CompletionVar | CompletionTypedVar | CompletionPredTemplate | CompletionFunTemplate] = []
+        local_ctx = context
         while True:
             if self.stream.peek().type == "PREDICATE":
                 self.stream.consume("PREDICATE")
-                items.append(self.parse_pred_tmpl())
+                item: CompletionVar | CompletionTypedVar | CompletionPredTemplate | CompletionFunTemplate = self.parse_pred_tmpl()
             elif self.stream.peek().type == "FUNCTION":
                 self.stream.consume("FUNCTION")
-                items.append(self.parse_fun_tmpl())
+                item = self.parse_fun_tmpl()
             else:
-                items.append(self.parse_var_or_struct_var())
+                item = self.parse_var_or_struct_var(local_ctx)
+            items.append(item)
+            local_ctx = local_ctx.add_ctrl((item,))
             if self.stream.peek().type == "COMMA":
                 self.stream.consume("COMMA")
             else:
@@ -717,11 +734,32 @@ class CompletionParser:
                 break
         return tuple(vars)
 
-    def parse_var_or_struct_var(self) -> CompletionVar | CompletionTypedVar:
+    def _is_quantifier_struct_type_args(self) -> bool:
+        tokens = self.stream.tokens
+        idx = self.stream.pos
+        depth = 0
+        while idx < len(tokens):
+            tok_type = tokens[idx].type
+            if tok_type == "LPAREN":
+                depth += 1
+            elif tok_type == "RPAREN":
+                depth -= 1
+                if depth == 0:
+                    if idx + 1 < len(tokens):
+                        return tokens[idx + 1].type in ("LPAREN", "FORALL", "EXISTS", "EXISTS_UNIQ", "FORALL_PRED_TMPL", "FORALL_FUN_TMPL")
+                    return False
+            idx += 1
+        return False
+
+    def parse_var_or_struct_var(self, context: CompletionContext, in_quantifier: bool = False) -> CompletionVar | CompletionTypedVar:
         var_name = self.stream.consume("IDENT").value
         if self.stream.peek().type == "COLON":
             self.stream.consume("COLON")
             type_name = self.stream.consume("IDENT").value
+            if self.stream.peek().type == "LPAREN" and (not in_quantifier or self._is_quantifier_struct_type_args()):
+                self.stream.consume("LPAREN")
+                self.parse_terms(context, CallState(AccessState((type_name,)), 0))
+                self.stream.consume("RPAREN")
             return CompletionTypedVar(var_name, type_name)
         else:
             return CompletionVar(var_name)

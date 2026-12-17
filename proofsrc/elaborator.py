@@ -37,8 +37,9 @@ class Elaborator:
         return self.resolved_unit.resolved_node_to_token[id(node)][0]
 
     def add_node_to_token(self, node: Declaration | Control | Formula | Term | RefFact | RefStruct | RefStructCondition | StructVar | RefStructPred | RefStructCon, resolved: ResolvedDeclaration | ResolvedControl | ResolvedFormula | ResolvedTerm | ResolvedRefFact | ResolvedRefStruct | ResolvedRefStructCondition | ResolvedRefStructPred | ResolvedRefStructCon) -> None:
-        self.node_to_token[id(node)] = self.resolved_unit.resolved_node_to_token[id(resolved)]
-        self.nodes.append(node)
+        if id(resolved) in self.resolved_unit.resolved_node_to_token:
+            self.node_to_token[id(node)] = self.resolved_unit.resolved_node_to_token[id(resolved)]
+            self.nodes.append(node)
 
     def build_token_to_node(self) -> tuple[dict[Token, Declaration | Control | Formula | Term | RefFact | RefStruct | RefStructCondition | StructVar | RefStructPred | RefStructCon], dict[Token, Control]]:
         token_to_node: dict[Token, Declaration | Control | Formula | Term | RefFact | RefStruct | RefStructCondition | StructVar | RefStructPred | RefStructCon] = {}
@@ -195,13 +196,14 @@ class Elaborator:
     def elaborate_struct(self, node: ResolvedStruct) -> Declaration:
         ref = RefStruct(node.ref.name)
         self.add_node_to_token(ref, node.ref)
+        params = self.elaborate_vars_or_struct_vars(node.params)
         fields = self.elaborate_vars_or_struct_vars(node.fields)
         conditions: dict[RefStructCondition, Formula] = {}
         for k, v in node.conditions.items():
             ref_condition = RefStructCondition(k.name)
             self.add_node_to_token(ref_condition, k)
             conditions[ref_condition] = self.elaborate_formula(v)
-        elaboated = Struct(node.name, ref, fields, Map(conditions))
+        elaboated = Struct(node.name, ref, fields, Map(conditions), params)
         self.add_node_to_token(elaboated, node)
         return elaboated
 
@@ -231,12 +233,9 @@ class Elaborator:
         fields: list[Var | StructVar] = []
         for node in nodes:
             if isinstance(node, ResolvedVar):
-                field = Var(node.name)
+                field = self.elaborate_var(node)
             else:
-                ref_struct = RefStruct(node.ref_struct.name)
-                self.add_node_to_token(ref_struct, node.ref_struct)
-                field = StructVar(node.name, ref_struct)
-            self.add_node_to_token(field, node)
+                field = self.elaborate_struct_var(node)
             fields.append(field)
         return tuple(fields)
 
@@ -668,7 +667,8 @@ class Elaborator:
                 raise ElaborateError(node.parent, f"Unexpected type {type(parent)}")
             ref_field = RefStructField(node.struct_field.name)
             ref_struct = None if node.ref_struct is None else RefStruct(node.ref_struct.name)
-            elaborated = StructMemberField(parent, ref_field, ref_struct)
+            type_args = tuple(self.elaborate_var_term(arg) for arg in node.type_args)
+            elaborated = StructMemberField(parent, ref_field, ref_struct, type_args)
         elif isinstance(node, ResolvedStructSelf):
             return StructSelf(RefStruct(node.ref_struct.name))
         elif isinstance(node, ResolvedStructMemberCon):
@@ -685,9 +685,9 @@ class Elaborator:
 
     def elaborate_struct_var(self, node: ResolvedStructVar) -> StructVar:
         ref_struct = RefStruct(node.ref_struct.name)
-        if id(node.ref_struct) in self.resolved_unit.resolved_node_to_token:
-            self.add_node_to_token(ref_struct, node.ref_struct)
-        elaborated = StructVar(node.name, ref_struct)
+        self.add_node_to_token(ref_struct, node.ref_struct)
+        type_args = tuple(self.elaborate_var_term(arg) for arg in node.type_args)
+        elaborated = StructVar(node.name, ref_struct, type_args)
         self.add_node_to_token(elaborated, node)
         return elaborated
 

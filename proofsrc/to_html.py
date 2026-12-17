@@ -279,6 +279,9 @@ class Renderer:
 
     def render_struct_field(self, field: Var | StructVar) -> str:
         if isinstance(field, StructVar):
+            if field.type_args:
+                args_str = ", ".join(self.render_expr(arg) for arg in field.type_args)
+                return f"{self.render_expr(field)}: {self.render_identifier(field.ref_struct)}({args_str})"
             return f"{self.render_expr(field)}: {self.render_identifier(field.ref_struct)}"
         else:
             return self.render_expr(field)
@@ -288,12 +291,14 @@ class Renderer:
         return [int(part) if part.isdigit() else part for part in re.split(r"(\d+)", name)]
 
     def render_struct(self, node: Struct):
+        params_str = ", ".join(self.render_struct_field(param) for param in node.params)
+        struct_title = f"{self.render_identifier(node.ref)}({params_str})" if node.params else self.render_identifier(node.ref)
         header_parts = [self.toggle,
                         self.render_keyword("struct"),
-                        self.render_identifier(node.ref)]
+                        struct_title]
         header_parts_jp = [self.toggle,
                            self.render_keyword("構造体定義"),
-                           self.render_identifier(node.ref)]
+                           struct_title]
         fields_str = ", ".join(self.render_struct_field(field) for field in node.fields)
         field_block = (
             f"  <div class='block'><div class='block-header'>"

@@ -89,6 +89,16 @@ def render_proofinfo(node: Include | Declaration | Control, decl: DeclarationCon
         statement = render_statement(node, decl, proofs)
         status = proofs.get(id(node), ProofInfo()).status
         renderer = Renderer(decl, proofs)
+        rows: list[str] = []
+        if node.params:
+            params_parts: list[str] = []
+            for param in node.params:
+                try:
+                    params_parts.append(renderer.render_struct_field(param))
+                except (FormatError, RenderError) as e:
+                    params_parts.append(f"{e.__class__.__name__}: {e.msg}")
+            params_html = ", ".join(params_parts)
+            rows.append(f'    <tr class="block"><td>param</td><td>{params_html}</td></tr>')
         fields_parts: list[str] = []
         for field in node.fields:
             try:
@@ -96,7 +106,7 @@ def render_proofinfo(node: Include | Declaration | Control, decl: DeclarationCon
             except (FormatError, RenderError) as e:
                 fields_parts.append(f"{e.__class__.__name__}: {e.msg}")
         fields_html = ", ".join(fields_parts)
-        rows = [f'    <tr class="block"><td>field</td><td>{fields_html}</td></tr>']
+        rows.append(f'    <tr class="block"><td>field</td><td>{fields_html}</td></tr>')
         for ref_cond, cond_formula in sorted(node.conditions.items(), key=lambda item: Renderer.natural_sort_key(item[0].name)):
             cond_name = renderer.render_identifier(ref_cond)
             try:

@@ -16,6 +16,7 @@ class ParsedIdent(ParsedExpr):
 class ParsedTypedIdent(ParsedExpr):
     name: ParsedIdent
     type: ParsedIdent
+    args: tuple[ParsedExpr, ...] = ()
 
 @dataclass(frozen=True)
 class ParsedExistence(ParsedExpr):
@@ -280,6 +281,7 @@ class ParsedStruct(ParsedDeclaration):
     ref: ParsedIdent
     vars: tuple[ParsedIdent | ParsedTypedIdent, ...]
     formulas: Map[ParsedIdent, ParsedExpr]
+    params: tuple[ParsedIdent | ParsedTypedIdent, ...] = ()
 
 @dataclass(frozen=True)
 class ParsedStructPred(ParsedDeclaration):

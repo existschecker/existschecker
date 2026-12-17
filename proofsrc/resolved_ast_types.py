@@ -346,6 +346,7 @@ class ResolvedRefStruct:
 class ResolvedStructVar(ResolvedVarTerm):
     name: str
     ref_struct: ResolvedRefStruct
+    type_args: tuple[ResolvedVarTerm, ...] = ()
 
 @dataclass(frozen=True)
 class ResolvedRefStructField:
@@ -356,6 +357,7 @@ class ResolvedStructMemberField(ResolvedVarTerm):
     parent: "ResolvedStructVar | ResolvedStructMemberField"
     struct_field: ResolvedRefStructField
     ref_struct: ResolvedRefStruct | None
+    type_args: tuple[ResolvedVarTerm, ...] = ()
 
 @dataclass(frozen=True)
 class ResolvedRefStructCondition:
@@ -371,6 +373,7 @@ class ResolvedStruct(ResolvedDeclaration):
     ref: ResolvedRefStruct
     fields: tuple["ResolvedVar | ResolvedStructVar", ...]
     conditions: Map[ResolvedRefStructCondition, ResolvedFormula]
+    params: tuple["ResolvedVar | ResolvedStructVar", ...] = ()
 
 @dataclass(frozen=True)
 class ResolvedStructSelf(ResolvedVarTerm):
