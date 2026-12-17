@@ -10,23 +10,36 @@ def flatten_op(expr: Formula, op: type[And] | type[Or]) -> list[Formula]:
     else:
         return [expr]
 
+@dataclass(frozen=True)
+class AlphaEnv:
+    env1: dict[Var | StructVar | PredTemplate | FunTemplate, int] = field(default_factory=dict)
+    env2: dict[Var | StructVar | PredTemplate | FunTemplate, int] = field(default_factory=dict)
+    next_level: int = 0
+
+    def bind(self, v1: Var | StructVar | PredTemplate | FunTemplate, v2: Var | StructVar | PredTemplate | FunTemplate) -> "AlphaEnv":
+        level = self.next_level
+        return AlphaEnv(self.env1 | {v1: level}, self.env2 | {v2: level}, level + 1)
+
 class AlphaEquiv:
-    def begin_log(self, depth: int, e1: Formula | Term, e2: Formula | Term, env: dict[Var | StructVar | PredTemplate | FunTemplate, Var | StructVar | PredTemplate | FunTemplate]):
+    def begin_log(self, depth: int, e1: Formula | Term, e2: Formula | Term, env: AlphaEnv):
         if False:
             print(f"{'  ' * depth}[{e1.__class__.__name__}] e1: {e1}")
             print(f"{'  ' * depth}[{e2.__class__.__name__}] e2: {e2}")
-            print(f"{'  ' * depth}[env] {", ".join([str(k) + ": " + str(v) for k, v in env.items()])}")
+            print(f"{'  ' * depth}[env1] {", ".join([str(k) + ": " + str(v) for k, v in env.env1.items()])}")
+            print(f"{'  ' * depth}[env2] {", ".join([str(k) + ": " + str(v) for k, v in env.env2.items()])}")
 
     def end_log(self, depth: int, result: bool):
         if False:
             mark = "✅ True" if result else f"❌ False"
             print(f"{'  ' * depth}{mark}")
 
-    def alpha_equiv_var(self, e1: Var | StructVar | PredTemplate | FunTemplate, e2: Var | StructVar | PredTemplate | FunTemplate, env: dict[Var | StructVar | PredTemplate | FunTemplate, Var | StructVar | PredTemplate | FunTemplate], depth: int) -> bool:
+    def alpha_equiv_var(self, e1: Var | StructVar | PredTemplate | FunTemplate, e2: Var | StructVar | PredTemplate | FunTemplate, env: AlphaEnv, depth: int) -> bool:
         if type(e1) is not type(e2):
             return False
-        if e1 in env:
-            return env[e1] == e2
+        in1 = e1 in env.env1
+        in2 = e2 in env.env2
+        if in1 or in2:
+            return in1 and in2 and env.env1[e1] == env.env2[e2]
         if isinstance(e1, StructVar) and isinstance(e2, StructVar):
             return (
                 e1.name == e2.name
@@ -41,7 +54,7 @@ class AlphaEquiv:
             return False
         return e1.name == e2.name
 
-    def alpha_equiv_compound(self, e1: Compound, e2: Compound, env: dict[Var | StructVar | PredTemplate | FunTemplate, Var | StructVar | PredTemplate | FunTemplate], depth: int) -> bool:
+    def alpha_equiv_compound(self, e1: Compound, e2: Compound, env: AlphaEnv, depth: int) -> bool:
         if not self.alpha_equiv_fun_term(e1.fun, e2.fun, env, depth+1):
             return False
         if len(e1.args) != len(e2.args):
@@ -51,21 +64,25 @@ class AlphaEquiv:
                 return False
         return True
 
-    def alpha_equiv_pred_lambda(self, e1: PredLambda, e2: PredLambda, env: dict[Var | StructVar | PredTemplate | FunTemplate, Var | StructVar | PredTemplate | FunTemplate], depth: int) -> bool:
-        newenv = env.copy()
-        for a, b in zip(e1.args, e2.args):
-            newenv[a] = b
-        return self.alpha_equiv_formula(e1.body, e2.body, newenv, depth+1)
-
-    def alpha_equiv_fun_lambda(self, e1: FunLambda, e2: FunLambda, env: dict[Var | StructVar | PredTemplate | FunTemplate, Var | StructVar | PredTemplate | FunTemplate], depth: int) -> bool:
+    def alpha_equiv_pred_lambda(self, e1: PredLambda, e2: PredLambda, env: AlphaEnv, depth: int) -> bool:
         if len(e1.args) != len(e2.args):
             return False
-        newenv = env.copy()
+        newenv = env
         for a, b in zip(e1.args, e2.args):
-            newenv[a] = b
+            newenv = newenv.bind(a, b)
+        return self.alpha_equiv_formula(e1.body, e2.body, newenv, depth+1)
+
+    def alpha_equiv_fun_lambda(self, e1: FunLambda, e2: FunLambda, env: AlphaEnv, depth: int) -> bool:
+        if len(e1.args) != len(e2.args):
+            return False
+        newenv = env
+        for a, b in zip(e1.args, e2.args):
+            newenv = newenv.bind(a, b)
         return self.alpha_equiv_var_term(e1.body, e2.body, newenv, depth+1)
 
-    def alpha_equiv_var_term(self, e1: VarTerm, e2: VarTerm, env: dict[Var | StructVar | PredTemplate | FunTemplate, Var | StructVar | PredTemplate | FunTemplate], depth: int) -> bool:
+    def alpha_equiv_var_term(self, e1: VarTerm, e2: VarTerm, env: AlphaEnv | None = None, depth: int = 0) -> bool:
+        if env is None:
+            env = AlphaEnv()
         self.begin_log(depth, e1, e2, env)
         if isinstance(e1, (Var, StructVar)) and isinstance(e2, (Var, StructVar)):
             result = self.alpha_equiv_var(e1, e2, env, depth)
@@ -95,10 +112,10 @@ class AlphaEquiv:
         self.end_log(depth, result)
         return result
 
-    def alpha_equiv_pred_term(self, e1: PredTerm, e2: PredTerm, env: dict[Var | StructVar | PredTemplate | FunTemplate, Var | StructVar | PredTemplate | FunTemplate], depth: int) -> bool:
+    def alpha_equiv_pred_term(self, e1: PredTerm, e2: PredTerm, env: AlphaEnv, depth: int) -> bool:
         self.begin_log(depth, e1, e2, env)
         if isinstance(e1, PredTemplate) and isinstance(e2, PredTemplate):
-            result =  self.alpha_equiv_var(e1, e2, env, depth)
+            result = self.alpha_equiv_var(e1, e2, env, depth)
         elif isinstance(e1, RefEquality) and isinstance(e2, RefEquality):
             result = True
         elif isinstance(e1, RefPrimPred) and isinstance(e2, RefPrimPred):
@@ -114,7 +131,7 @@ class AlphaEquiv:
         self.end_log(depth, result)
         return result
 
-    def alpha_equiv_fun_term(self, e1: FunTerm, e2: FunTerm, env: dict[Var | StructVar | PredTemplate | FunTemplate, Var | StructVar | PredTemplate | FunTemplate], depth: int) -> bool:
+    def alpha_equiv_fun_term(self, e1: FunTerm, e2: FunTerm, env: AlphaEnv, depth: int) -> bool:
         self.begin_log(depth, e1, e2, env)
         if isinstance(e1, RefDefFun) and isinstance(e2, RefDefFun):
             result = self.alpha_equiv_con(e1, e2, depth)
@@ -129,7 +146,7 @@ class AlphaEquiv:
         self.end_log(depth, result)
         return result
 
-    def alpha_equiv_term(self, e1: Term, e2: Term, env: dict[Var | StructVar | PredTemplate | FunTemplate, Var | StructVar | PredTemplate | FunTemplate], depth: int) -> bool:
+    def alpha_equiv_term(self, e1: Term, e2: Term, env: AlphaEnv, depth: int) -> bool:
         if isinstance(e1, VarTerm) and isinstance(e2, VarTerm):
             result = self.alpha_equiv_var_term(e1, e2, env, depth)
         elif isinstance(e1, PredTerm) and isinstance(e2, PredTerm):
@@ -140,7 +157,7 @@ class AlphaEquiv:
             result = False
         return result
 
-    def alpha_equiv_symbol(self, e1: AtomicFormula, e2: AtomicFormula, env: dict[Var | StructVar | PredTemplate | FunTemplate, Var | StructVar | PredTemplate | FunTemplate], depth: int) -> bool:
+    def alpha_equiv_symbol(self, e1: AtomicFormula, e2: AtomicFormula, env: AlphaEnv, depth: int) -> bool:
         if not self.alpha_equiv_pred_term(e1.pred, e2.pred, env, depth+1):
             return False
         if len(e1.args) != len(e2.args):
@@ -154,10 +171,10 @@ class AlphaEquiv:
                 return False
         return True
 
-    def alpha_equiv_not(self, e1: Not, e2: Not, env: dict[Var | StructVar | PredTemplate | FunTemplate, Var | StructVar | PredTemplate | FunTemplate], depth: int) -> bool:
+    def alpha_equiv_not(self, e1: Not, e2: Not, env: AlphaEnv, depth: int) -> bool:
         return self.alpha_equiv_formula(e1.body, e2.body, env, depth+1)
 
-    def alpha_equiv_and(self, e1: Formula, e2: Formula, env: dict[Var | StructVar | PredTemplate | FunTemplate, Var | StructVar | PredTemplate | FunTemplate], op: type[And] | type[Or], depth: int) -> bool:
+    def alpha_equiv_and(self, e1: Formula, e2: Formula, env: AlphaEnv, op: type[And] | type[Or], depth: int) -> bool:
         parts1 = flatten_op(e1, op)
         parts2 = flatten_op(e2, op)
 
@@ -177,10 +194,10 @@ class AlphaEquiv:
 
         return True
 
-    def alpha_equiv_implies(self, e1: Implies | Iff, e2: Implies | Iff, env: dict[Var | StructVar | PredTemplate | FunTemplate, Var | StructVar | PredTemplate | FunTemplate], depth: int) -> bool:
+    def alpha_equiv_implies(self, e1: Implies | Iff, e2: Implies | Iff, env: AlphaEnv, depth: int) -> bool:
         return self.alpha_equiv_formula(e1.left, e2.left, env, depth+1) and self.alpha_equiv_formula(e1.right, e2.right, env, depth+1)
 
-    def alpha_equiv_quantifier(self, e1: Forall | Exists | ExistsUniq, e2: Forall | Exists | ExistsUniq, env: dict[Var | StructVar | PredTemplate | FunTemplate, Var | StructVar | PredTemplate | FunTemplate], quantifier_type: type[Forall] | type[Exists] | type[ExistsUniq], depth: int) -> bool:
+    def alpha_equiv_quantifier(self, e1: Forall | Exists | ExistsUniq, e2: Forall | Exists | ExistsUniq, env: AlphaEnv, quantifier_type: type[Forall] | type[Exists] | type[ExistsUniq], depth: int) -> bool:
         if type(e1) is not type(e2):
             return False
         if isinstance(e1, Forall):
@@ -193,7 +210,7 @@ class AlphaEquiv:
         if len(vars1) != len(vars2):
             return False
 
-        newenv = env.copy()
+        newenv = env
         for v1, v2 in zip(vars1, vars2):
             if type(v1) is not type(v2):
                 return False
@@ -208,10 +225,10 @@ class AlphaEquiv:
             if isinstance(v1, FunTemplate) and isinstance(v2, FunTemplate):
                 if v1.arity != v2.arity:
                     return False
-            newenv[v1] = v2
+            newenv = newenv.bind(v1, v2)
         return self.alpha_equiv_formula(body1, body2, newenv, depth+1)
 
-    def alpha_equiv_formula(self, e1: Formula, e2: Formula, env: dict[Var | StructVar | PredTemplate | FunTemplate, Var | StructVar | PredTemplate | FunTemplate], depth: int) -> bool:
+    def alpha_equiv_formula(self, e1: Formula, e2: Formula, env: AlphaEnv, depth: int) -> bool:
         self.begin_log(depth, e1, e2, env)
         if isinstance(e1, AtomicFormula) and isinstance(e2, AtomicFormula):
             result = self.alpha_equiv_symbol(e1, e2, env, depth)
@@ -237,7 +254,7 @@ class AlphaEquiv:
         return result
 
     def alpha_equiv(self, e1: Formula, e2: Formula) -> bool:
-        return self.alpha_equiv_formula(e1, e2, {}, 0)
+        return self.alpha_equiv_formula(e1, e2, AlphaEnv(), 0)
 
 def strip_forall_vars(e: Formula) -> tuple[list[Var | StructVar | PredTemplate | FunTemplate], Formula]:
     vars_: list[Var | StructVar | PredTemplate | FunTemplate] = []

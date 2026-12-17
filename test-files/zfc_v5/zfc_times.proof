@@ -16,7 +16,7 @@ theorem op_in_times \forall X \forall Y \forall Z \forall x \forall y (times(X, 
     assume times(X, Y, Z) \wedge in(x, X) \wedge in(y, Y) {
       split times(X, Y, Z) \wedge in(x, X) \wedge in(y, Y)
       connect in(x, X) \wedge in(y, Y) \wedge equal(op(x, y), op(x, y))
-      lift for x, y conclude \exists x \exists y (in(x, X) \wedge in(y, Y) \wedge equal(op(x, y), op(x, y)))
+      lift for x, y conclude \exists x' \exists y' (in(x', X) \wedge in(y', Y) \wedge equal(op(x, y), op(x', y')))
       apply invoke leftward times(X, Y, Z) for op(x, y)
     }
   }

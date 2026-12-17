@@ -24,7 +24,7 @@ def extract_struct_con_theorem(struct: Struct, theorem_formula: Formula) -> tupl
                 for arg in param.type_args
             )
             if len(q.type_args) != len(expected_type_args) or not all(
-                AlphaEquiv().alpha_equiv_var_term(actual_a, expected_a, {}, 0)
+                AlphaEquiv().alpha_equiv_var_term(actual_a, expected_a)
                 for actual_a, expected_a in zip(q.type_args, expected_type_args)
             ):
                 raise DeclLogicError(f"parameter {param.name} of {struct.name} has mismatched type arguments")
@@ -35,7 +35,7 @@ def extract_struct_con_theorem(struct: Struct, theorem_formula: Formula) -> tupl
         raise DeclLogicError(f"conclusion of theorem for struct constant of {struct.name} is not a form of \\forall ... \\forall x: {struct.name} \\exists! y ...")
     m_var = cur.var
     if len(m_var.type_args) != len(param_vars) or not all(
-        AlphaEquiv().alpha_equiv_var_term(actual_a, expected_a, {}, 0)
+        AlphaEquiv().alpha_equiv_var_term(actual_a, expected_a)
         for actual_a, expected_a in zip(m_var.type_args, param_vars)
     ):
         raise DeclLogicError(f"struct variable {m_var.name} must be parameterized by the theorem's parameters")

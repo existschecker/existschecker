@@ -130,7 +130,7 @@ class Checker:
                     for a in param.type_args
                 )
                 if len(arg.type_args) != len(expected_type_args) or not all(
-                    AlphaEquiv().alpha_equiv_var_term(actual_a, expected_a, {}, 0)
+                    AlphaEquiv().alpha_equiv_var_term(actual_a, expected_a)
                     for actual_a, expected_a in zip(arg.type_args, expected_type_args)
                 ):
                     fmt = ExprFormatter(self.decl)
@@ -528,7 +528,7 @@ class Checker:
                     for arg in item.type_args
                 )
                 if len(term.type_args) != len(expected_type_args) or not all(
-                    AlphaEquiv().alpha_equiv_var_term(actual_a, expected_a, {}, 0)
+                    AlphaEquiv().alpha_equiv_var_term(actual_a, expected_a)
                     for actual_a, expected_a in zip(term.type_args, expected_type_args)
                 ):
                     fmt = ExprFormatter(self.decl)

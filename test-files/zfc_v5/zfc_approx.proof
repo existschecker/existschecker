@@ -294,8 +294,8 @@ theorem approx_is_functional \forall X \forall^P \psi[2] \forall^P \phi[2] (clos
           split fun(h')
           some r such \exists r (dom(h, r) \wedge rtcset(x, \psi, r) \wedge \forall u \forall v (in(op(u, v), h) \leftrightarrow in(u, r) \wedge \exists s (seg(u, \psi, s) \wedge \phi(op(u, res(h, s)), v))) ) {
             split dom(h, r) \wedge rtcset(x, \psi, r) \wedge \forall u \forall v (in(op(u, v), h) \leftrightarrow in(u, r) \wedge \exists s (seg(u, \psi, s) \wedge \phi(op(u, res(h, s)), v)))
-            some r' such \exists r' (dom(h', r') \wedge rtcset(x, \psi, r') \wedge \forall u \forall v (in(op(u, v), h') \leftrightarrow in(u, r) \wedge \exists s (seg(u, \psi, s) \wedge \phi(op(u, res(h', s)), v)))) {
-              split dom(h', r') \wedge rtcset(x, \psi, r') \wedge \forall u \forall v (in(op(u, v), h') \leftrightarrow in(u, r) \wedge \exists s (seg(u, \psi, s) \wedge \phi(op(u, res(h', s)), v)))
+            some r' such \exists r' (dom(h', r') \wedge rtcset(x, \psi, r') \wedge \forall u \forall v (in(op(u, v), h') \leftrightarrow in(u, r') \wedge \exists s (seg(u, \psi, s) \wedge \phi(op(u, res(h', s)), v)))) {
+              split dom(h', r') \wedge rtcset(x, \psi, r') \wedge \forall u \forall v (in(op(u, v), h') \leftrightarrow in(u, r') \wedge \exists s (seg(u, \psi, s) \wedge \phi(op(u, res(h', s)), v)))
               connect rtcset(x, \psi, r) \wedge rtcset(x, \psi, r')
               apply invoke rtcset_is_unique for x, \psi, r, r'
               substitute dom(h', r') for r': r

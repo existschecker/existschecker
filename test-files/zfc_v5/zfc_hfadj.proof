@@ -100,8 +100,8 @@ theorem finite_adjstep_exists \forall X (finite(X) \to \exists Y (finite(Y) \wed
                       connect times(X, X, Z) \wedge in(p, X) \wedge in(q, X)
                       apply invoke op_in_times for X, X, Z, p, q
                       connect equal(op(p, q), op(p, q)) \wedge equal(r, adj(p, q))
-                      lift for p, q conclude \exists p \exists q (equal(op(p, q), op(p, q)) \wedge equal(r, adj(p, q)))
-                      connect in(op(p, q), Z) \wedge \exists p \exists q (equal(op(p, q), op(p, q)) \wedge equal(r, adj(p, q)))
+                      lift for p, q conclude \exists p' \exists q' (equal(op(p, q), op(p', q')) \wedge equal(r, adj(p', q')))
+                      connect in(op(p, q), Z) \wedge \exists p' \exists q' (equal(op(p, q), op(p', q')) \wedge equal(r, adj(p', q')))
                       lift for op(p, q) conclude \exists z (in(z, Z) \wedge \exists p \exists q (equal(z, op(p, q)) \wedge equal(r, adj(p, q))))
                     }
                     apply invoke leftward replacement(Z, \lambda^P z, w. \exists p \exists q (equal(z, op(p, q)) \wedge equal(w, adj(p, q))), W) for r
@@ -205,8 +205,8 @@ theorem adj_in_adjstep \forall X \forall Y \forall p \forall q (adjstep(X, Y) \w
     assume adjstep(X, Y) \wedge in(p, X) \wedge in(q, X) {
       split adjstep(X, Y) \wedge in(p, X) \wedge in(q, X)
       connect in(p, X) \wedge in(q, X) \wedge equal(adj(p, q), adj(p, q))
-      lift for p, q conclude \exists p \exists q (in(p, X) \wedge in(q, X) \wedge equal(adj(p, q), adj(p, q)))
-      pad \exists p \exists q (in(p, X) \wedge in(q, X) \wedge equal(adj(p, q), adj(p, q))) conclude in(adj(p, q), X) \vee \exists p \exists q (in(p, X) \wedge in(q, X) \wedge equal(adj(p, q), adj(p, q)))
+      lift for p, q conclude \exists p' \exists q' (in(p', X) \wedge in(q', X) \wedge equal(adj(p, q), adj(p', q')))
+      pad \exists p' \exists q' (in(p', X) \wedge in(q', X) \wedge equal(adj(p, q), adj(p', q'))) conclude in(adj(p, q), X) \vee \exists p' \exists q' (in(p', X) \wedge in(q', X) \wedge equal(adj(p, q), adj(p', q')))
       apply invoke leftward adjstep(X, Y) for adj(p, q)
     }
   }

@@ -30,7 +30,7 @@ theorem suc_of_natural_is_natural \forall n (natural(n) \to natural(suc(n))) {
     assume natural(n) {
       apply invoke natural_is_ordinal for n
       apply invoke suc_of_ordinal_is_ordinal for n
-      lift for n conclude \exists n (equal(suc(n), suc(n)))
+      lift for n conclude \exists m (equal(suc(n), suc(m)))
       connect sucordinal(suc(n))
       any m {
         assume in(m, suc(n)) {
