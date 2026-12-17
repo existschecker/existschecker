@@ -45,7 +45,7 @@ class AlphaEquiv:
                 e1.name == e2.name
                 and e1.ref_struct == e2.ref_struct
                 and len(e1.type_args) == len(e2.type_args)
-                and all(self.alpha_equiv_var_term(a1, a2, env, depth + 1) for a1, a2 in zip(e1.type_args, e2.type_args))
+                and all(self.alpha_equiv_var_term(a1, a2, AlphaEnv(), depth + 1) for a1, a2 in zip(e1.type_args, e2.type_args))
             )
         return e1 == e2
 
@@ -90,9 +90,7 @@ class AlphaEquiv:
             result = (
                 e1.struct_field == e2.struct_field
                 and e1.ref_struct == e2.ref_struct
-                and len(e1.type_args) == len(e2.type_args)
                 and self.alpha_equiv_var_term(e1.parent, e2.parent, env, depth + 1)
-                and all(self.alpha_equiv_var_term(a1, a2, env, depth + 1) for a1, a2 in zip(e1.type_args, e2.type_args))
             )
         elif isinstance(e1, StructMemberCon) and isinstance(e2, StructMemberCon):
             result = (
@@ -298,14 +296,16 @@ def collect_vars(expr: Formula | Term, used_bv: set[Var | StructVar] | None = No
         else:
             return {expr}, set(), set(), set(), set(), set()
     elif isinstance(expr, StructVar):
-        found_fv: set[Var | StructVar] = set() if expr in used_bv else {expr}
+        if expr in used_bv:
+            return set(), set(), set(), set(), set(), set()
+        found_fv: set[Var | StructVar] = {expr}
         found_bv: set[Var | StructVar] = set()
         found_fpt: set[PredTemplate] = set()
         found_bpt: set[PredTemplate] = set()
         found_fft: set[FunTemplate] = set()
         found_bft: set[FunTemplate] = set()
         for arg in expr.type_args:
-            fv, bv, fpt, bpt, fft, bft = collect_vars(arg, used_bv, used_bpt, used_bft)
+            fv, bv, fpt, bpt, fft, bft = collect_vars(arg, set(), set(), set())
             found_fv.update(fv)
             found_bv.update(bv)
             found_fpt.update(fpt)
@@ -313,18 +313,7 @@ def collect_vars(expr: Formula | Term, used_bv: set[Var | StructVar] | None = No
             found_fft.update(fft)
             found_bft.update(bft)
         return found_fv, found_bv, found_fpt, found_bpt, found_fft, found_bft
-    elif isinstance(expr, StructMemberField):
-        found_fv, found_bv, found_fpt, found_bpt, found_fft, found_bft = collect_vars(expr.parent, used_bv, used_bpt, used_bft)
-        for arg in expr.type_args:
-            fv, bv, fpt, bpt, fft, bft = collect_vars(arg, used_bv, used_bpt, used_bft)
-            found_fv.update(fv)
-            found_bv.update(bv)
-            found_fpt.update(fpt)
-            found_bpt.update(bpt)
-            found_fft.update(fft)
-            found_bft.update(bft)
-        return found_fv, found_bv, found_fpt, found_bpt, found_fft, found_bft
-    elif isinstance(expr, (StructMemberPred, StructMemberCon)):
+    elif isinstance(expr, (StructMemberField, StructMemberPred, StructMemberCon)):
         return collect_vars(expr.parent, used_bv, used_bpt, used_bft)
     elif isinstance(expr, PredTemplate):
         if expr in used_bpt:
@@ -786,6 +775,25 @@ def beta_reduction_formula(formula: Formula) -> Formula:
     else:
         raise LogicError(f"Unexpected type: {type(formula)}")
 
+@dataclass(frozen=True)
+class RenameEnv:
+    var: dict[Var, Var] = field(default_factory=dict)
+    struct_var: dict[StructVar, StructVar] = field(default_factory=dict)
+    pred_tmpl: dict[PredTemplate, PredTemplate] = field(default_factory=dict)
+    fun_tmpl: dict[FunTemplate, FunTemplate] = field(default_factory=dict)
+
+    def bind_var(self, old: Var, new: Var) -> "RenameEnv":
+        return RenameEnv(self.var | {old: new}, self.struct_var, self.pred_tmpl, self.fun_tmpl)
+
+    def bind_struct_var(self, old: StructVar, new: StructVar) -> "RenameEnv":
+        return RenameEnv(self.var, self.struct_var | {old: new}, self.pred_tmpl, self.fun_tmpl)
+
+    def bind_pred_tmpl(self, old: PredTemplate, new: PredTemplate) -> "RenameEnv":
+        return RenameEnv(self.var, self.struct_var, self.pred_tmpl | {old: new}, self.fun_tmpl)
+
+    def bind_fun_tmpl(self, old: FunTemplate, new: FunTemplate) -> "RenameEnv":
+        return RenameEnv(self.var, self.struct_var, self.pred_tmpl, self.fun_tmpl | {old: new})
+
 class AlphaRename:
     def __init__(self, rename_map_var: dict[Var, Var], rename_map_struct_var: dict[StructVar, StructVar], rename_map_pred_tmpl: dict[PredTemplate, PredTemplate], rename_map_fun_tmpl: dict[FunTemplate, FunTemplate]) -> None:
         self.rename_map_var = rename_map_var
@@ -793,102 +801,125 @@ class AlphaRename:
         self.rename_map_pred_tmpl = rename_map_pred_tmpl
         self.rename_map_fun_tmpl = rename_map_fun_tmpl
 
-    def alpha_rename_var(self, expr: Var) -> Var:
-        return self.rename_map_var.get(expr, expr)
+    def alpha_rename_var(self, expr: Var, active: RenameEnv) -> Var:
+        return active.var.get(expr, expr)
 
-    def alpha_rename_struct_var(self, expr: StructVar) -> StructVar:
-        base = self.rename_map_struct_var.get(expr, expr)
-        if base.type_args:
-            return StructVar(base.name, base.ref_struct, tuple(self.alpha_rename_var_term(arg) for arg in base.type_args))
-        return base
+    def alpha_rename_struct_var(self, expr: StructVar, active: RenameEnv) -> StructVar:
+        return active.struct_var.get(expr, expr)
 
-    def alpha_rename_pred_tmpl(self, expr: PredTemplate) -> PredTemplate:
-        return self.rename_map_pred_tmpl.get(expr, expr)
+    def alpha_rename_pred_tmpl(self, expr: PredTemplate, active: RenameEnv) -> PredTemplate:
+        return active.pred_tmpl.get(expr, expr)
 
-    def alpha_rename_fun_tmpl(self, expr: FunTemplate) -> FunTemplate:
-        return self.rename_map_fun_tmpl.get(expr, expr)
+    def alpha_rename_fun_tmpl(self, expr: FunTemplate, active: RenameEnv) -> FunTemplate:
+        return active.fun_tmpl.get(expr, expr)
 
-    def alpha_rename_var_or_pred_tmpl_or_fun_tmpl(self, expr: Var | StructVar | PredTemplate | FunTemplate) -> Var | StructVar | PredTemplate | FunTemplate:
+    def alpha_rename_var_term(self, expr: VarTerm, active: RenameEnv | None = None) -> VarTerm:
+        if active is None:
+            active = RenameEnv()
         if isinstance(expr, Var):
-            return self.alpha_rename_var(expr)
+            return self.alpha_rename_var(expr, active)
         elif isinstance(expr, StructVar):
-            return self.alpha_rename_struct_var(expr)
-        elif isinstance(expr, PredTemplate):
-            return self.alpha_rename_pred_tmpl(expr)
-        elif isinstance(expr, FunTemplate):
-            return self.alpha_rename_fun_tmpl(expr)
-        else:
-            raise LogicError(f"Unexpected type: {type(expr)}")
-
-    def alpha_rename_var_term(self, expr: VarTerm) -> VarTerm:
-        if isinstance(expr, Var):
-            return self.alpha_rename_var(expr)
-        elif isinstance(expr, StructVar):
-            return self.alpha_rename_struct_var(expr)
+            return self.alpha_rename_struct_var(expr, active)
         elif isinstance(expr, StructMemberField):
-            new_parent = self.alpha_rename_var_term(expr.parent)
+            new_parent = self.alpha_rename_var_term(expr.parent, active)
             if not isinstance(new_parent, (StructVar, StructMemberField)):
                 raise LogicError(f"Unexpected type: {type(new_parent)}")
-            new_type_args = tuple(self.alpha_rename_var_term(arg) for arg in expr.type_args)
+            if new_parent == expr.parent:
+                return expr
+            new_type_args = tuple(self.alpha_rename_var_term(arg, active) for arg in expr.type_args)
             return StructMemberField(new_parent, expr.struct_field, expr.ref_struct, new_type_args)
         elif isinstance(expr, StructMemberCon):
-            new_parent = self.alpha_rename_var_term(expr.parent)
+            new_parent = self.alpha_rename_var_term(expr.parent, active)
             if not isinstance(new_parent, (StructVar, StructMemberField, StructSelf)):
                 raise LogicError(f"Unexpected type: {type(new_parent)}")
             return StructMemberCon(new_parent, expr.struct_con)
         elif isinstance(expr, (RefDefCon, RefDefConTerm, StructSelf)):
             return expr
         elif isinstance(expr, Compound):
-            return Compound(self.alpha_rename_fun_term(expr.fun), tuple(self.alpha_rename_term(a) for a in expr.args))
+            return Compound(self.alpha_rename_fun_term(expr.fun, active), tuple(self.alpha_rename_term(a, active) for a in expr.args))
         else:
             raise LogicError(f"Unexpected type: {type(expr)}")
 
-    def alpha_rename_pred_term(self, expr: PredTerm) -> PredTerm:
+    def alpha_rename_pred_term(self, expr: PredTerm, active: RenameEnv | None = None) -> PredTerm:
+        if active is None:
+            active = RenameEnv()
         if isinstance(expr, PredTemplate):
-            return self.alpha_rename_pred_tmpl(expr)
+            return self.alpha_rename_pred_tmpl(expr, active)
         elif isinstance(expr, (RefEquality, RefPrimPred, RefDefPred)):
             return expr
         elif isinstance(expr, PredLambda):
-            return PredLambda(tuple(self.alpha_rename_var(a) for a in expr.args), self.alpha_rename_formula(expr.body))
+            new_active = active
+            new_args: list[Var] = []
+            for a in expr.args:
+                new_a = self.rename_map_var.get(a, a)
+                new_active = new_active.bind_var(a, new_a)
+                new_args.append(new_a)
+            return PredLambda(tuple(new_args), self.alpha_rename_formula(expr.body, new_active))
         elif isinstance(expr, StructMemberPred):
-            new_parent = self.alpha_rename_var_term(expr.parent)
+            new_parent = self.alpha_rename_var_term(expr.parent, active)
             if not isinstance(new_parent, (StructVar, StructMemberField, StructSelf)):
                 raise LogicError(f"Unexpected type: {type(new_parent)}")
             return StructMemberPred(new_parent, expr.struct_pred)
         else:
             raise LogicError(f"Unexpected type: {type(expr)}")
 
-    def alpha_rename_fun_term(self, expr: FunTerm) -> FunTerm:
+    def alpha_rename_fun_term(self, expr: FunTerm, active: RenameEnv | None = None) -> FunTerm:
+        if active is None:
+            active = RenameEnv()
         if isinstance(expr, FunTemplate):
-            return self.alpha_rename_fun_tmpl(expr)
+            return self.alpha_rename_fun_tmpl(expr, active)
         elif isinstance(expr, (RefDefFun, RefDefFunTerm)):
             return expr
         elif isinstance(expr, FunLambda):
-            return FunLambda(tuple(self.alpha_rename_var(a) for a in expr.args), self.alpha_rename_var_term(expr.body))
+            new_active = active
+            new_args: list[Var] = []
+            for a in expr.args:
+                new_a = self.rename_map_var.get(a, a)
+                new_active = new_active.bind_var(a, new_a)
+                new_args.append(new_a)
+            return FunLambda(tuple(new_args), self.alpha_rename_var_term(expr.body, new_active))
         else:
             raise LogicError(f"Unexpected type: {type(expr)}")
 
-    def alpha_rename_term(self, expr: Term) -> Term:
+    def alpha_rename_term(self, expr: Term, active: RenameEnv | None = None) -> Term:
         if isinstance(expr, VarTerm):
-            return self.alpha_rename_var_term(expr)
+            return self.alpha_rename_var_term(expr, active)
         elif isinstance(expr, PredTerm):
-            return self.alpha_rename_pred_term(expr)
+            return self.alpha_rename_pred_term(expr, active)
         elif isinstance(expr, FunTerm):
-            return self.alpha_rename_fun_term(expr)
+            return self.alpha_rename_fun_term(expr, active)
         else:
             raise LogicError(f"Unexpected type: {type(expr)}")
 
-    def alpha_rename_formula(self, expr: Formula) -> Formula:
+    def alpha_rename_formula(self, expr: Formula, active: RenameEnv | None = None) -> Formula:
+        if active is None:
+            active = RenameEnv()
         if isinstance(expr, AtomicFormula):
-            return AtomicFormula(self.alpha_rename_pred_term(expr.pred), tuple(self.alpha_rename_term(a) for a in expr.args))
+            return AtomicFormula(self.alpha_rename_pred_term(expr.pred, active), tuple(self.alpha_rename_term(a, active) for a in expr.args))
         elif isinstance(expr, Not):
-            return Not(self.alpha_rename_formula(expr.body))
+            return Not(self.alpha_rename_formula(expr.body, active))
         elif isinstance(expr, (And, Or, Implies, Iff)):
-            return type(expr)(self.alpha_rename_formula(expr.left), self.alpha_rename_formula(expr.right))
+            return type(expr)(self.alpha_rename_formula(expr.left, active), self.alpha_rename_formula(expr.right, active))
         elif isinstance(expr, Forall):
-            return Forall(self.alpha_rename_var_or_pred_tmpl_or_fun_tmpl(expr.var), self.alpha_rename_formula(expr.body))
+            if isinstance(expr.var, Var):
+                new_v = self.rename_map_var.get(expr.var, expr.var)
+                return Forall(new_v, self.alpha_rename_formula(expr.body, active.bind_var(expr.var, new_v)))
+            elif isinstance(expr.var, StructVar):
+                base = self.rename_map_struct_var.get(expr.var, expr.var)
+                new_type_args = tuple(self.alpha_rename_var_term(arg, active) for arg in base.type_args)
+                new_sv = StructVar(base.name, base.ref_struct, new_type_args)
+                return Forall(new_sv, self.alpha_rename_formula(expr.body, active.bind_struct_var(expr.var, new_sv)))
+            elif isinstance(expr.var, PredTemplate):
+                new_pt = self.rename_map_pred_tmpl.get(expr.var, expr.var)
+                return Forall(new_pt, self.alpha_rename_formula(expr.body, active.bind_pred_tmpl(expr.var, new_pt)))
+            elif isinstance(expr.var, FunTemplate):
+                new_ft = self.rename_map_fun_tmpl.get(expr.var, expr.var)
+                return Forall(new_ft, self.alpha_rename_formula(expr.body, active.bind_fun_tmpl(expr.var, new_ft)))
+            else:
+                raise LogicError(f"Unexpected type: {type(expr.var)}")
         elif isinstance(expr, (Exists, ExistsUniq)):
-            return type(expr)(self.alpha_rename_var(expr.var), self.alpha_rename_formula(expr.body))
+            new_v = self.rename_map_var.get(expr.var, expr.var)
+            return type(expr)(new_v, self.alpha_rename_formula(expr.body, active.bind_var(expr.var, new_v)))
         else:
             raise LogicError(f"Unexpected type: {type(expr)}")
 

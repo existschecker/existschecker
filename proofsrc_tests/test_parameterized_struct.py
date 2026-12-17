@@ -271,6 +271,42 @@ def test_logic_utils_parameterized_struct():
     assert substituted.body.args[0] == Var("s")
     assert substituted.body.args[1] == StructMemberField(substituted.var, RefStructField("elem"), None)
 
+    # Free StructVar whose type_args mentions outer `x` inside inner `\forall x` (test46 case)
+    box_ref = RefStruct("Box")
+    pair_ref = RefStruct("BoxPair")
+    x = Var("x")
+    z = Var("z")
+    b_x = StructVar("b", box_ref, (x,))
+    b_v = StructMemberField(b_x, RefStructField("v"), None)
+    e_inner_x = Forall(x, AtomicFormula(in_pred, (b_v, x)))
+    e_inner_z = Forall(z, AtomicFormula(in_pred, (b_v, z)))
+    assert AlphaEquiv().alpha_equiv(e_inner_x, e_inner_z)
+    assert AlphaEquiv().alpha_equiv(e_inner_z, e_inner_x)
+
+    # Same for nested StructMemberField p.b.v under inner `\forall x`
+    p_x = StructVar("p", pair_ref, (x,))
+    p_b = StructMemberField(p_x, RefStructField("b"), box_ref, (x,))
+    p_b_v = StructMemberField(p_b, RefStructField("v"), None)
+    assert AlphaEquiv().alpha_equiv(
+        Forall(x, AtomicFormula(in_pred, (p_b_v, x))),
+        Forall(z, AtomicFormula(in_pred, (p_b_v, z))),
+    )
+
+    # collect_vars sees outer `x` from free b: Box(x) even inside `\forall x`
+    fv_inner, bv_inner, _, _, _, _ = collect_vars(e_inner_x)
+    assert x in fv_inner
+    assert b_x in fv_inner
+    assert x in bv_inner
+
+    # alpha_safe_formula renames ONLY bound `x`, leaving free b: Box(x)'s type_args intact
+    renamed_inner = alpha_safe_formula(e_inner_x, {x: Var("y")})
+    assert isinstance(renamed_inner, Forall)
+    assert isinstance(renamed_inner.var, Var)
+    assert renamed_inner.var.name != "x"
+    assert isinstance(renamed_inner.body, AtomicFormula)
+    assert renamed_inner.body.args[0] == b_v
+    assert renamed_inner.body.args[1] == renamed_inner.var
+
 
 def test_soundness_arity_and_kind_errors(tmp_path):
     # 1. Missing type argument

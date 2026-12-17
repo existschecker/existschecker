@@ -535,3 +535,22 @@ theorem test45 \forall p: Subset \forall r: Refines(p) \forall y (equal(y, r.Z) 
     }
   }
 }
+
+struct Box(u) {
+  field {
+    v
+  }
+  condition {
+    c: in(v, u)
+  }
+}
+
+theorem test46 \forall x \forall b: Box(x) (\forall z (in(b.v, z)) \to \forall y (in(b.v, y))) {
+  any x {
+    any b: Box(x) {
+      assume \forall z (in(b.v, z)) {
+        assert \forall x (in(b.v, x))
+      }
+    }
+  }
+}
