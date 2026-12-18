@@ -1,0 +1,103 @@
+include "zfc_formula.proof"
+
+axiom axiom_of_powerset \forall x \exists y (powerset(x, y))
+
+theorem powerset_exists_uniquely \forall x \exists! y (powerset(x, y)) {
+  any x {
+    apply axiom_of_powerset for x
+    some y such \exists y (powerset(x, y)) {
+      any y' {
+        assume powerset(x, y') {
+          connect powerset(x, y') \wedge powerset(x, y)
+          apply invoke powerset_is_unique for x, y', y
+        }
+      }
+      connect powerset(x, y) \wedge \forall y' (powerset(x, y') \to equal(y', y))
+      characterize for y conclude \exists! y (powerset(x, y))
+    }
+  }
+}
+
+definition function fpowerset by powerset_exists_uniquely
+
+theorem fpowerset_characterization \forall x \forall y (in(y, fpowerset(x)) \leftrightarrow subset(y, x)) {
+  any x, y {
+    apply fpowerset.existence for x
+    apply powerset(x, fpowerset(x)) for y
+  }
+}
+
+theorem mapset_exists_uniquely \forall X \forall Y \exists! F (mapset(X, Y, F)) {
+  any X, Y {
+    apply axiom_of_separation for fpowerset(ftimes(X, Y)), \lambda^P f. map(f, X, Y)
+    some F such \exists F (sep(fpowerset(ftimes(X, Y)), \lambda^P f. map(f, X, Y), F)) {
+      any f {
+        assume in(f, F) {
+          apply invoke rightward sep(fpowerset(ftimes(X, Y)), \lambda^P f. map(f, X, Y), F) for f
+          split 2 in(f, fpowerset(ftimes(X, Y))) \wedge map(f, X, Y)
+        }
+        assume map(f, X, Y) {
+          split map(f, X, Y)
+          split fun(f)
+          apply fdom.existence for f
+          apply fran.existence for f
+          any z {
+            assume in(z, f) {
+              apply invoke rel(f) for z
+              some x, y such \exists x \exists y (equal(z, op(x, y))) {
+                substitute in(z, f) for z: op(x, y)
+                lift for y conclude \exists y' (in(op(x, y'), f))
+                apply invoke leftward dom(f, fdom(f)) for x
+                substitute in(x, fdom(f)) for fdom(f): X
+                lift for x conclude \exists x' (in(op(x', y), f))
+                apply invoke leftward ran(f, fran(f)) for y
+                apply invoke subset(fran(f), Y) for y
+                connect in(x, X) \wedge in(y, Y) \wedge equal(z, op(x, y))
+                lift for x, y conclude \exists x' \exists y' (in(x', X) \wedge in(y', Y) \wedge equal(z, op(x', y')))
+                apply invoke leftward ftimes_characterization for X, Y, z
+              }
+            }
+          }
+          fold for subset conclude subset(f, ftimes(X, Y))
+          apply invoke leftward fpowerset_characterization for ftimes(X, Y), f
+          connect in(f, fpowerset(ftimes(X, Y))) \wedge map(f, X, Y)
+          apply invoke leftward sep(fpowerset(ftimes(X, Y)), \lambda^P f. map(f, X, Y), F) for f
+        }
+        connect in(f, F) \leftrightarrow map(f, X, Y)
+      }
+      lift for F conclude \exists F \forall f (in(f, F) \leftrightarrow map(f, X, Y))
+    }
+    apply invoke set_exists_implies_set_exists_uniquely for \lambda^P f. map(f, X, Y)
+    fold for mapset conclude \exists! F (mapset(X, Y, F))
+  }
+}
+
+definition function fmapset by mapset_exists_uniquely
+
+theorem fmapset_characterization \forall X \forall Y \forall f (in(f, fmapset(X, Y)) \leftrightarrow map(f, X, Y)) {
+  any X, Y, f {
+    apply fmapset.existence for X, Y
+    apply mapset(X, Y, fmapset(X, Y)) for f
+  }
+}
+
+struct Structure(lang: Lang) {
+  field {
+    dom,
+    ipred,
+    iconst,
+    ifun
+  }
+  condition {
+    dom_nonempty: neq(dom, emptyset),
+    ipred_fun: fun(ipred),
+    ipred_dom: dom(ipred, lang.pred),
+    ipred_val: \forall p \forall n \forall R (in(op(p, n), lang.arpred) \wedge in(op(p, R), ipred) \to subset(R, fmapset(n, dom))),
+    iconst_fun: fun(iconst),
+    iconst_dom: dom(iconst, lang.const),
+    iconst_val: \forall c \forall d (in(op(c, d), iconst) \to in(d, dom)),
+    ifun_fun: fun(ifun),
+    ifun_dom: dom(ifun, lang.fun),
+    ifun_val: \forall f \forall n \forall F (in(op(f, n), lang.arfun) \wedge in(op(f, F), ifun) \to map(F, fmapset(n, dom), dom))
+  }
+}
