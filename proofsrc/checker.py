@@ -1,20 +1,28 @@
 from immutables import Map
 from lexer import Token
 from ast_types import Context, Theorem, Any, Assume, Divide, Case, Some, Deny, Contradict, Explode, Apply, Lift, AtomicFormula, And, Or, Implies, Forall, Exists, Not, Bottom, Iff, Axiom, Invoke, Expand, PrimPred, DefPred, DefCon, DefConTerm, Pad, Split, Connect, ExistsUniq, DefFun, DefFunTerm, Equality, Var, Substitute, Characterize, Show, Control, Formula, Declaration, Term, Assert, Fold, VarTerm, RefDefPred, InvalidDeclaration, InvalidControl, LexedUnit, RefFact, RefEquality, CheckError, ContextError, LogicError, FormatError, DeclarationContextNameSpace, Struct, StructPred, ElaboratedUnit, CheckedUnit, StructCon, ProofInfo, ProofStatus, StructVar, StructMemberField, StructMemberPred, RefStruct, PredLambda, Compound, FunLambda
-from logic_utils import AlphaEquiv, Substitutor, DefExpander, strip_forall_vars, strip_exists_vars, make_forall_vars, make_exists_vars, collect_vars, flatten_op, fresh_var, alpha_equiv_with_defs, alpha_safe_formula, beta_reduction_formula, beta_reduction_var_term, mapping_adapter, expand_struct_member_pred_once
+from logic_utils import AlphaEquiv, Substitutor, DefExpander, ExpansionCache, strip_forall_vars, strip_exists_vars, make_forall_vars, make_exists_vars, collect_vars, flatten_op, fresh_var, alpha_equiv_with_defs, expand_default_formula, alpha_safe_formula, beta_reduction_formula, beta_reduction_var_term, mapping_adapter, expand_struct_member_pred_once
 from formatter import ExprFormatter
 from lsprotocol import types as lsp
 from pygls import uris
 from decl_logic import make_formula_from_fact, DeclLogicError, collect_struct_conditions, extract_struct_con_theorem
 
-def expr_in_context(expr: Bottom | Formula, context: Context, decl: DeclarationContextNameSpace) -> bool:
-    return any(alpha_equiv_with_defs(expr, f, decl) for f in context.ctrl.formulas)
+def expr_in_context(expr: Bottom | Formula, context: Context, decl: DeclarationContextNameSpace, cache: ExpansionCache | None = None) -> bool:
+    if isinstance(expr, Bottom):
+        return any(isinstance(f, Bottom) for f in context.ctrl.formulas)
+    expr_exp = expand_default_formula(expr, decl, cache)
+    for f in context.ctrl.formulas:
+        if isinstance(f, Bottom):
+            continue
+        if AlphaEquiv().alpha_equiv(expr_exp, expand_default_formula(f, decl, cache)):
+            return True
+    return False
 
-def goal_in_context(goal: Bottom | Formula, context: Context, decl: DeclarationContextNameSpace) -> bool:
+def goal_in_context(goal: Bottom | Formula, context: Context, decl: DeclarationContextNameSpace, cache: ExpansionCache | None = None) -> bool:
     if isinstance(goal, AtomicFormula) and decl.get_equality() is not None and isinstance(goal.pred, RefEquality) and goal.args[0] == goal.args[1]:
         return True
     else:
-        return expr_in_context(goal, context, decl)
+        return expr_in_context(goal, context, decl, cache)
 
 def get_fact(fact: RefFact | Formula, node: Declaration | Control, decl: DeclarationContextNameSpace, expand_symbol: bool = False) -> Formula:
     if isinstance(fact, RefFact):
@@ -47,6 +55,12 @@ class Checker:
         self.elaborated_unit = elaborated_unit
         self.decl = decl
 
+    def goal_in_context(self, goal: Bottom | Formula, context: Context) -> bool:
+        return goal_in_context(goal, context, self.decl, self.expansion_cache)
+
+    def alpha_equiv_with_defs(self, e1: Bottom | Formula, e2: Bottom | Formula) -> bool:
+        return alpha_equiv_with_defs(e1, e2, self.decl, cache=self.expansion_cache)
+
     def get_node_token(self, node: Declaration | Control) -> Token:
         return self.elaborated_unit.node_to_token[id(node)][0]
 
@@ -72,6 +86,7 @@ class Checker:
     def check_unit(self) -> CheckedUnit:
         self.diagnostics: list[lsp.Diagnostic] = []
         self.proofinfo: dict[int, ProofInfo] = {}
+        self.expansion_cache = ExpansionCache()
         if isinstance(self.elaborated_unit.ast, Declaration):
             self.check_declaration(self.elaborated_unit.ast)
         return CheckedUnit(tuple(self.diagnostics), Map(self.proofinfo))
@@ -180,7 +195,7 @@ class Checker:
         local_ctx = Context.init()
         for stmt in node.proof:
             local_ctx = self.check_control(stmt, local_ctx)
-        if not goal_in_context(node.conclusion, local_ctx, self.decl):
+        if not self.goal_in_context(node.conclusion, local_ctx):
             self.add_lsp_error(node, f"{node.name} not proved: {ExprFormatter(self.decl).pretty_expr(node.conclusion)}")
             self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED))
             return
@@ -344,7 +359,7 @@ class Checker:
 
     def check_divide(self, node: Divide, context: Context) -> Context:
         if isinstance(node.fact, (Bottom, Formula)):
-            if not goal_in_context(node.fact, context, self.decl):
+            if not self.goal_in_context(node.fact, context):
                 self.add_lsp_error(node, f"Not fact: {ExprFormatter(self.decl).pretty_expr(node.fact)}")
                 self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
                 return context
@@ -354,7 +369,7 @@ class Checker:
         while i < len(node.cases):
             connected_premise = Or(connected_premise, node.cases[i].premise)
             i += 1
-        if not alpha_equiv_with_defs(connected_premise, fact, self.decl):
+        if not self.alpha_equiv_with_defs(connected_premise, fact):
             self.add_lsp_error(node, f"not matched: fact={ExprFormatter(self.decl).pretty_expr(fact)}, conected_premise={ExprFormatter(self.decl).pretty_expr(connected_premise)}")
             self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
             return context
@@ -368,7 +383,7 @@ class Checker:
             goal = local_ctx.ctrl.formulas[-1]
             goals.append(goal)
         for i in range(len(goals) - 1):
-            if not alpha_equiv_with_defs(goals[i], goals[i + 1], self.decl):
+            if not self.alpha_equiv_with_defs(goals[i], goals[i + 1]):
                 self.add_lsp_error(node, f"Not matched: goals[{i}]: {ExprFormatter(self.decl).pretty_expr(goals[i])}, goals[{i + 1}]: {ExprFormatter(self.decl).pretty_expr(goals[i + 1])}")
                 self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
                 return context
@@ -390,7 +405,7 @@ class Checker:
 
     def check_some(self, node: Some, context: Context) -> Context:
         if isinstance(node.fact, (Bottom, Formula)):
-            if not goal_in_context(node.fact, context, self.decl):
+            if not self.goal_in_context(node.fact, context):
                 self.add_lsp_error(node, f"not derivable: {ExprFormatter(self.decl).pretty_expr(node.fact)}")
                 self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
                 return context
@@ -470,11 +485,11 @@ class Checker:
             return context
 
     def check_contradict(self, node: Contradict, context: Context) -> Context:
-        if not goal_in_context(node.contradiction, context, self.decl):
+        if not self.goal_in_context(node.contradiction, context):
             self.add_lsp_error(node, f"Cannot derive {ExprFormatter(self.decl).pretty_expr(node.contradiction)}")
             self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
             return context
-        if not goal_in_context(Not(node.contradiction), context, self.decl):
+        if not self.goal_in_context(Not(node.contradiction), context):
             self.add_lsp_error(node, f"Cannot derive {ExprFormatter(self.decl).pretty_expr(Not(node.contradiction))}")
             self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
             return context
@@ -484,7 +499,7 @@ class Checker:
 
     def check_explode(self, node: Explode, context: Context) -> Context:
         self.validate_formula_struct_vars(node.conclusion, node)
-        if goal_in_context(Bottom(), context, self.decl):
+        if self.goal_in_context(Bottom(), context):
             self.add_proofinfo(node, ProofInfo(ProofStatus.PASSED, context.ctrl, (Bottom(),), (node.conclusion,)))
             return context.add_ctrl((node.conclusion,), ())
         else:
@@ -494,7 +509,7 @@ class Checker:
 
     def check_apply(self, node: Apply, context: Context) -> Context:
         if isinstance(node.fact, (Bottom, Formula)):
-            if not goal_in_context(node.fact, context, self.decl):
+            if not self.goal_in_context(node.fact, context):
                 self.add_lsp_error(node, f"Cannot derive fact: {ExprFormatter(self.decl).pretty_expr(node.fact)}")
                 self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
                 return context
@@ -538,7 +553,7 @@ class Checker:
                     self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
                     return context
                 for cond in collect_struct_conditions(term, self.decl).values():
-                    if not goal_in_context(cond, context, self.decl):
+                    if not self.goal_in_context(cond, context):
                         self.add_lsp_error(node, f"Struct condition is not derivable: {ExprFormatter(self.decl).pretty_expr(cond)}")
                         self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
                         return context
@@ -553,7 +568,7 @@ class Checker:
                 self.add_lsp_error(node, "instantiation is not Implies object")
                 self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
                 return context
-            if not goal_in_context(instantiation.left, context, self.decl):
+            if not self.goal_in_context(instantiation.left, context):
                 self.add_lsp_error(node, f"Left of instantiation is not derivable: {ExprFormatter(self.decl).pretty_expr(instantiation.left)}")
                 self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
                 return context
@@ -564,7 +579,7 @@ class Checker:
                 self.add_lsp_error(node, "instantiation is not Iff object")
                 self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
                 return context
-            if not goal_in_context(instantiation.left, context, self.decl):
+            if not self.goal_in_context(instantiation.left, context):
                 self.add_lsp_error(node, f"Left of instantiation is not derivable: {ExprFormatter(self.decl).pretty_expr(instantiation.left)}")
                 self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
                 return context
@@ -575,7 +590,7 @@ class Checker:
                 self.add_lsp_error(node, "instantiation is not Iff object")
                 self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
                 return context
-            if not goal_in_context(instantiation.right, context, self.decl):
+            if not self.goal_in_context(instantiation.right, context):
                 self.add_lsp_error(node, f"Right of instantiation is not derivable: {ExprFormatter(self.decl).pretty_expr(instantiation.right)}")
                 self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
                 return context
@@ -602,7 +617,7 @@ class Checker:
         mapping: dict[Term, Term] = {item: term for item, term in zip(items, node.varterms) if term is not None}
         renamed_body = alpha_safe_formula(body, mapping)
         fact = beta_reduction_formula(Substitutor(mapping_adapter(mapping)).substitute_formula(renamed_body))
-        if not goal_in_context(fact, context, self.decl):
+        if not self.goal_in_context(fact, context):
             self.add_lsp_error(node, f"Not fact: {ExprFormatter(self.decl).pretty_expr(fact)}")
             self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
             return context
@@ -627,7 +642,7 @@ class Checker:
             self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
             return context
         fact = And(existence, Forall(vardash, Implies(existence_dash, AtomicFormula(RefEquality(equality.ref.name), (vardash, node.varterm)))))
-        if not goal_in_context(fact, context, self.decl):
+        if not self.goal_in_context(fact, context):
             self.add_lsp_error(node, f"Not fact: {ExprFormatter(self.decl).pretty_expr(fact)}")
             self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
             return context
@@ -644,7 +659,7 @@ class Checker:
                 self.add_lsp_error(node, f"Not Implies object: {ExprFormatter(self.decl).pretty_expr(node.fact)}")
                 self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
                 return context
-            if not goal_in_context(node.fact.left, context, self.decl):
+            if not self.goal_in_context(node.fact.left, context):
                 self.add_lsp_error(node, f"Left of Implies object not derived: {ExprFormatter(self.decl).pretty_expr(node.fact.left)}")
                 self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
                 return context
@@ -655,7 +670,7 @@ class Checker:
                 self.add_lsp_error(node, f"Not Iff object: {ExprFormatter(self.decl).pretty_expr(node.fact)}")
                 self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
                 return context
-            if not goal_in_context(node.fact.left, context, self.decl):
+            if not self.goal_in_context(node.fact.left, context):
                 self.add_lsp_error(node, f"Left of Iff object not derived: {ExprFormatter(self.decl).pretty_expr(node.fact.left)}")
                 self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
                 return context
@@ -666,7 +681,7 @@ class Checker:
                 self.add_lsp_error(node, f"Not Iff object: {ExprFormatter(self.decl).pretty_expr(node.fact)}")
                 self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
                 return context
-            if not goal_in_context(node.fact.right, context, self.decl):
+            if not self.goal_in_context(node.fact.right, context):
                 self.add_lsp_error(node, f"Right of Iff object not derived: {ExprFormatter(self.decl).pretty_expr(node.fact.right)}")
                 self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
                 return context
@@ -679,7 +694,7 @@ class Checker:
 
     def check_expand(self, node: Expand, context: Context) -> Context:
         if isinstance(node.fact, (Bottom, Formula)):
-            if not goal_in_context(node.fact, context, self.decl):
+            if not self.goal_in_context(node.fact, context):
                 self.add_lsp_error(node, f"Not fact: {ExprFormatter(self.decl).pretty_expr(node.fact)}")
                 self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
                 return context
@@ -691,7 +706,7 @@ class Checker:
     def check_fold(self, node: Fold, context: Context) -> Context:
         self.validate_formula_struct_vars(node.conclusion, node)
         fact = DefExpander(node.refs, self.decl, node.indexes).expand_defs_formula(node.conclusion)
-        if not goal_in_context(fact, context, self.decl):
+        if not self.goal_in_context(fact, context):
             self.add_lsp_error(node, f"Not fact: {ExprFormatter(self.decl).pretty_expr(fact)}")
             self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
             return context
@@ -701,7 +716,7 @@ class Checker:
     def check_pad(self, node: Pad, context: Context) -> Context:
         self.validate_formula_struct_vars(node.conclusion, node)
         if isinstance(node.fact, (Bottom, Formula)):
-            if not goal_in_context(node.fact, context, self.decl):
+            if not self.goal_in_context(node.fact, context):
                 self.add_lsp_error(node, f"Not derivable: {ExprFormatter(self.decl).pretty_expr(node.fact)}")
                 self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
                 return context
@@ -713,7 +728,7 @@ class Checker:
             self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
             return context
         conclusion_parts = flatten_op(conclusion, Or)
-        if not all(any(alpha_equiv_with_defs(c, f, self.decl) for c in conclusion_parts) for f in fact_parts):
+        if not all(any(self.alpha_equiv_with_defs(c, f) for c in conclusion_parts) for f in fact_parts):
             self.add_lsp_error(node, f"neither left or right not derivable: {ExprFormatter(self.decl).pretty_expr(node.conclusion)}")
             self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
             return context
@@ -722,7 +737,7 @@ class Checker:
 
     def check_split(self, node: Split, context: Context) -> Context:
         if isinstance(node.fact, (Bottom, Formula)):
-            if not goal_in_context(node.fact, context, self.decl):
+            if not self.goal_in_context(node.fact, context):
                 self.add_lsp_error(node, f"Not derivable: {ExprFormatter(self.decl).pretty_expr(node.fact)}")
                 self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
                 return context
@@ -756,7 +771,7 @@ class Checker:
         if isinstance(conclusion, And):
             conclusion_parts = flatten_op(conclusion, And)
             for c in conclusion_parts:
-                if not goal_in_context(c, context, self.decl):
+                if not self.goal_in_context(c, context):
                     self.add_lsp_error(node, f"Not derivable: {ExprFormatter(self.decl).pretty_expr(c)}")
                     self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
                     return context
@@ -764,12 +779,12 @@ class Checker:
             return context.add_ctrl((node.conclusion,), ())
         elif isinstance(conclusion, Iff):
             implication_rightward = Implies(conclusion.left, conclusion.right)
-            if not goal_in_context(implication_rightward, context, self.decl):
+            if not self.goal_in_context(implication_rightward, context):
                 self.add_lsp_error(node, f"Not derivable: {ExprFormatter(self.decl).pretty_expr(implication_rightward)}")
                 self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
                 return context
             implication_leftward = Implies(conclusion.right, conclusion.left)
-            if not goal_in_context(implication_leftward, context, self.decl):
+            if not self.goal_in_context(implication_leftward, context):
                 self.add_lsp_error(node, f"Not derivable: {ExprFormatter(self.decl).pretty_expr(implication_leftward)}")
                 self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
                 return context
@@ -782,7 +797,7 @@ class Checker:
 
     def check_substitute(self, node: Substitute, context: Context) -> Context:
         if isinstance(node.fact, (Bottom, Formula)):
-            if not goal_in_context(node.fact, context, self.decl):
+            if not self.goal_in_context(node.fact, context):
                 self.add_lsp_error(node, f"Not fact: {ExprFormatter(self.decl).pretty_expr(node.fact)}")
                 self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
                 return context
@@ -803,7 +818,7 @@ class Checker:
                 self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
                 return context
             equation = AtomicFormula(RefEquality(equality.ref.name), (k, v))
-            if not goal_in_context(equation, context, self.decl):
+            if not self.goal_in_context(equation, context):
                 self.add_lsp_error(node, f"Not fact: {ExprFormatter(self.decl).pretty_expr(equation)}")
                 self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
                 return context
@@ -823,7 +838,7 @@ class Checker:
             self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
             return context
         goal = local_ctx.ctrl.formulas[-1]
-        if not alpha_equiv_with_defs(node.conclusion, goal, self.decl):
+        if not self.alpha_equiv_with_defs(node.conclusion, goal):
             self.add_lsp_error(node, f"Not matched with target conclusion: {ExprFormatter(self.decl).pretty_expr(node.conclusion)}")
             self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
             return context
@@ -832,7 +847,7 @@ class Checker:
 
     def check_assert(self, node: Assert, context: Context) -> Context:
         if isinstance(node.reference, (Bottom, Formula)):
-            if not goal_in_context(node.reference, context, self.decl):
+            if not self.goal_in_context(node.reference, context):
                 self.add_lsp_error(node, f"Not fact: {ExprFormatter(self.decl).pretty_expr(node.reference)}")
                 self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
                 return context

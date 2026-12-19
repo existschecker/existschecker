@@ -377,15 +377,36 @@ def collect_vars(expr: Formula | Term, used_bv: set[Var | StructVar] | None = No
     else:
         raise LogicError(f"Unexpected type {type(expr)}")
 
-def alpha_equiv_with_defs(e1: Bottom | Formula, e2: Bottom | Formula, decl: DeclarationContextNameSpace, refs: list[RefDefConTerm | RefDefFunTerm | RefDefPred] | None = None) -> bool:
-    if refs is None:
-        refs = []
+@dataclass
+class ExpansionCache:
+    by_value: dict[Formula, Formula] = field(default_factory=dict)
+    by_id: dict[int, tuple[Formula, Formula]] = field(default_factory=dict)
+
+def expand_default_formula(e: Formula, decl: DeclarationContextNameSpace, cache: ExpansionCache | None = None) -> Formula:
+    if cache is None:
+        return normalize_neg(DefExpander([], decl).expand_defs_formula(e))
+    by_id = cache.by_id.get(id(e))
+    if by_id is not None and by_id[0] is e:
+        return by_id[1]
+    cached = cache.by_value.get(e)
+    if cached is not None:
+        cache.by_id[id(e)] = (e, cached)
+        return cached
+    expanded = normalize_neg(DefExpander([], decl).expand_defs_formula(e))
+    cache.by_value[e] = expanded
+    cache.by_id[id(e)] = (e, expanded)
+    return expanded
+
+def alpha_equiv_with_defs(e1: Bottom | Formula, e2: Bottom | Formula, decl: DeclarationContextNameSpace, refs: list[RefDefConTerm | RefDefFunTerm | RefDefPred] | None = None, cache: ExpansionCache | None = None) -> bool:
     if isinstance(e1, Bottom) or isinstance(e2, Bottom):
         return isinstance(e1, Bottom) and isinstance(e2, Bottom)
+    if not refs:
+        e1_exp = expand_default_formula(e1, decl, cache)
+        e2_exp = expand_default_formula(e2, decl, cache)
     else:
         e1_exp = normalize_neg(DefExpander(refs, decl).expand_defs_formula(e1))
         e2_exp = normalize_neg(DefExpander(refs, decl).expand_defs_formula(e2))
-        return AlphaEquiv().alpha_equiv(e1_exp, e2_exp)
+    return AlphaEquiv().alpha_equiv(e1_exp, e2_exp)
 
 def expand_struct_member_pred_once(expr: AtomicFormula, decl: DeclarationContextNameSpace) -> Formula:
     if not isinstance(expr.pred, StructMemberPred):
