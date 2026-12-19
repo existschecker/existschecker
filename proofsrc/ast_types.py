@@ -252,6 +252,12 @@ class Some(Control):
     body: tuple[Control, ...]
 
 @dataclass(frozen=True)
+class Construct(Control):
+    item: "StructVar"
+    args: tuple[VarTerm, ...]
+    body: tuple[Control, ...]
+
+@dataclass(frozen=True)
 class Deny(Control):
     premise: Formula
     body: tuple[Control, ...]

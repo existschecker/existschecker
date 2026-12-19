@@ -562,3 +562,65 @@ theorem test47 \forall x \forall b: Box(x) \forall y (\forall z (in(b.v, z)) \to
     }
   }
 }
+
+
+theorem test48 \forall A \forall B \forall a (subset(A, B) \wedge in(a, A) \to in(a, B)) {
+  any A, B, a {
+    assume subset(A, B) \wedge in(a, A) {
+      split subset(A, B) \wedge in(a, A)
+      construct p: Subset with A, B {
+        substitute in(a, A) for A: p.X
+        apply invoke p.relation for a
+        substitute in(a, p.Y) for p.Y: B
+      }
+    }
+  }
+}
+
+theorem test49 \forall p: Subset \forall Z \forall a (subset(Z, p.X) \wedge in(a, Z) \to in(a, p.Y)) {
+  any p: Subset, Z, a {
+    assume subset(Z, p.X) \wedge in(a, Z) {
+      split subset(Z, p.X) \wedge in(a, Z)
+      construct r: Refines(p) with Z {
+        substitute in(a, Z) for Z: r.Z
+        apply invoke test38 for p, r, a
+      }
+    }
+  }
+}
+
+theorem test50 \forall A \forall B \forall C \forall D \forall a (subset(A, B) \wedge subset(C, A) \wedge subset(D, C) \wedge in(a, D) \to in(a, B)) {
+  any A, B, C, D, a {
+    assume subset(A, B) \wedge subset(C, A) \wedge subset(D, C) \wedge in(a, D) {
+      split subset(A, B) \wedge subset(C, A) \wedge subset(D, C) \wedge in(a, D)
+      construct p: Subset with A, B {
+        substitute subset(C, A) for A: p.X
+        construct r: Refines(p) with C {
+          substitute subset(D, C) for C: r.Z
+          construct c: Chain(p, r) with D {
+            substitute in(a, D) for D: c.W
+            apply invoke test40 for p, r, c, a
+            substitute in(a, p.Y) for p.Y: B
+          }
+        }
+      }
+    }
+  }
+}
+
+theorem test51 \forall p: Subset \forall r: Refines(p) \forall c: Chain(p, r) \forall a (in(a, c.W) \to in(a, p.Y)) {
+  any p: Subset, r: Refines(p), c: Chain(p, r), a {
+    assume in(a, c.W) {
+      any x {
+        assume in(x, c.W) {
+          apply invoke test40 for p, r, c, x
+        }
+      }
+      fold for subset conclude subset(c.W, p.Y)
+      construct cp: ChainPair(p) with r, c {
+        substitute in(a, c.W) for c.W: cp.c.W
+        apply invoke test41 for p, cp, a
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 from immutables import Map
 from lexer import Token
-from ast_types import Context, Theorem, Any, Assume, Divide, Case, Some, Deny, Contradict, Explode, Apply, Lift, AtomicFormula, And, Or, Implies, Forall, Exists, Not, Bottom, Iff, Axiom, Invoke, Expand, PrimPred, DefPred, DefCon, DefConTerm, Pad, Split, Connect, ExistsUniq, DefFun, DefFunTerm, Equality, Var, Substitute, Characterize, Show, Control, Formula, Declaration, Term, Assert, Fold, VarTerm, RefDefPred, InvalidDeclaration, InvalidControl, LexedUnit, RefFact, RefEquality, CheckError, ContextError, LogicError, FormatError, DeclarationContextNameSpace, Struct, StructPred, ElaboratedUnit, CheckedUnit, StructCon, ProofInfo, ProofStatus, StructVar, StructMemberField, StructMemberPred, RefStruct, PredLambda, Compound, FunLambda
+from ast_types import Context, Theorem, Any, Assume, Divide, Case, Some, Construct, Deny, Contradict, Explode, Apply, Lift, AtomicFormula, And, Or, Implies, Forall, Exists, Not, Bottom, Iff, Axiom, Invoke, Expand, PrimPred, DefPred, DefCon, DefConTerm, Pad, Split, Connect, ExistsUniq, DefFun, DefFunTerm, Equality, Var, Substitute, Characterize, Show, Control, Formula, Declaration, Term, Assert, Fold, VarTerm, RefDefPred, InvalidDeclaration, InvalidControl, LexedUnit, RefFact, RefEquality, CheckError, ContextError, LogicError, FormatError, DeclarationContextNameSpace, Struct, StructPred, ElaboratedUnit, CheckedUnit, StructCon, ProofInfo, ProofStatus, StructVar, RefStructField, StructMemberField, StructMemberPred, RefStruct, PredLambda, Compound, FunLambda
 from logic_utils import AlphaEquiv, Substitutor, DefExpander, ExpansionCache, strip_forall_vars, strip_exists_vars, make_forall_vars, make_exists_vars, collect_vars, flatten_op, fresh_var, alpha_equiv_with_defs, expand_default_formula, alpha_safe_formula, beta_reduction_formula, beta_reduction_var_term, mapping_adapter, expand_struct_member_pred_once
 from formatter import ExprFormatter
 from lsprotocol import types as lsp
@@ -266,6 +266,8 @@ class Checker:
                 context = self.check_divide(node, context)
             elif isinstance(node, Some):
                 context = self.check_some(node, context)
+            elif isinstance(node, Construct):
+                context = self.check_construct(node, context)
             elif isinstance(node, Deny):
                 context = self.check_deny(node, context)
             elif isinstance(node, Case):
@@ -460,6 +462,127 @@ class Checker:
                     self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
                     return context
         self.add_proofinfo(node, ProofInfo(ProofStatus.PASSED, context.ctrl, (node.fact,), (goal,), local_vars, premises, (goal,)))
+        return context.add_ctrl((goal,), ())
+
+    def collect_struct_pair_equalities(
+        self,
+        lhs: StructVar | StructMemberField,
+        rhs: StructVar | StructMemberField,
+        equality: Equality,
+    ) -> list[Formula]:
+        if lhs.ref_struct is None:
+            raise LogicError(f"ref_struct of {lhs} is unknown")
+        inner_struct = self.decl.get_ast(Struct, lhs.ref_struct.name)
+        lhs_mapping: dict[Term, Term] = dict(zip(inner_struct.params, lhs.type_args))
+        rhs_mapping: dict[Term, Term] = dict(zip(inner_struct.params, rhs.type_args))
+        eqs: list[Formula] = []
+        for f in inner_struct.fields:
+            if isinstance(f, Var):
+                lhs_member = StructMemberField(lhs, RefStructField(f.name), None)
+                rhs_member = StructMemberField(rhs, RefStructField(f.name), None)
+                lhs_mapping[f] = lhs_member
+                rhs_mapping[f] = rhs_member
+                eqs.append(AtomicFormula(RefEquality(equality.ref.name), (lhs_member, rhs_member)))
+            else:
+                lhs_type_args = tuple(
+                    beta_reduction_var_term(Substitutor(mapping_adapter(lhs_mapping)).substitute_var_term(a))
+                    for a in f.type_args
+                )
+                rhs_type_args = tuple(
+                    beta_reduction_var_term(Substitutor(mapping_adapter(rhs_mapping)).substitute_var_term(a))
+                    for a in f.type_args
+                )
+                lhs_member = StructMemberField(lhs, RefStructField(f.name), f.ref_struct, lhs_type_args)
+                rhs_member = StructMemberField(rhs, RefStructField(f.name), f.ref_struct, rhs_type_args)
+                lhs_mapping[f] = lhs_member
+                rhs_mapping[f] = rhs_member
+                eqs.extend(self.collect_struct_pair_equalities(lhs_member, rhs_member, equality))
+        return eqs
+
+    def collect_construct_field_equalities(
+        self,
+        target: StructVar,
+        args: tuple[VarTerm, ...],
+        equality: Equality,
+    ) -> list[Formula]:
+        struct = self.decl.get_ast(Struct, target.ref_struct.name)
+        target_mapping: dict[Term, Term] = dict(zip(struct.params, target.type_args))
+        eqs: list[Formula] = []
+        for f, arg in zip(struct.fields, args):
+            if isinstance(f, Var):
+                member = StructMemberField(target, RefStructField(f.name), None)
+                target_mapping[f] = member
+                eqs.append(AtomicFormula(RefEquality(equality.ref.name), (member, arg)))
+            else:
+                inst_type_args = tuple(
+                    beta_reduction_var_term(Substitutor(mapping_adapter(target_mapping)).substitute_var_term(a))
+                    for a in f.type_args
+                )
+                member = StructMemberField(target, RefStructField(f.name), f.ref_struct, inst_type_args)
+                target_mapping[f] = member
+                if isinstance(arg, (StructVar, StructMemberField)):
+                    eqs.extend(self.collect_struct_pair_equalities(member, arg, equality))
+        return eqs
+
+    def check_construct(self, node: Construct, context: Context) -> Context:
+        self.check_struct_type_args(node.item.ref_struct, node.item.type_args, node)
+        struct = self.decl.get_ast(Struct, node.item.ref_struct.name)
+        if len(node.args) != len(struct.fields):
+            self.add_lsp_error(node, f"{node.item.ref_struct.name} expects {len(struct.fields)} field argument(s), got {len(node.args)}")
+            self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
+            return context
+        mapping: dict[Term, Term] = {}
+        for param, type_arg in zip(struct.params, node.item.type_args):
+            mapping[param] = type_arg
+        for f, arg in zip(struct.fields, node.args):
+            if isinstance(f, StructVar):
+                if not isinstance(arg, (StructVar, StructMemberField)) or arg.ref_struct is None or arg.ref_struct != f.ref_struct:
+                    raise CheckError(node, f"Struct type mismatch for field {f.name}: expected {f.ref_struct.name}, got {arg}")
+                expected_type_args = tuple(
+                    beta_reduction_var_term(Substitutor(mapping_adapter(mapping)).substitute_var_term(a))
+                    for a in f.type_args
+                )
+                if len(arg.type_args) != len(expected_type_args) or not all(
+                    AlphaEquiv().alpha_equiv_var_term(actual_a, expected_a)
+                    for actual_a, expected_a in zip(arg.type_args, expected_type_args)
+                ):
+                    fmt = ExprFormatter(self.decl)
+                    expected_str = ", ".join(fmt.pretty_term(a) for a in expected_type_args)
+                    actual_str = ", ".join(fmt.pretty_term(a) for a in arg.type_args)
+                    raise CheckError(node, f"Struct type argument mismatch for field {f.name}: expected {f.ref_struct.name}({expected_str}), got {arg.ref_struct.name}({actual_str})")
+            else:
+                if isinstance(arg, StructVar) or (isinstance(arg, StructMemberField) and arg.ref_struct is not None):
+                    raise CheckError(node, f"Non-struct term is expected for field {f.name}, got {arg}")
+            mapping[f] = arg
+        checked_conditions: list[Formula] = []
+        for ref_cond, cond_formula in struct.conditions.items():
+            renamed = alpha_safe_formula(cond_formula, mapping)
+            expected_cond = beta_reduction_formula(Substitutor(mapping_adapter(mapping)).substitute_formula(renamed))
+            if not self.goal_in_context(expected_cond, context):
+                self.add_lsp_error(node, f"Condition {ref_cond.name} is not derivable: {ExprFormatter(self.decl).pretty_expr(expected_cond)}")
+                self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
+                return context
+            checked_conditions.append(expected_cond)
+        struct_conditions = list(collect_struct_conditions(node.item, self.decl).values())
+        equality = self.decl.get_equality()
+        field_equalities = self.collect_construct_field_equalities(node.item, node.args, equality) if equality is not None else []
+        premises: tuple[Bottom | Formula, ...] = tuple(struct_conditions + field_equalities)
+        base_formulas = context.ctrl.formulas + premises
+        local_ctx = context.add_ctrl(premises, (node.item,))
+        for stmt in node.body:
+            local_ctx = self.check_control(stmt, local_ctx)
+        if not (len(base_formulas) < len(local_ctx.ctrl.formulas) and base_formulas == local_ctx.ctrl.formulas[:len(base_formulas)]):
+            self.add_lsp_error(node, "Local context must extend the parent context")
+            self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
+            return context
+        goal = local_ctx.ctrl.formulas[-1]
+        if isinstance(goal, Formula):
+            goal_fv, _, _, _, _, _ = collect_vars(goal)
+            if node.item in goal_fv:
+                self.add_lsp_error(node, f"Conclusion depends on local variable {ExprFormatter(self.decl).pretty_expr(node.item)}")
+                self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
+                return context
+        self.add_proofinfo(node, ProofInfo(ProofStatus.PASSED, context.ctrl, tuple(checked_conditions), (goal,), (node.item,), premises, (goal,)))
         return context.add_ctrl((goal,), ())
 
     def check_deny(self, node: Deny, context: Context) -> Context:

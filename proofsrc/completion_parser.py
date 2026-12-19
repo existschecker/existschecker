@@ -312,7 +312,7 @@ class CompletionParser:
             tok = self.stream.peek()
             if tok.type == "EOF":
                 return
-            if nest_level == 0 and tok.type in ("RBRACE", "ANY", "ASSUME", "DIVIDE", "SOME", "DENY", "CONTRADICT", "EXPLODE", "APPLY", "LIFT", "CHARACTERIZE", "INVOKE", "EXPAND", "FOLD", "PAD", "SPLIT", "CONNECT", "SUBSTITUTE", "SHOW", "ASSERT"):
+            if nest_level == 0 and tok.type in ("RBRACE", "ANY", "ASSUME", "DIVIDE", "SOME", "CONSTRUCT", "DENY", "CONTRADICT", "EXPLODE", "APPLY", "LIFT", "CHARACTERIZE", "INVOKE", "EXPAND", "FOLD", "PAD", "SPLIT", "CONNECT", "SUBSTITUTE", "SHOW", "ASSERT"):
                 return
             if tok.type == "LBRACE":
                 nest_level += 1
@@ -329,6 +329,8 @@ class CompletionParser:
             return self.parse_divide(context)
         elif tok.type == "SOME":
             return self.parse_some(context)
+        elif tok.type == "CONSTRUCT":
+            return self.parse_construct(context)
         elif tok.type == "DENY":
             return self.parse_deny(context)
         elif tok.type == "CONTRADICT":
@@ -360,7 +362,7 @@ class CompletionParser:
         elif tok.type == "ASSERT":
             return self.parse_assert(context)
         else:
-            raise ExpectedTokenError(("ANY", "ASSUME", "DIVIDE", "SOME", "DENY", "CONTRADICT", "EXPLODE", "APPLY", "LIFT", "CHARACTERIZE", "INVOKE", "EXPAND", "FOLD", "PAD", "SPLIT", "CONNECT", "SUBSTITUTE", "SHOW", "ASSERT"))
+            raise ExpectedTokenError(("ANY", "ASSUME", "DIVIDE", "SOME", "CONSTRUCT", "DENY", "CONTRADICT", "EXPLODE", "APPLY", "LIFT", "CHARACTERIZE", "INVOKE", "EXPAND", "FOLD", "PAD", "SPLIT", "CONNECT", "SUBSTITUTE", "SHOW", "ASSERT"))
 
     def parse_any(self, context: CompletionContext) -> None:
         self.stream.consume("ANY")
@@ -405,6 +407,22 @@ class CompletionParser:
         local_ctx = context.add_ctrl(tuple(items))
         self.stream.consume("SUCH")
         self.parse_formula(local_ctx)
+        self.stream.consume("LBRACE")
+        self.parse_block(local_ctx)
+        self.stream.consume("RBRACE")
+
+    def parse_construct(self, context: CompletionContext) -> None:
+        self.stream.consume("CONSTRUCT")
+        var_name = self.stream.consume("IDENT").value
+        self.stream.consume("COLON")
+        type_name = self.stream.consume("IDENT").value
+        if self.stream.peek().type == "LPAREN":
+            self.stream.consume("LPAREN")
+            self.parse_terms(context, CallState(AccessState((type_name,)), 0))
+            self.stream.consume("RPAREN")
+        self.stream.consume("WITH")
+        self.parse_terms(context, CallState(AccessState((type_name,)), 0))
+        local_ctx = context.add_ctrl((CompletionTypedVar(var_name, type_name),))
         self.stream.consume("LBRACE")
         self.parse_block(local_ctx)
         self.stream.consume("RBRACE")

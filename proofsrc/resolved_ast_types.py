@@ -192,6 +192,12 @@ class ResolvedSome(ResolvedControl):
     body: tuple[ResolvedControl, ...]
 
 @dataclass(frozen=True)
+class ResolvedConstruct(ResolvedControl):
+    item: "ResolvedStructVar"
+    args: tuple[ResolvedVarTerm, ...]
+    body: tuple[ResolvedControl, ...]
+
+@dataclass(frozen=True)
 class ResolvedDeny(ResolvedControl):
     premise: ResolvedFormula
     body: tuple[ResolvedControl, ...]

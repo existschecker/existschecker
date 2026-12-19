@@ -139,6 +139,12 @@ class ParsedSome(ParsedControl):
     body: tuple[ParsedControl, ...]
 
 @dataclass(frozen=True)
+class ParsedConstruct(ParsedControl):
+    item: ParsedTypedIdent
+    args: tuple[ParsedExpr, ...]
+    body: tuple[ParsedControl, ...]
+
+@dataclass(frozen=True)
 class ParsedDeny(ParsedControl):
     premise: ParsedExpr
     body: tuple[ParsedControl, ...]

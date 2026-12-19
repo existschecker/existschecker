@@ -1,5 +1,5 @@
 from ast_types import LexedUnit, ContextError, ParseError
-from parsed_ast_types import ParsedExpr, ParsedIdent, ParsedIdentArgs, ParsedFunTemplate, ParsedFunLambda, ParsedPredTemplate, ParsedPredLambda, ParsedNot, ParsedAnd, ParsedOr, ParsedImplies, ParsedIff, ParsedForall, ParsedExists, ParsedExistsUniq, ParsedBottom, ParsedControl, ParsedInvalidControl, ParsedAny, ParsedAssume, ParsedDivide, ParsedSome, ParsedDeny, ParsedContradict, ParsedCase, ParsedExplode, ParsedApply, ParsedLift, ParsedCharacterize, ParsedInvoke, ParsedExpand, ParsedFold, ParsedPad, ParsedSplit, ParsedConnect, ParsedSubstitute, ParsedShow, ParsedAssert, ParsedDeclaration, ParsedInvalidDeclaration, ParsedPrimPred, ParsedAxiom, ParsedTheorem, ParsedDefPred, ParsedDefCon, ParsedDefConTerm, ParsedDefFun, ParsedDefFunTerm, ParsedEquality, ParsedInclude, ParsedInvalidInclude, ParsedUnit, ParsedStruct, ParsedTypedIdent, ParsedAccess, ParsedStructPred, ParsedCall, ParsedStructCon, ParsedExistence, ParsedUniqueness
+from parsed_ast_types import ParsedExpr, ParsedIdent, ParsedIdentArgs, ParsedFunTemplate, ParsedFunLambda, ParsedPredTemplate, ParsedPredLambda, ParsedNot, ParsedAnd, ParsedOr, ParsedImplies, ParsedIff, ParsedForall, ParsedExists, ParsedExistsUniq, ParsedBottom, ParsedControl, ParsedInvalidControl, ParsedAny, ParsedAssume, ParsedDivide, ParsedSome, ParsedConstruct, ParsedDeny, ParsedContradict, ParsedCase, ParsedExplode, ParsedApply, ParsedLift, ParsedCharacterize, ParsedInvoke, ParsedExpand, ParsedFold, ParsedPad, ParsedSplit, ParsedConnect, ParsedSubstitute, ParsedShow, ParsedAssert, ParsedDeclaration, ParsedInvalidDeclaration, ParsedPrimPred, ParsedAxiom, ParsedTheorem, ParsedDefPred, ParsedDefCon, ParsedDefConTerm, ParsedDefFun, ParsedDefFunTerm, ParsedEquality, ParsedInclude, ParsedInvalidInclude, ParsedUnit, ParsedStruct, ParsedTypedIdent, ParsedAccess, ParsedStructPred, ParsedCall, ParsedStructCon, ParsedExistence, ParsedUniqueness
 from lexer import Token
 from token_stream import TokenStream, TokenStreamError
 from immutables import Map
@@ -35,7 +35,7 @@ class Parser:
         nest_level = 0
         while True:
             tok = self.stream.peek()
-            if nest_level == 0 and tok.type in ("RBRACE", "ANY", "ASSUME", "DIVIDE", "SOME", "DENY", "CONTRADICT", "EXPLODE", "APPLY", "LIFT", "CHARACTERIZE", "INVOKE", "EXPAND", "FOLD", "PAD", "SPLIT", "CONNECT", "SUBSTITUTE", "SHOW", "ASSERT"):
+            if nest_level == 0 and tok.type in ("RBRACE", "ANY", "ASSUME", "DIVIDE", "SOME", "CONSTRUCT", "DENY", "CONTRADICT", "EXPLODE", "APPLY", "LIFT", "CHARACTERIZE", "INVOKE", "EXPAND", "FOLD", "PAD", "SPLIT", "CONNECT", "SUBSTITUTE", "SHOW", "ASSERT"):
                 return
             else:
                 if tok.type == "LBRACE":
@@ -389,6 +389,8 @@ class Parser:
                 return self.parse_divide()
             elif tok.type == "SOME":
                 return self.parse_some()
+            elif tok.type == "CONSTRUCT":
+                return self.parse_construct()
             elif tok.type == "DENY":
                 return self.parse_deny()
             elif tok.type == "CONTRADICT":
@@ -493,6 +495,31 @@ class Parser:
         body = self.parse_block()
         self.stream.consume("RBRACE")
         node = ParsedSome(items=tuple(items), fact=fact, body=body)
+        self.add_node_to_token(node, start_token, self.stream.last_token)
+        return node
+
+    def parse_construct(self) -> ParsedConstruct:
+        start_token = self.stream.consume("CONSTRUCT")
+        var_tok = self.stream.consume("IDENT")
+        var = ParsedIdent(var_tok.value)
+        self.add_node_to_token(var, var_tok, var_tok)
+        self.stream.consume("COLON")
+        struct_tok = self.stream.consume("IDENT")
+        struct_type = ParsedIdent(struct_tok.value)
+        self.add_node_to_token(struct_type, struct_tok, struct_tok)
+        type_args: tuple[ParsedExpr, ...] = ()
+        if self.stream.peek().type == "LPAREN":
+            self.stream.consume("LPAREN")
+            type_args = self.parse_terms()
+            self.stream.consume("RPAREN")
+        item = ParsedTypedIdent(var, struct_type, type_args)
+        self.add_node_to_token(item, var_tok, self.stream.last_token)
+        self.stream.consume("WITH")
+        args = self.parse_terms()
+        self.stream.consume("LBRACE")
+        body = self.parse_block()
+        self.stream.consume("RBRACE")
+        node = ParsedConstruct(item=item, args=args, body=body)
         self.add_node_to_token(node, start_token, self.stream.last_token)
         return node
     

@@ -17,7 +17,7 @@ class Token:
 
 DECLARATIONS = {"primitive", "axiom", "theorem", "definition", "equality", "existence", "uniqueness", "struct"}
 
-CONTROLS = {"any", "assume", "conclude", "divide", "case", "some", "such", "deny", "contradict", "explode", "apply", "for", "lift", "predicate", "arity", "invoke", "expand", "constant", "by", "pad", "split", "connect", "autoexpand", "function", "substitute", "characterize", "show", "tex", "as", "leftward", "rightward", "include", "assert", "fold", "infix", "field", "condition"}
+CONTROLS = {"any", "assume", "conclude", "divide", "case", "some", "such", "construct", "with", "deny", "contradict", "explode", "apply", "for", "lift", "predicate", "arity", "invoke", "expand", "constant", "by", "pad", "split", "connect", "autoexpand", "function", "substitute", "characterize", "show", "tex", "as", "leftward", "rightward", "include", "assert", "fold", "infix", "field", "condition"}
 
 KEYWORDS = DECLARATIONS | CONTROLS
 

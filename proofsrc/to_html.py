@@ -1,7 +1,7 @@
 from datetime import datetime
 from html import escape
 import re
-from ast_types import PrimPred, Axiom, Theorem, DefPred, DefCon, DefConTerm, DefFun, DefFunTerm, Equality, Any, Assume, Connect, Expand, Split, Apply, Invoke, Deny, Some, Contradict, Lift, Pad, Divide, Case, Explode, Characterize, Substitute, Show, AtomicFormula, Compound, Control, Declaration, Bottom, Formula, Term, Var, Include, Assert, Fold, PredTemplate, RefDefPred, RefDefFunTerm, InvalidDeclaration, InvalidControl, RefFact, RefEquality, RefPrimPred, RefDefCon, RefDefConTerm, RefDefFun, RenderError, DeclarationContextNameSpace, ProofInfo, DeclarationUnit, Struct, StructPred, StructCon, RefStruct, RefStructCondition, RefStructPred, RefStructCon, StructVar, StructSelf, StructMemberPred
+from ast_types import PrimPred, Axiom, Theorem, DefPred, DefCon, DefConTerm, DefFun, DefFunTerm, Equality, Any, Assume, Connect, Expand, Split, Apply, Invoke, Deny, Some, Construct, Contradict, Lift, Pad, Divide, Case, Explode, Characterize, Substitute, Show, AtomicFormula, Compound, Control, Declaration, Bottom, Formula, Term, Var, Include, Assert, Fold, PredTemplate, RefDefPred, RefDefFunTerm, InvalidDeclaration, InvalidControl, RefFact, RefEquality, RefPrimPred, RefDefCon, RefDefConTerm, RefDefFun, RenderError, DeclarationContextNameSpace, ProofInfo, DeclarationUnit, Struct, StructPred, StructCon, RefStruct, RefStructCondition, RefStructPred, RefStructCon, StructVar, StructSelf, StructMemberPred
 from svg import output_svg
 from typing import Sequence, Mapping, TypeVar
 from formatter import ExprFormatter
@@ -553,6 +553,22 @@ class Renderer:
         body_html = "".join(self.render_node(s) for s in node.body)
         return header_parts, header_parts_jp, body_html
 
+    def render_construct(self, node: Construct):
+        item_str = self.render_struct_field(node.item)
+        args_str = ", ".join(self.render_expr(arg) for arg in node.args)
+        header_parts = [self.toggle,
+                        self.render_keyword("construct"),
+                        item_str,
+                        self.render_keyword("with"),
+                        args_str]
+        header_parts_jp = [self.toggle,
+                           args_str,
+                           "を用いて",
+                           item_str,
+                           "を構成する。"]
+        body_html = "".join(self.render_node(s) for s in node.body)
+        return header_parts, header_parts_jp, body_html
+
     def render_contradict(self, node: Contradict):
         header_parts = [self.bullet,
                         self.render_keyword("contradict"),
@@ -710,6 +726,8 @@ class Renderer:
             return self.render_deny(node)
         elif isinstance(node, Some):
             return self.render_some(node)
+        elif isinstance(node, Construct):
+            return self.render_construct(node)
         elif isinstance(node, Contradict):
             return self.render_contradict(node)
         elif isinstance(node, Lift):
