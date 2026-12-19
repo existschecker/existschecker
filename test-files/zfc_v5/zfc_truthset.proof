@@ -1251,3 +1251,333 @@ theorem truthset_exists_uniquely \forall lang: Lang \forall M: Structure(lang) \
 }
 
 struct Structure constant truthset by truthset_exists_uniquely
+
+struct Structure predicate sat(s, \phi) as assignment(s) \wedge in(\phi, lang.formula) \wedge \exists A (in(s, A) \wedge in(op(\phi, A), truthset))
+
+theorem sat_atom \forall lang: Lang \forall M: Structure(lang) \forall s \forall n \forall p \forall t \forall R (M.assignment(s) \wedge in(op(p, n), lang.arpred) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(p, R), M.ipred) \to (M.sat(s, op(three, op(p, t))) \leftrightarrow M.truthset_atom_cond(t, R, s))) {
+  any lang: Lang, M: Structure(lang), s, n, p, t, R {
+    assume M.assignment(s) \wedge in(op(p, n), lang.arpred) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(p, R), M.ipred) {
+      split M.assignment(s) \wedge in(op(p, n), lang.arpred) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(p, R), M.ipred)
+      assert lang.arpred_map
+      connect map(lang.arpred, lang.pred, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred)
+      apply invoke map_op_implies_in_dom_cod for lang.arpred, lang.pred, rem(omega, emptyset), p, n
+      split in(p, lang.pred) \wedge in(n, rem(omega, emptyset))
+      apply invoke rightward fmapset_characterization for n, lang.term, t
+      split lang.formula.existence
+      split lang.formulaclosed(lang.formula)
+      connect in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge map(t, n, lang.term) \wedge in(op(p, n), lang.arpred)
+      apply invoke \forall n \forall p \forall t (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge map(t, n, lang.term) \wedge in(op(p, n), lang.arpred) \to in(op(three, op(p, t)), lang.formula)) for n, p, t
+      split M.truthset.existence
+      apply invoke rightward fmapset_characterization for lang.formula, fpowerset(fmapset(lang.var, M.dom)), M.truthset
+      split 1 map(M.truthset, lang.formula, fpowerset(fmapset(lang.var, M.dom)))
+      split 2 fun(M.truthset)
+      apply axiom_of_separation for fmapset(lang.var, M.dom), \lambda^P s'. M.truthset_atom_cond(t, R, s')
+      some A0 such \exists A0 (sep(fmapset(lang.var, M.dom), \lambda^P s'. M.truthset_atom_cond(t, R, s'), A0)) {
+        connect in(op(p, n), lang.arpred) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(p, R), M.ipred) \wedge sep(fmapset(lang.var, M.dom), \lambda^P s'. M.truthset_atom_cond(t, R, s'), A0)
+        apply invoke \forall n \forall p \forall t \forall R \forall A (in(op(p, n), lang.arpred) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(p, R), M.ipred) \wedge sep(fmapset(lang.var, M.dom), \lambda^P s'. M.truthset_atom_cond(t, R, s'), A) \to in(op(op(three, op(p, t)), A), M.truthset)) for n, p, t, R, A0
+        assume M.sat(s, op(three, op(p, t))) {
+          split 3 M.sat(s, op(three, op(p, t)))
+          some A such \exists A (in(s, A) \wedge in(op(op(three, op(p, t)), A), M.truthset)) {
+            split in(s, A) \wedge in(op(op(three, op(p, t)), A), M.truthset)
+            connect in(op(op(three, op(p, t)), A), M.truthset) \wedge in(op(op(three, op(p, t)), A0), M.truthset)
+            apply invoke \forall x \forall y \forall y' (in(op(x, y), M.truthset) \wedge in(op(x, y'), M.truthset) \to equal(y, y')) for op(three, op(p, t)), A, A0
+            substitute in(s, A) for A: A0
+            apply invoke rightward sep(fmapset(lang.var, M.dom), \lambda^P s'. M.truthset_atom_cond(t, R, s'), A0) for s
+            split 2 in(s, fmapset(lang.var, M.dom)) \wedge M.truthset_atom_cond(t, R, s)
+          }
+        }
+        assume M.truthset_atom_cond(t, R, s) {
+          connect in(s, fmapset(lang.var, M.dom)) \wedge M.truthset_atom_cond(t, R, s)
+          apply invoke leftward sep(fmapset(lang.var, M.dom), \lambda^P s'. M.truthset_atom_cond(t, R, s'), A0) for s
+          connect in(s, A0) \wedge in(op(op(three, op(p, t)), A0), M.truthset)
+          lift for A0 conclude \exists A (in(s, A) \wedge in(op(op(three, op(p, t)), A), M.truthset))
+          connect M.sat(s, op(three, op(p, t)))
+        }
+        connect M.sat(s, op(three, op(p, t))) \leftrightarrow M.truthset_atom_cond(t, R, s)
+      }
+    }
+  }
+}
+
+theorem sat_eq \forall lang: Lang \forall M: Structure(lang) \forall s \forall t1 \forall t2 (M.assignment(s) \wedge in(t1, lang.term) \wedge in(t2, lang.term) \to (M.sat(s, op(four, op(t1, t2))) \leftrightarrow M.truthset_eq_cond(t1, t2, s))) {
+  any lang: Lang, M: Structure(lang), s, t1, t2 {
+    assume M.assignment(s) \wedge in(t1, lang.term) \wedge in(t2, lang.term) {
+      split M.assignment(s) \wedge in(t1, lang.term) \wedge in(t2, lang.term)
+      split lang.formula.existence
+      split lang.formulaclosed(lang.formula)
+      connect in(t1, lang.term) \wedge in(t2, lang.term)
+      apply invoke \forall t \forall s (in(t, lang.term) \wedge in(s, lang.term) \to in(op(four, op(t, s)), lang.formula)) for t1, t2
+      split M.truthset.existence
+      apply invoke rightward fmapset_characterization for lang.formula, fpowerset(fmapset(lang.var, M.dom)), M.truthset
+      split 1 map(M.truthset, lang.formula, fpowerset(fmapset(lang.var, M.dom)))
+      split 2 fun(M.truthset)
+      apply axiom_of_separation for fmapset(lang.var, M.dom), \lambda^P s'. M.truthset_eq_cond(t1, t2, s')
+      some A0 such \exists A0 (sep(fmapset(lang.var, M.dom), \lambda^P s'. M.truthset_eq_cond(t1, t2, s'), A0)) {
+        connect in(t1, lang.term) \wedge in(t2, lang.term) \wedge sep(fmapset(lang.var, M.dom), \lambda^P s'. M.truthset_eq_cond(t1, t2, s'), A0)
+        apply invoke \forall t1 \forall t2 \forall A (in(t1, lang.term) \wedge in(t2, lang.term) \wedge sep(fmapset(lang.var, M.dom), \lambda^P s'. M.truthset_eq_cond(t1, t2, s'), A) \to in(op(op(four, op(t1, t2)), A), M.truthset)) for t1, t2, A0
+        assume M.sat(s, op(four, op(t1, t2))) {
+          split 3 M.sat(s, op(four, op(t1, t2)))
+          some A such \exists A (in(s, A) \wedge in(op(op(four, op(t1, t2)), A), M.truthset)) {
+            split in(s, A) \wedge in(op(op(four, op(t1, t2)), A), M.truthset)
+            connect in(op(op(four, op(t1, t2)), A), M.truthset) \wedge in(op(op(four, op(t1, t2)), A0), M.truthset)
+            apply invoke \forall x \forall y \forall y' (in(op(x, y), M.truthset) \wedge in(op(x, y'), M.truthset) \to equal(y, y')) for op(four, op(t1, t2)), A, A0
+            substitute in(s, A) for A: A0
+            apply invoke rightward sep(fmapset(lang.var, M.dom), \lambda^P s'. M.truthset_eq_cond(t1, t2, s'), A0) for s
+            split 2 in(s, fmapset(lang.var, M.dom)) \wedge M.truthset_eq_cond(t1, t2, s)
+          }
+        }
+        assume M.truthset_eq_cond(t1, t2, s) {
+          connect in(s, fmapset(lang.var, M.dom)) \wedge M.truthset_eq_cond(t1, t2, s)
+          apply invoke leftward sep(fmapset(lang.var, M.dom), \lambda^P s'. M.truthset_eq_cond(t1, t2, s'), A0) for s
+          connect in(s, A0) \wedge in(op(op(four, op(t1, t2)), A0), M.truthset)
+          lift for A0 conclude \exists A (in(s, A) \wedge in(op(op(four, op(t1, t2)), A), M.truthset))
+          connect M.sat(s, op(four, op(t1, t2)))
+        }
+        connect M.sat(s, op(four, op(t1, t2))) \leftrightarrow M.truthset_eq_cond(t1, t2, s)
+      }
+    }
+  }
+}
+
+theorem sat_neg \forall lang: Lang \forall M: Structure(lang) \forall s \forall \psi (M.assignment(s) \wedge in(\psi, lang.formula) \to (M.sat(s, op(five, \psi)) \leftrightarrow \neg(M.sat(s, \psi)))) {
+  any lang: Lang, M: Structure(lang), s, \psi {
+    assume M.assignment(s) \wedge in(\psi, lang.formula) {
+      split M.assignment(s) \wedge in(\psi, lang.formula)
+      split lang.formula.existence
+      split lang.formulaclosed(lang.formula)
+      apply invoke \forall \phi (in(\phi, lang.formula) \to in(op(five, \phi), lang.formula)) for \psi
+      split M.truthset.existence
+      apply invoke rightward fmapset_characterization for lang.formula, fpowerset(fmapset(lang.var, M.dom)), M.truthset
+      split 1 map(M.truthset, lang.formula, fpowerset(fmapset(lang.var, M.dom)))
+      split 2 fun(M.truthset)
+      connect map(M.truthset, lang.formula, fpowerset(fmapset(lang.var, M.dom))) \wedge in(\psi, lang.formula)
+      apply invoke map_exists_val for M.truthset, lang.formula, fpowerset(fmapset(lang.var, M.dom)), \psi
+      some A0 such \exists A0 (in(op(\psi, A0), M.truthset)) {
+        apply invoke \forall \psi \forall A (in(op(\psi, A), M.truthset) \to in(op(op(five, \psi), setminus(fmapset(lang.var, M.dom), A)), M.truthset)) for \psi, A0
+        assume M.sat(s, op(five, \psi)) {
+          split 3 M.sat(s, op(five, \psi))
+          some A such \exists A (in(s, A) \wedge in(op(op(five, \psi), A), M.truthset)) {
+            split in(s, A) \wedge in(op(op(five, \psi), A), M.truthset)
+            connect in(op(op(five, \psi), A), M.truthset) \wedge in(op(op(five, \psi), setminus(fmapset(lang.var, M.dom), A0)), M.truthset)
+            apply invoke \forall x \forall y \forall y' (in(op(x, y), M.truthset) \wedge in(op(x, y'), M.truthset) \to equal(y, y')) for op(five, \psi), A, setminus(fmapset(lang.var, M.dom), A0)
+            substitute in(s, A) for A: setminus(fmapset(lang.var, M.dom), A0)
+            apply invoke rightward setminus.existence for fmapset(lang.var, M.dom), A0, s
+            split 2 in(s, fmapset(lang.var, M.dom)) \wedge notin(s, A0)
+            deny M.sat(s, \psi) {
+              split 3 M.sat(s, \psi)
+              some A' such \exists A' (in(s, A') \wedge in(op(\psi, A'), M.truthset)) {
+                split in(s, A') \wedge in(op(\psi, A'), M.truthset)
+                connect in(op(\psi, A'), M.truthset) \wedge in(op(\psi, A0), M.truthset)
+                apply invoke \forall x \forall y \forall y' (in(op(x, y), M.truthset) \wedge in(op(x, y'), M.truthset) \to equal(y, y')) for \psi, A', A0
+                substitute in(s, A') for A': A0
+                contradict in(s, A0)
+              }
+            }
+          }
+        }
+        assume \neg(M.sat(s, \psi)) {
+          deny in(s, A0) {
+            connect in(s, A0) \wedge in(op(\psi, A0), M.truthset)
+            lift for A0 conclude \exists A (in(s, A) \wedge in(op(\psi, A), M.truthset))
+            connect M.sat(s, \psi)
+            contradict M.sat(s, \psi)
+          }
+          connect in(s, fmapset(lang.var, M.dom)) \wedge notin(s, A0)
+          apply invoke leftward setminus.existence for fmapset(lang.var, M.dom), A0, s
+          connect in(s, setminus(fmapset(lang.var, M.dom), A0)) \wedge in(op(op(five, \psi), setminus(fmapset(lang.var, M.dom), A0)), M.truthset)
+          lift for setminus(fmapset(lang.var, M.dom), A0) conclude \exists A (in(s, A) \wedge in(op(op(five, \psi), A), M.truthset))
+          connect M.sat(s, op(five, \psi))
+        }
+        connect M.sat(s, op(five, \psi)) \leftrightarrow \neg(M.sat(s, \psi))
+      }
+    }
+  }
+}
+
+theorem sat_and \forall lang: Lang \forall M: Structure(lang) \forall s \forall \psi \forall \chi (M.assignment(s) \wedge in(\psi, lang.formula) \wedge in(\chi, lang.formula) \to (M.sat(s, op(six, op(\psi, \chi))) \leftrightarrow M.sat(s, \psi) \wedge M.sat(s, \chi))) {
+  any lang: Lang, M: Structure(lang), s, \psi, \chi {
+    assume M.assignment(s) \wedge in(\psi, lang.formula) \wedge in(\chi, lang.formula) {
+      split M.assignment(s) \wedge in(\psi, lang.formula) \wedge in(\chi, lang.formula)
+      split lang.formula.existence
+      split lang.formulaclosed(lang.formula)
+      connect in(\psi, lang.formula) \wedge in(\chi, lang.formula)
+      apply invoke \forall \phi \forall \psi (in(\phi, lang.formula) \wedge in(\psi, lang.formula) \to in(op(six, op(\phi, \psi)), lang.formula)) for \psi, \chi
+      split M.truthset.existence
+      apply invoke rightward fmapset_characterization for lang.formula, fpowerset(fmapset(lang.var, M.dom)), M.truthset
+      split 1 map(M.truthset, lang.formula, fpowerset(fmapset(lang.var, M.dom)))
+      split 2 fun(M.truthset)
+      connect map(M.truthset, lang.formula, fpowerset(fmapset(lang.var, M.dom))) \wedge in(\psi, lang.formula)
+      apply invoke map_exists_val for M.truthset, lang.formula, fpowerset(fmapset(lang.var, M.dom)), \psi
+      connect map(M.truthset, lang.formula, fpowerset(fmapset(lang.var, M.dom))) \wedge in(\chi, lang.formula)
+      apply invoke map_exists_val for M.truthset, lang.formula, fpowerset(fmapset(lang.var, M.dom)), \chi
+      some A0 such \exists A0 (in(op(\psi, A0), M.truthset)) {
+        some B0 such \exists B0 (in(op(\chi, B0), M.truthset)) {
+          connect in(op(\psi, A0), M.truthset) \wedge in(op(\chi, B0), M.truthset)
+          apply invoke \forall \psi \forall \chi \forall A \forall B (in(op(\psi, A), M.truthset) \wedge in(op(\chi, B), M.truthset) \to in(op(op(six, op(\psi, \chi)), cap(A, B)), M.truthset)) for \psi, \chi, A0, B0
+          assume M.sat(s, op(six, op(\psi, \chi))) {
+            split 3 M.sat(s, op(six, op(\psi, \chi)))
+            some C such \exists C (in(s, C) \wedge in(op(op(six, op(\psi, \chi)), C), M.truthset)) {
+              split in(s, C) \wedge in(op(op(six, op(\psi, \chi)), C), M.truthset)
+              connect in(op(op(six, op(\psi, \chi)), C), M.truthset) \wedge in(op(op(six, op(\psi, \chi)), cap(A0, B0)), M.truthset)
+              apply invoke \forall x \forall y \forall y' (in(op(x, y), M.truthset) \wedge in(op(x, y'), M.truthset) \to equal(y, y')) for op(six, op(\psi, \chi)), C, cap(A0, B0)
+              substitute in(s, C) for C: cap(A0, B0)
+              apply invoke rightward cap.existence for A0, B0, s
+              split in(s, A0) \wedge in(s, B0)
+              connect in(s, A0) \wedge in(op(\psi, A0), M.truthset)
+              lift for A0 conclude \exists A (in(s, A) \wedge in(op(\psi, A), M.truthset))
+              connect M.sat(s, \psi)
+              connect in(s, B0) \wedge in(op(\chi, B0), M.truthset)
+              lift for B0 conclude \exists B (in(s, B) \wedge in(op(\chi, B), M.truthset))
+              connect M.sat(s, \chi)
+              connect M.sat(s, \psi) \wedge M.sat(s, \chi)
+            }
+          }
+          assume M.sat(s, \psi) \wedge M.sat(s, \chi) {
+            split M.sat(s, \psi) \wedge M.sat(s, \chi)
+            split 3 M.sat(s, \psi)
+            split 3 M.sat(s, \chi)
+            some A such \exists A (in(s, A) \wedge in(op(\psi, A), M.truthset)) {
+              split in(s, A) \wedge in(op(\psi, A), M.truthset)
+              connect in(op(\psi, A), M.truthset) \wedge in(op(\psi, A0), M.truthset)
+              apply invoke \forall x \forall y \forall y' (in(op(x, y), M.truthset) \wedge in(op(x, y'), M.truthset) \to equal(y, y')) for \psi, A, A0
+              substitute in(s, A) for A: A0
+            }
+            some B such \exists B (in(s, B) \wedge in(op(\chi, B), M.truthset)) {
+              split in(s, B) \wedge in(op(\chi, B), M.truthset)
+              connect in(op(\chi, B), M.truthset) \wedge in(op(\chi, B0), M.truthset)
+              apply invoke \forall x \forall y \forall y' (in(op(x, y), M.truthset) \wedge in(op(x, y'), M.truthset) \to equal(y, y')) for \chi, B, B0
+              substitute in(s, B) for B: B0
+            }
+            connect in(s, A0) \wedge in(s, B0)
+            apply invoke leftward cap.existence for A0, B0, s
+            connect in(s, cap(A0, B0)) \wedge in(op(op(six, op(\psi, \chi)), cap(A0, B0)), M.truthset)
+            lift for cap(A0, B0) conclude \exists C (in(s, C) \wedge in(op(op(six, op(\psi, \chi)), C), M.truthset))
+            connect M.sat(s, op(six, op(\psi, \chi)))
+          }
+          connect M.sat(s, op(six, op(\psi, \chi))) \leftrightarrow M.sat(s, \psi) \wedge M.sat(s, \chi)
+        }
+      }
+    }
+  }
+}
+
+theorem sat_exists \forall lang: Lang \forall M: Structure(lang) \forall s \forall x \forall \psi (M.assignment(s) \wedge in(x, lang.var) \wedge in(\psi, lang.formula) \to (M.sat(s, op(seven, op(x, \psi))) \leftrightarrow \exists d (in(d, M.dom) \wedge M.sat(fupdate(s, x, d), \psi)))) {
+  any lang: Lang, M: Structure(lang), s, x, \psi {
+    assume M.assignment(s) \wedge in(x, lang.var) \wedge in(\psi, lang.formula) {
+      split M.assignment(s) \wedge in(x, lang.var) \wedge in(\psi, lang.formula)
+      split lang.formula.existence
+      split lang.formulaclosed(lang.formula)
+      connect in(x, lang.var) \wedge in(\psi, lang.formula)
+      apply invoke \forall x \forall \phi (in(x, lang.var) \wedge in(\phi, lang.formula) \to in(op(seven, op(x, \phi)), lang.formula)) for x, \psi
+      split M.truthset.existence
+      apply invoke rightward fmapset_characterization for lang.formula, fpowerset(fmapset(lang.var, M.dom)), M.truthset
+      split 1 map(M.truthset, lang.formula, fpowerset(fmapset(lang.var, M.dom)))
+      split 2 fun(M.truthset)
+      connect map(M.truthset, lang.formula, fpowerset(fmapset(lang.var, M.dom))) \wedge in(\psi, lang.formula)
+      apply invoke map_exists_val for M.truthset, lang.formula, fpowerset(fmapset(lang.var, M.dom)), \psi
+      some A0 such \exists A0 (in(op(\psi, A0), M.truthset)) {
+        apply axiom_of_separation for fmapset(lang.var, M.dom), \lambda^P s'. M.truthset_exists_cond(x, A0, s')
+        some B0 such \exists B0 (sep(fmapset(lang.var, M.dom), \lambda^P s'. M.truthset_exists_cond(x, A0, s'), B0)) {
+          connect in(x, lang.var) \wedge in(op(\psi, A0), M.truthset) \wedge sep(fmapset(lang.var, M.dom), \lambda^P s'. M.truthset_exists_cond(x, A0, s'), B0)
+          apply invoke \forall x \forall \psi \forall A \forall B (in(x, lang.var) \wedge in(op(\psi, A), M.truthset) \wedge sep(fmapset(lang.var, M.dom), \lambda^P s'. M.truthset_exists_cond(x, A, s'), B) \to in(op(op(seven, op(x, \psi)), B), M.truthset)) for x, \psi, A0, B0
+          assume M.sat(s, op(seven, op(x, \psi))) {
+            split 3 M.sat(s, op(seven, op(x, \psi)))
+            some B such \exists B (in(s, B) \wedge in(op(op(seven, op(x, \psi)), B), M.truthset)) {
+              split in(s, B) \wedge in(op(op(seven, op(x, \psi)), B), M.truthset)
+              connect in(op(op(seven, op(x, \psi)), B), M.truthset) \wedge in(op(op(seven, op(x, \psi)), B0), M.truthset)
+              apply invoke \forall x \forall y \forall y' (in(op(x, y), M.truthset) \wedge in(op(x, y'), M.truthset) \to equal(y, y')) for op(seven, op(x, \psi)), B, B0
+              substitute in(s, B) for B: B0
+              apply invoke rightward sep(fmapset(lang.var, M.dom), \lambda^P s'. M.truthset_exists_cond(x, A0, s'), B0) for s
+              split 2 in(s, fmapset(lang.var, M.dom)) \wedge M.truthset_exists_cond(x, A0, s)
+              some d such \exists d (in(d, M.dom) \wedge in(fupdate(s, x, d), A0)) {
+                split in(d, M.dom) \wedge in(fupdate(s, x, d), A0)
+                connect M.assignment(s) \wedge in(x, lang.var) \wedge in(d, M.dom)
+                apply invoke fupdate_preserves_assignment for lang, M, s, x, d
+                connect in(fupdate(s, x, d), A0) \wedge in(op(\psi, A0), M.truthset)
+                lift for A0 conclude \exists A (in(fupdate(s, x, d), A) \wedge in(op(\psi, A), M.truthset))
+                connect M.sat(fupdate(s, x, d), \psi)
+                connect in(d, M.dom) \wedge M.sat(fupdate(s, x, d), \psi)
+                lift for d conclude \exists d' (in(d', M.dom) \wedge M.sat(fupdate(s, x, d'), \psi))
+              }
+            }
+          }
+          assume \exists d (in(d, M.dom) \wedge M.sat(fupdate(s, x, d), \psi)) {
+            some d such \exists d (in(d, M.dom) \wedge M.sat(fupdate(s, x, d), \psi)) {
+              split in(d, M.dom) \wedge M.sat(fupdate(s, x, d), \psi)
+              split 3 M.sat(fupdate(s, x, d), \psi)
+              some A such \exists A (in(fupdate(s, x, d), A) \wedge in(op(\psi, A), M.truthset)) {
+                split in(fupdate(s, x, d), A) \wedge in(op(\psi, A), M.truthset)
+                connect in(op(\psi, A), M.truthset) \wedge in(op(\psi, A0), M.truthset)
+                apply invoke \forall x \forall y \forall y' (in(op(x, y), M.truthset) \wedge in(op(x, y'), M.truthset) \to equal(y, y')) for \psi, A, A0
+                substitute in(fupdate(s, x, d), A) for A: A0
+              }
+              connect in(d, M.dom) \wedge in(fupdate(s, x, d), A0)
+              lift for d conclude M.truthset_exists_cond(x, A0, s)
+            }
+            connect in(s, fmapset(lang.var, M.dom)) \wedge M.truthset_exists_cond(x, A0, s)
+            apply invoke leftward sep(fmapset(lang.var, M.dom), \lambda^P s'. M.truthset_exists_cond(x, A0, s'), B0) for s
+            connect in(s, B0) \wedge in(op(op(seven, op(x, \psi)), B0), M.truthset)
+            lift for B0 conclude \exists B (in(s, B) \wedge in(op(op(seven, op(x, \psi)), B), M.truthset))
+            connect M.sat(s, op(seven, op(x, \psi)))
+          }
+          connect M.sat(s, op(seven, op(x, \psi))) \leftrightarrow \exists d (in(d, M.dom) \wedge M.sat(fupdate(s, x, d), \psi))
+        }
+      }
+    }
+  }
+}
+
+struct Structure predicate satsetdef(S) as \forall z (in(z, S) \leftrightarrow \exists s \exists \phi (equal(z, op(s, \phi)) \wedge assignment(s) \wedge in(\phi, lang.formula) \wedge sat(s, \phi)))
+
+theorem satset_exists_uniquely \forall lang: Lang \forall M: Structure(lang) \exists! S (M.satsetdef(S)) {
+  any lang: Lang, M: Structure(lang) {
+    apply axiom_of_separation for ftimes(fmapset(lang.var, M.dom), lang.formula), \lambda^P z. \exists s \exists \phi (equal(z, op(s, \phi)) \wedge M.assignment(s) \wedge in(\phi, lang.formula) \wedge M.sat(s, \phi))
+    some S such \exists S (sep(ftimes(fmapset(lang.var, M.dom), lang.formula), \lambda^P z. \exists s \exists \phi (equal(z, op(s, \phi)) \wedge M.assignment(s) \wedge in(\phi, lang.formula) \wedge M.sat(s, \phi)), S)) {
+      any z {
+        assume in(z, S) {
+          apply invoke rightward sep(ftimes(fmapset(lang.var, M.dom), lang.formula), \lambda^P z. \exists s \exists \phi (equal(z, op(s, \phi)) \wedge M.assignment(s) \wedge in(\phi, lang.formula) \wedge M.sat(s, \phi)), S) for z
+          split 2 in(z, ftimes(fmapset(lang.var, M.dom), lang.formula)) \wedge \exists s \exists \phi (equal(z, op(s, \phi)) \wedge M.assignment(s) \wedge in(\phi, lang.formula) \wedge M.sat(s, \phi))
+        }
+        assume \exists s \exists \phi (equal(z, op(s, \phi)) \wedge M.assignment(s) \wedge in(\phi, lang.formula) \wedge M.sat(s, \phi)) {
+          some s, \phi such \exists s \exists \phi (equal(z, op(s, \phi)) \wedge M.assignment(s) \wedge in(\phi, lang.formula) \wedge M.sat(s, \phi)) {
+            split equal(z, op(s, \phi)) \wedge M.assignment(s) \wedge in(\phi, lang.formula) \wedge M.sat(s, \phi)
+            connect in(s, fmapset(lang.var, M.dom)) \wedge in(\phi, lang.formula) \wedge equal(z, op(s, \phi))
+            lift for s, \phi conclude \exists s' \exists \phi1 (in(s', fmapset(lang.var, M.dom)) \wedge in(\phi1, lang.formula) \wedge equal(z, op(s', \phi1)))
+            apply invoke leftward ftimes_characterization for fmapset(lang.var, M.dom), lang.formula, z
+          }
+          connect in(z, ftimes(fmapset(lang.var, M.dom), lang.formula)) \wedge \exists s \exists \phi (equal(z, op(s, \phi)) \wedge M.assignment(s) \wedge in(\phi, lang.formula) \wedge M.sat(s, \phi))
+          apply invoke leftward sep(ftimes(fmapset(lang.var, M.dom), lang.formula), \lambda^P z. \exists s \exists \phi (equal(z, op(s, \phi)) \wedge M.assignment(s) \wedge in(\phi, lang.formula) \wedge M.sat(s, \phi)), S) for z
+        }
+        connect in(z, S) \leftrightarrow \exists s \exists \phi (equal(z, op(s, \phi)) \wedge M.assignment(s) \wedge in(\phi, lang.formula) \wedge M.sat(s, \phi))
+      }
+      lift for S conclude \exists S (M.satsetdef(S))
+    }
+    apply invoke set_exists_implies_set_exists_uniquely for \lambda^P z. \exists s \exists \phi (equal(z, op(s, \phi)) \wedge M.assignment(s) \wedge in(\phi, lang.formula) \wedge M.sat(s, \phi))
+  }
+}
+
+struct Structure constant satset by satset_exists_uniquely
+
+theorem op_in_satset \forall lang: Lang \forall M: Structure(lang) \forall s \forall \phi (in(op(s, \phi), M.satset) \leftrightarrow M.sat(s, \phi)) {
+  any lang: Lang, M: Structure(lang), s, \phi {
+    assume in(op(s, \phi), M.satset) {
+      apply invoke rightward M.satset.existence for op(s, \phi)
+      some s', \phi1 such \exists s' \exists \phi1 (equal(op(s, \phi), op(s', \phi1)) \wedge M.assignment(s') \wedge in(\phi1, lang.formula) \wedge M.sat(s', \phi1)) {
+        split equal(op(s, \phi), op(s', \phi1)) \wedge M.assignment(s') \wedge in(\phi1, lang.formula) \wedge M.sat(s', \phi1)
+        apply invoke op_characterization for s, \phi, s', \phi1
+        split equal(s, s') \wedge equal(\phi, \phi1)
+        substitute M.sat(s', \phi1) for s': s
+        substitute M.sat(s, \phi1) for \phi1: \phi
+      }
+    }
+    assume M.sat(s, \phi) {
+      split M.sat(s, \phi)
+      connect equal(op(s, \phi), op(s, \phi)) \wedge M.assignment(s) \wedge in(\phi, lang.formula) \wedge M.sat(s, \phi)
+      lift for s, \phi conclude \exists s' \exists \phi1 (equal(op(s, \phi), op(s', \phi1)) \wedge M.assignment(s') \wedge in(\phi1, lang.formula) \wedge M.sat(s', \phi1))
+      apply invoke leftward M.satset.existence for op(s, \phi)
+    }
+    connect in(op(s, \phi), M.satset) \leftrightarrow M.sat(s, \phi)
+  }
+}
+
+struct Structure predicate model(G) as subset(G, lang.formula) \wedge \forall s \forall \phi (assignment(s) \wedge in(\phi, G) \to sat(s, \phi))
