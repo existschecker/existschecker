@@ -89,7 +89,6 @@ struct Structure(lang: Lang) {
     ifun
   }
   condition {
-    dom_nonempty: neq(dom, emptyset),
     ipred_fun: fun(ipred),
     ipred_dom: dom(ipred, lang.pred),
     ipred_val: \forall p \forall n \forall R (in(op(p, n), lang.arpred) \wedge in(op(p, R), ipred) \to subset(R, fmapset(n, dom))),

@@ -1580,4 +1580,4 @@ theorem op_in_satset \forall lang: Lang \forall M: Structure(lang) \forall s \fo
   }
 }
 
-struct Structure predicate model(G) as subset(G, lang.formula) \wedge \forall s \forall \phi (assignment(s) \wedge in(\phi, G) \to sat(s, \phi))
+struct Structure predicate model(G) as subset(G, lang.formula) \wedge neq(dom, emptyset) \wedge \forall s \forall \phi (assignment(s) \wedge in(\phi, G) \to sat(s, \phi))
