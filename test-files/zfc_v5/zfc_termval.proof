@@ -1,0 +1,1098 @@
+include "zfc_structure.proof"
+
+theorem map_exists_val \forall f \forall X \forall Y \forall x (map(f, X, Y) \wedge in(x, X) \to \exists y (in(op(x, y), f))) {
+  any f, X, Y, x {
+    assume map(f, X, Y) \wedge in(x, X) {
+      split map(f, X, Y) \wedge in(x, X)
+      split map(f, X, Y)
+      apply fdom.existence for f
+      substitute dom(f, fdom(f)) for fdom(f): X
+      apply invoke rightward dom(f, X) for x
+    }
+  }
+}
+
+theorem map_op_implies_in_dom_cod \forall f \forall X \forall Y \forall x \forall y (map(f, X, Y) \wedge in(op(x, y), f) \to in(x, X) \wedge in(y, Y)) {
+  any f, X, Y, x, y {
+    assume map(f, X, Y) \wedge in(op(x, y), f) {
+      split map(f, X, Y) \wedge in(op(x, y), f)
+      split map(f, X, Y)
+      apply fdom.existence for f
+      substitute dom(f, fdom(f)) for fdom(f): X
+      lift for y conclude \exists y' (in(op(x, y'), f))
+      apply invoke leftward dom(f, X) for x
+      apply fran.existence for f
+      lift for x conclude \exists x' (in(op(x', y), f))
+      apply invoke leftward ran(f, fran(f)) for y
+      apply invoke subset(fran(f), Y) for y
+      connect in(x, X) \wedge in(y, Y)
+    }
+  }
+}
+
+theorem map_subset_implies_equal \forall f \forall g \forall X \forall Y (map(f, X, Y) \wedge map(g, X, Y) \wedge subset(f, g) \to equal(f, g)) {
+  any f, g, X, Y {
+    assume map(f, X, Y) \wedge map(g, X, Y) \wedge subset(f, g) {
+      split map(f, X, Y) \wedge map(g, X, Y) \wedge subset(f, g)
+      split 1 map(g, X, Y)
+      split fun(g)
+      any z {
+        assume in(z, g) {
+          apply invoke rel(g) for z
+          some x, y such \exists x \exists y (equal(z, op(x, y))) {
+            substitute in(z, g) for z: op(x, y)
+            connect map(g, X, Y) \wedge in(op(x, y), g)
+            apply invoke map_op_implies_in_dom_cod for g, X, Y, x, y
+            split 1 in(x, X) \wedge in(y, Y)
+            connect map(f, X, Y) \wedge in(x, X)
+            apply invoke map_exists_val for f, X, Y, x
+            some y' such \exists y' (in(op(x, y'), f)) {
+              apply invoke subset(f, g) for op(x, y')
+              connect in(op(x, y'), g) \wedge in(op(x, y), g)
+              apply invoke \forall x \forall y \forall y' (in(op(x, y), g) \wedge in(op(x, y'), g) \to equal(y, y')) for x, y', y
+              substitute in(op(x, y'), f) for y': y
+              substitute in(op(x, y), f) for op(x, y): z
+            }
+          }
+        }
+      }
+      fold for subset conclude subset(g, f)
+      connect subset(f, g) \wedge subset(g, f)
+      apply invoke subset_antisymmetry for f, g
+    }
+  }
+}
+
+definition predicate comp(g, f, h) as \forall z (in(z, h) \leftrightarrow \exists x \exists y \exists w (in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(z, op(x, w))))
+
+theorem comp_exists_uniquely \forall g \forall f \exists! h (comp(g, f, h)) {
+  any g, f {
+    apply axiom_of_separation for ftimes(fdom(f), fran(g)), \lambda^P z. \exists x \exists y \exists w (in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(z, op(x, w)))
+    some h such \exists h (sep(ftimes(fdom(f), fran(g)), \lambda^P z. \exists x \exists y \exists w (in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(z, op(x, w))), h)) {
+      any z {
+        assume in(z, h) {
+          apply invoke rightward sep(ftimes(fdom(f), fran(g)), \lambda^P z. \exists x \exists y \exists w (in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(z, op(x, w))), h) for z
+          split 2 in(z, ftimes(fdom(f), fran(g))) \wedge \exists x \exists y \exists w (in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(z, op(x, w)))
+        }
+        assume \exists x \exists y \exists w (in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(z, op(x, w))) {
+          some x, y, w such \exists x \exists y \exists w (in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(z, op(x, w))) {
+            split in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(z, op(x, w))
+            apply fdom.existence for f
+            lift for y conclude \exists y' (in(op(x, y'), f))
+            apply invoke leftward dom(f, fdom(f)) for x
+            apply fran.existence for g
+            lift for y conclude \exists y' (in(op(y', w), g))
+            apply invoke leftward ran(g, fran(g)) for w
+            connect in(x, fdom(f)) \wedge in(w, fran(g)) \wedge equal(z, op(x, w))
+            lift for x, w conclude \exists x' \exists w' (in(x', fdom(f)) \wedge in(w', fran(g)) \wedge equal(z, op(x', w')))
+            apply invoke leftward ftimes_characterization for fdom(f), fran(g), z
+          }
+          connect in(z, ftimes(fdom(f), fran(g))) \wedge \exists x \exists y \exists w (in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(z, op(x, w)))
+          apply invoke leftward sep(ftimes(fdom(f), fran(g)), \lambda^P z. \exists x \exists y \exists w (in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(z, op(x, w))), h) for z
+        }
+        connect in(z, h) \leftrightarrow \exists x \exists y \exists w (in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(z, op(x, w)))
+      }
+      lift for h conclude \exists h \forall z (in(z, h) \leftrightarrow \exists x \exists y \exists w (in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(z, op(x, w))))
+    }
+    apply invoke set_exists_implies_set_exists_uniquely for \lambda^P z. \exists x \exists y \exists w (in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(z, op(x, w)))
+    fold for comp conclude \exists! h (comp(g, f, h))
+  }
+}
+
+definition function fcomp by comp_exists_uniquely
+
+theorem fcomp_characterization \forall g \forall f \forall z (in(z, fcomp(g, f)) \leftrightarrow \exists x \exists y \exists w (in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(z, op(x, w)))) {
+  any g, f, z {
+    apply fcomp.existence for g, f
+    apply comp(g, f, fcomp(g, f)) for z
+  }
+}
+
+theorem op_in_fcomp \forall g \forall f \forall x \forall w (in(op(x, w), fcomp(g, f)) \leftrightarrow \exists y (in(op(x, y), f) \wedge in(op(y, w), g))) {
+  any g, f, x, w {
+    assume in(op(x, w), fcomp(g, f)) {
+      apply invoke rightward fcomp_characterization for g, f, op(x, w)
+      some x', y, w' such \exists x' \exists y \exists w' (in(op(x', y), f) \wedge in(op(y, w'), g) \wedge equal(op(x, w), op(x', w'))) {
+        split in(op(x', y), f) \wedge in(op(y, w'), g) \wedge equal(op(x, w), op(x', w'))
+        apply invoke op_characterization for x, w, x', w'
+        split equal(x, x') \wedge equal(w, w')
+        substitute in(op(x', y), f) for x': x
+        substitute in(op(y, w'), g) for w': w
+        connect in(op(x, y), f) \wedge in(op(y, w), g)
+        lift for y conclude \exists y' (in(op(x, y'), f) \wedge in(op(y', w), g))
+      }
+    }
+    assume \exists y (in(op(x, y), f) \wedge in(op(y, w), g)) {
+      some y such \exists y (in(op(x, y), f) \wedge in(op(y, w), g)) {
+        split in(op(x, y), f) \wedge in(op(y, w), g)
+        connect in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(op(x, w), op(x, w))
+        lift for x, y, w conclude \exists x' \exists y' \exists w' (in(op(x', y'), f) \wedge in(op(y', w'), g) \wedge equal(op(x, w), op(x', w')))
+        apply invoke leftward fcomp_characterization for g, f, op(x, w)
+      }
+    }
+    connect in(op(x, w), fcomp(g, f)) \leftrightarrow \exists y (in(op(x, y), f) \wedge in(op(y, w), g))
+  }
+}
+
+theorem fcomp_monotone_left \forall g \forall g' \forall f (subset(g, g') \to subset(fcomp(g, f), fcomp(g', f))) {
+  any g, g', f {
+    assume subset(g, g') {
+      any z {
+        assume in(z, fcomp(g, f)) {
+          apply invoke rightward fcomp_characterization for g, f, z
+          some x, y, w such \exists x \exists y \exists w (in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(z, op(x, w))) {
+            split in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(z, op(x, w))
+            apply invoke subset(g, g') for op(y, w)
+            connect in(op(x, y), f) \wedge in(op(y, w), g') \wedge equal(z, op(x, w))
+            lift for x, y, w conclude \exists x' \exists y' \exists w' (in(op(x', y'), f) \wedge in(op(y', w'), g') \wedge equal(z, op(x', w')))
+            apply invoke leftward fcomp_characterization for g', f, z
+          }
+        }
+      }
+      fold for subset conclude subset(fcomp(g, f), fcomp(g', f))
+    }
+  }
+}
+
+theorem fcomp_of_maps \forall f \forall g \forall X \forall Y \forall Z (map(f, X, Y) \wedge map(g, Y, Z) \to map(fcomp(g, f), X, Z)) {
+  any f, g, X, Y, Z {
+    assume map(f, X, Y) \wedge map(g, Y, Z) {
+      split map(f, X, Y) \wedge map(g, Y, Z)
+      split 1 map(f, X, Y)
+      split 2 fun(f)
+      split 1 map(g, Y, Z)
+      split 2 fun(g)
+      any z {
+        assume in(z, fcomp(g, f)) {
+          apply invoke rightward fcomp_characterization for g, f, z
+          some x, y, w such \exists x \exists y \exists w (in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(z, op(x, w))) {
+            split 3 in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(z, op(x, w))
+            lift for x, w conclude \exists x' \exists w' (equal(z, op(x', w')))
+          }
+        }
+      }
+      fold for rel conclude rel(fcomp(g, f))
+      any x, w, w' {
+        assume in(op(x, w), fcomp(g, f)) \wedge in(op(x, w'), fcomp(g, f)) {
+          split in(op(x, w), fcomp(g, f)) \wedge in(op(x, w'), fcomp(g, f))
+          apply invoke rightward op_in_fcomp for g, f, x, w
+          apply invoke rightward op_in_fcomp for g, f, x, w'
+          some y such \exists y (in(op(x, y), f) \wedge in(op(y, w), g)) {
+            split in(op(x, y), f) \wedge in(op(y, w), g)
+            some y' such \exists y' (in(op(x, y'), f) \wedge in(op(y', w'), g)) {
+              split in(op(x, y'), f) \wedge in(op(y', w'), g)
+              connect in(op(x, y), f) \wedge in(op(x, y'), f)
+              apply invoke \forall x \forall y \forall y' (in(op(x, y), f) \wedge in(op(x, y'), f) \to equal(y, y')) for x, y, y'
+              substitute in(op(y', w'), g) for y': y
+              connect in(op(y, w), g) \wedge in(op(y, w'), g)
+              apply invoke \forall x \forall y \forall y' (in(op(x, y), g) \wedge in(op(x, y'), g) \to equal(y, y')) for y, w, w'
+            }
+          }
+        }
+      }
+      connect fun(fcomp(g, f))
+      any x {
+        assume in(x, X) {
+          connect map(f, X, Y) \wedge in(x, X)
+          apply invoke map_exists_val for f, X, Y, x
+          some y such \exists y (in(op(x, y), f)) {
+            connect map(f, X, Y) \wedge in(op(x, y), f)
+            apply invoke map_op_implies_in_dom_cod for f, X, Y, x, y
+            split 2 in(x, X) \wedge in(y, Y)
+            connect map(g, Y, Z) \wedge in(y, Y)
+            apply invoke map_exists_val for g, Y, Z, y
+            some w such \exists w (in(op(y, w), g)) {
+              connect in(op(x, y), f) \wedge in(op(y, w), g)
+              lift for y conclude \exists y' (in(op(x, y'), f) \wedge in(op(y', w), g))
+              apply invoke leftward op_in_fcomp for g, f, x, w
+              lift for w conclude \exists w' (in(op(x, w'), fcomp(g, f)))
+            }
+          }
+        }
+        assume \exists w (in(op(x, w), fcomp(g, f))) {
+          some w such \exists w (in(op(x, w), fcomp(g, f))) {
+            apply invoke rightward op_in_fcomp for g, f, x, w
+            some y such \exists y (in(op(x, y), f) \wedge in(op(y, w), g)) {
+              split 1 in(op(x, y), f) \wedge in(op(y, w), g)
+              connect map(f, X, Y) \wedge in(op(x, y), f)
+              apply invoke map_op_implies_in_dom_cod for f, X, Y, x, y
+              split 1 in(x, X) \wedge in(y, Y)
+            }
+          }
+        }
+        connect in(x, X) \leftrightarrow \exists w (in(op(x, w), fcomp(g, f)))
+      }
+      fold for dom conclude dom(fcomp(g, f), X)
+      apply fdom.existence for fcomp(g, f)
+      connect dom(fcomp(g, f), fdom(fcomp(g, f))) \wedge dom(fcomp(g, f), X)
+      apply invoke dom_is_unique for fcomp(g, f), fdom(fcomp(g, f)), X
+      apply fran.existence for fcomp(g, f)
+      any w {
+        assume in(w, fran(fcomp(g, f))) {
+          apply invoke rightward ran(fcomp(g, f), fran(fcomp(g, f))) for w
+          some x such \exists x (in(op(x, w), fcomp(g, f))) {
+            apply invoke rightward op_in_fcomp for g, f, x, w
+            some y such \exists y (in(op(x, y), f) \wedge in(op(y, w), g)) {
+              split 2 in(op(x, y), f) \wedge in(op(y, w), g)
+              connect map(g, Y, Z) \wedge in(op(y, w), g)
+              apply invoke map_op_implies_in_dom_cod for g, Y, Z, y, w
+              split 2 in(y, Y) \wedge in(w, Z)
+            }
+          }
+        }
+      }
+      fold for subset conclude subset(fran(fcomp(g, f)), Z)
+      connect map(fcomp(g, f), X, Z)
+    }
+  }
+}
+
+theorem unique_on_times_is_map \forall V \forall X \forall Y (subset(V, ftimes(X, Y)) \wedge \forall x (in(x, X) \to \exists y (in(op(x, y), V) \wedge \forall y' (in(op(x, y'), V) \to equal(y', y)))) \to map(V, X, Y)) {
+  any V, X, Y {
+    assume subset(V, ftimes(X, Y)) \wedge \forall x (in(x, X) \to \exists y (in(op(x, y), V) \wedge \forall y' (in(op(x, y'), V) \to equal(y', y)))) {
+      split subset(V, ftimes(X, Y)) \wedge \forall x (in(x, X) \to \exists y (in(op(x, y), V) \wedge \forall y' (in(op(x, y'), V) \to equal(y', y))))
+      any z {
+        assume in(z, V) {
+          apply invoke subset(V, ftimes(X, Y)) for z
+          apply invoke rightward ftimes_characterization for X, Y, z
+          some x, y such \exists x \exists y (in(x, X) \wedge in(y, Y) \wedge equal(z, op(x, y))) {
+            split 3 in(x, X) \wedge in(y, Y) \wedge equal(z, op(x, y))
+            lift for x, y conclude \exists x' \exists y' (equal(z, op(x', y')))
+          }
+        }
+      }
+      fold for rel conclude rel(V)
+      any x, y1, y2 {
+        assume in(op(x, y1), V) \wedge in(op(x, y2), V) {
+          split in(op(x, y1), V) \wedge in(op(x, y2), V)
+          apply invoke subset(V, ftimes(X, Y)) for op(x, y1)
+          apply invoke rightward ftimes_characterization for X, Y, op(x, y1)
+          some x', y' such \exists x' \exists y' (in(x', X) \wedge in(y', Y) \wedge equal(op(x, y1), op(x', y'))) {
+            split in(x', X) \wedge in(y', Y) \wedge equal(op(x, y1), op(x', y'))
+            apply invoke op_characterization for x, y1, x', y'
+            split 1 equal(x, x') \wedge equal(y1, y')
+            substitute in(x', X) for x': x
+          }
+          apply invoke \forall x (in(x, X) \to \exists y (in(op(x, y), V) \wedge \forall y' (in(op(x, y'), V) \to equal(y', y)))) for x
+          some y such \exists y (in(op(x, y), V) \wedge \forall y' (in(op(x, y'), V) \to equal(y', y))) {
+            split in(op(x, y), V) \wedge \forall y' (in(op(x, y'), V) \to equal(y', y))
+            apply invoke \forall y' (in(op(x, y'), V) \to equal(y', y)) for y1
+            apply invoke \forall y' (in(op(x, y'), V) \to equal(y', y)) for y2
+            substitute equal(y1, y) for y: y2
+          }
+        }
+      }
+      connect fun(V)
+      any x {
+        assume in(x, X) {
+          apply invoke \forall x (in(x, X) \to \exists y (in(op(x, y), V) \wedge \forall y' (in(op(x, y'), V) \to equal(y', y)))) for x
+          some y such \exists y (in(op(x, y), V) \wedge \forall y' (in(op(x, y'), V) \to equal(y', y))) {
+            split 1 in(op(x, y), V) \wedge \forall y' (in(op(x, y'), V) \to equal(y', y))
+            lift for y conclude \exists y' (in(op(x, y'), V))
+          }
+        }
+        assume \exists y (in(op(x, y), V)) {
+          some y such \exists y (in(op(x, y), V)) {
+            apply invoke subset(V, ftimes(X, Y)) for op(x, y)
+            apply invoke rightward ftimes_characterization for X, Y, op(x, y)
+            some x', y' such \exists x' \exists y' (in(x', X) \wedge in(y', Y) \wedge equal(op(x, y), op(x', y'))) {
+              split in(x', X) \wedge in(y', Y) \wedge equal(op(x, y), op(x', y'))
+              apply invoke op_characterization for x, y, x', y'
+              split 1 equal(x, x') \wedge equal(y, y')
+              substitute in(x', X) for x': x
+            }
+          }
+        }
+        connect in(x, X) \leftrightarrow \exists y (in(op(x, y), V))
+      }
+      fold for dom conclude dom(V, X)
+      apply fdom.existence for V
+      connect dom(V, fdom(V)) \wedge dom(V, X)
+      apply invoke dom_is_unique for V, fdom(V), X
+      apply fran.existence for V
+      any y {
+        assume in(y, fran(V)) {
+          apply invoke rightward ran(V, fran(V)) for y
+          some x such \exists x (in(op(x, y), V)) {
+            apply invoke subset(V, ftimes(X, Y)) for op(x, y)
+            apply invoke rightward ftimes_characterization for X, Y, op(x, y)
+            some x', y' such \exists x' \exists y' (in(x', X) \wedge in(y', Y) \wedge equal(op(x, y), op(x', y'))) {
+              split in(x', X) \wedge in(y', Y) \wedge equal(op(x, y), op(x', y'))
+              apply invoke op_characterization for x, y, x', y'
+              split 2 equal(x, x') \wedge equal(y, y')
+              substitute in(y', Y) for y': y
+            }
+          }
+        }
+      }
+      fold for subset conclude subset(fran(V), Y)
+      connect map(V, X, Y)
+    }
+  }
+}
+
+theorem fcomp_of_map_and_unique_rel \forall t \forall V \forall n \forall T \forall X \forall Y (map(t, n, T) \wedge subset(V, ftimes(X, Y)) \wedge \forall r (in(r, T) \to \exists w (in(op(r, w), V) \wedge \forall w' (in(op(r, w'), V) \to equal(w', w)))) \to map(fcomp(V, t), n, Y)) {
+  any t, V, n, T, X, Y {
+    assume map(t, n, T) \wedge subset(V, ftimes(X, Y)) \wedge \forall r (in(r, T) \to \exists w (in(op(r, w), V) \wedge \forall w' (in(op(r, w'), V) \to equal(w', w)))) {
+      split map(t, n, T) \wedge subset(V, ftimes(X, Y)) \wedge \forall r (in(r, T) \to \exists w (in(op(r, w), V) \wedge \forall w' (in(op(r, w'), V) \to equal(w', w))))
+      split 1 map(t, n, T)
+      split 2 fun(t)
+      any z {
+        assume in(z, fcomp(V, t)) {
+          apply invoke rightward fcomp_characterization for V, t, z
+          some i, r, w such \exists i \exists r \exists w (in(op(i, r), t) \wedge in(op(r, w), V) \wedge equal(z, op(i, w))) {
+            split 3 in(op(i, r), t) \wedge in(op(r, w), V) \wedge equal(z, op(i, w))
+            lift for i, w conclude \exists i' \exists w' (equal(z, op(i', w')))
+          }
+        }
+      }
+      fold for rel conclude rel(fcomp(V, t))
+      any i, w1, w2 {
+        assume in(op(i, w1), fcomp(V, t)) \wedge in(op(i, w2), fcomp(V, t)) {
+          split in(op(i, w1), fcomp(V, t)) \wedge in(op(i, w2), fcomp(V, t))
+          apply invoke rightward op_in_fcomp for V, t, i, w1
+          apply invoke rightward op_in_fcomp for V, t, i, w2
+          some r1 such \exists r1 (in(op(i, r1), t) \wedge in(op(r1, w1), V)) {
+            split in(op(i, r1), t) \wedge in(op(r1, w1), V)
+            some r2 such \exists r2 (in(op(i, r2), t) \wedge in(op(r2, w2), V)) {
+              split in(op(i, r2), t) \wedge in(op(r2, w2), V)
+              connect in(op(i, r1), t) \wedge in(op(i, r2), t)
+              apply invoke \forall x \forall y \forall y' (in(op(x, y), t) \wedge in(op(x, y'), t) \to equal(y, y')) for i, r1, r2
+              substitute in(op(r2, w2), V) for r2: r1
+              connect map(t, n, T) \wedge in(op(i, r1), t)
+              apply invoke map_op_implies_in_dom_cod for t, n, T, i, r1
+              split 2 in(i, n) \wedge in(r1, T)
+              apply invoke \forall r (in(r, T) \to \exists w (in(op(r, w), V) \wedge \forall w' (in(op(r, w'), V) \to equal(w', w)))) for r1
+              some w such \exists w (in(op(r1, w), V) \wedge \forall w' (in(op(r1, w'), V) \to equal(w', w))) {
+                split 2 in(op(r1, w), V) \wedge \forall w' (in(op(r1, w'), V) \to equal(w', w))
+                apply invoke \forall w' (in(op(r1, w'), V) \to equal(w', w)) for w1
+                apply invoke \forall w' (in(op(r1, w'), V) \to equal(w', w)) for w2
+                substitute equal(w1, w) for w: w2
+              }
+            }
+          }
+        }
+      }
+      connect fun(fcomp(V, t))
+      any i {
+        assume in(i, n) {
+          connect map(t, n, T) \wedge in(i, n)
+          apply invoke map_exists_val for t, n, T, i
+          some r such \exists r (in(op(i, r), t)) {
+            connect map(t, n, T) \wedge in(op(i, r), t)
+            apply invoke map_op_implies_in_dom_cod for t, n, T, i, r
+            split 2 in(i, n) \wedge in(r, T)
+            apply invoke \forall r (in(r, T) \to \exists w (in(op(r, w), V) \wedge \forall w' (in(op(r, w'), V) \to equal(w', w)))) for r
+            some w such \exists w (in(op(r, w), V) \wedge \forall w' (in(op(r, w'), V) \to equal(w', w))) {
+              split 1 in(op(r, w), V) \wedge \forall w' (in(op(r, w'), V) \to equal(w', w))
+              connect in(op(i, r), t) \wedge in(op(r, w), V)
+              lift for r conclude \exists r' (in(op(i, r'), t) \wedge in(op(r', w), V))
+              apply invoke leftward op_in_fcomp for V, t, i, w
+              lift for w conclude \exists w' (in(op(i, w'), fcomp(V, t)))
+            }
+          }
+        }
+        assume \exists w (in(op(i, w), fcomp(V, t))) {
+          some w such \exists w (in(op(i, w), fcomp(V, t))) {
+            apply invoke rightward op_in_fcomp for V, t, i, w
+            some r such \exists r (in(op(i, r), t) \wedge in(op(r, w), V)) {
+              split 1 in(op(i, r), t) \wedge in(op(r, w), V)
+              connect map(t, n, T) \wedge in(op(i, r), t)
+              apply invoke map_op_implies_in_dom_cod for t, n, T, i, r
+              split 1 in(i, n) \wedge in(r, T)
+            }
+          }
+        }
+        connect in(i, n) \leftrightarrow \exists w (in(op(i, w), fcomp(V, t)))
+      }
+      fold for dom conclude dom(fcomp(V, t), n)
+      apply fdom.existence for fcomp(V, t)
+      connect dom(fcomp(V, t), fdom(fcomp(V, t))) \wedge dom(fcomp(V, t), n)
+      apply invoke dom_is_unique for fcomp(V, t), fdom(fcomp(V, t)), n
+      apply fran.existence for fcomp(V, t)
+      any w {
+        assume in(w, fran(fcomp(V, t))) {
+          apply invoke rightward ran(fcomp(V, t), fran(fcomp(V, t))) for w
+          some i such \exists i (in(op(i, w), fcomp(V, t))) {
+            apply invoke rightward op_in_fcomp for V, t, i, w
+            some r such \exists r (in(op(i, r), t) \wedge in(op(r, w), V)) {
+              split 2 in(op(i, r), t) \wedge in(op(r, w), V)
+              apply invoke subset(V, ftimes(X, Y)) for op(r, w)
+              apply invoke rightward ftimes_characterization for X, Y, op(r, w)
+              some x', y' such \exists x' \exists y' (in(x', X) \wedge in(y', Y) \wedge equal(op(r, w), op(x', y'))) {
+                split in(x', X) \wedge in(y', Y) \wedge equal(op(r, w), op(x', y'))
+                apply invoke op_characterization for r, w, x', y'
+                split 2 equal(r, x') \wedge equal(w, y')
+                substitute in(y', Y) for y': w
+              }
+            }
+          }
+        }
+      }
+      fold for subset conclude subset(fran(fcomp(V, t)), Y)
+      connect map(fcomp(V, t), n, Y)
+    }
+  }
+}
+
+struct Structure predicate assignment(s) as in(s, fmapset(lang.var, dom))
+
+struct Structure predicate termval(s, V) as assignment(s) \wedge in(V, fmapset(lang.term, dom)) \wedge \forall v \forall u (in(op(v, u), s) \to in(op(op(zero, v), u), V)) \wedge \forall c \forall d (in(op(c, d), iconst) \to in(op(op(one, c), d), V)) \wedge \forall n \forall f \forall t \forall F \forall y (in(op(f, n), lang.arfun) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(f, F), ifun) \wedge in(op(fcomp(V, t), y), F) \to in(op(op(two, op(f, t)), y), V))
+
+theorem termval_is_unique \forall lang: Lang \forall M: Structure(lang) \forall s \forall V \forall V' (M.termval(s, V) \wedge M.termval(s, V') \to equal(V, V')) {
+  any lang: Lang, M: Structure(lang), s, V, V' {
+    assume M.termval(s, V) \wedge M.termval(s, V') {
+      split M.termval(s, V) \wedge M.termval(s, V')
+      split M.termval(s, V)
+      split M.termval(s, V')
+      apply invoke rightward fmapset_characterization for lang.var, M.dom, s
+      apply invoke rightward fmapset_characterization for lang.term, M.dom, V
+      apply invoke rightward fmapset_characterization for lang.term, M.dom, V'
+      split 1 map(V, lang.term, M.dom)
+      split fun(V)
+      split 1 map(V', lang.term, M.dom)
+      split fun(V')
+      split lang.term.existence
+      split lang.termclosed(lang.term)
+      apply axiom_of_separation for lang.term, \lambda^P t. \forall y (in(op(t, y), V) \leftrightarrow in(op(t, y), V'))
+      some T such \exists T (sep(lang.term, \lambda^P t. \forall y (in(op(t, y), V) \leftrightarrow in(op(t, y), V')), T)) {
+        apply invoke sep_is_subset for lang.term, \lambda^P t. \forall y (in(op(t, y), V) \leftrightarrow in(op(t, y), V')), T
+        any v {
+          assume in(v, lang.var) {
+            apply invoke \forall v (in(v, lang.var) \to in(op(zero, v), lang.term)) for v
+            connect map(s, lang.var, M.dom) \wedge in(v, lang.var)
+            apply invoke map_exists_val for s, lang.var, M.dom, v
+            some u such \exists u (in(op(v, u), s)) {
+              apply invoke \forall v \forall u (in(op(v, u), s) \to in(op(op(zero, v), u), V)) for v, u
+              apply invoke \forall v \forall u (in(op(v, u), s) \to in(op(op(zero, v), u), V')) for v, u
+              any y {
+                assume in(op(op(zero, v), y), V) {
+                  connect in(op(op(zero, v), y), V) \wedge in(op(op(zero, v), u), V)
+                  apply invoke \forall x \forall y \forall y' (in(op(x, y), V) \wedge in(op(x, y'), V) \to equal(y, y')) for op(zero, v), y, u
+                  substitute in(op(op(zero, v), u), V') for u: y
+                }
+                assume in(op(op(zero, v), y), V') {
+                  connect in(op(op(zero, v), y), V') \wedge in(op(op(zero, v), u), V')
+                  apply invoke \forall x \forall y \forall y' (in(op(x, y), V') \wedge in(op(x, y'), V') \to equal(y, y')) for op(zero, v), y, u
+                  substitute in(op(op(zero, v), u), V) for u: y
+                }
+                connect in(op(op(zero, v), y), V) \leftrightarrow in(op(op(zero, v), y), V')
+              }
+              connect in(op(zero, v), lang.term) \wedge \forall y (in(op(op(zero, v), y), V) \leftrightarrow in(op(op(zero, v), y), V'))
+              apply invoke leftward sep(lang.term, \lambda^P t. \forall y (in(op(t, y), V) \leftrightarrow in(op(t, y), V')), T) for op(zero, v)
+            }
+          }
+        }
+        any c {
+          assume in(c, lang.const) {
+            apply invoke \forall c (in(c, lang.const) \to in(op(one, c), lang.term)) for c
+            apply invoke rightward M.iconst_dom for c
+            some d such \exists d (in(op(c, d), M.iconst)) {
+              apply invoke \forall c \forall d (in(op(c, d), M.iconst) \to in(op(op(one, c), d), V)) for c, d
+              apply invoke \forall c \forall d (in(op(c, d), M.iconst) \to in(op(op(one, c), d), V')) for c, d
+              any y {
+                assume in(op(op(one, c), y), V) {
+                  connect in(op(op(one, c), y), V) \wedge in(op(op(one, c), d), V)
+                  apply invoke \forall x \forall y \forall y' (in(op(x, y), V) \wedge in(op(x, y'), V) \to equal(y, y')) for op(one, c), y, d
+                  substitute in(op(op(one, c), d), V') for d: y
+                }
+                assume in(op(op(one, c), y), V') {
+                  connect in(op(op(one, c), y), V') \wedge in(op(op(one, c), d), V')
+                  apply invoke \forall x \forall y \forall y' (in(op(x, y), V') \wedge in(op(x, y'), V') \to equal(y, y')) for op(one, c), y, d
+                  substitute in(op(op(one, c), d), V) for d: y
+                }
+                connect in(op(op(one, c), y), V) \leftrightarrow in(op(op(one, c), y), V')
+              }
+              connect in(op(one, c), lang.term) \wedge \forall y (in(op(op(one, c), y), V) \leftrightarrow in(op(op(one, c), y), V'))
+              apply invoke leftward sep(lang.term, \lambda^P t. \forall y (in(op(t, y), V) \leftrightarrow in(op(t, y), V')), T) for op(one, c)
+            }
+          }
+        }
+        any n, f, t {
+          assume in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge map(t, n, T) \wedge in(op(f, n), lang.arfun) {
+            split in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge map(t, n, T) \wedge in(op(f, n), lang.arfun)
+            connect map(t, n, T) \wedge subset(T, lang.term)
+            apply invoke map_subset_codomain for t, n, T, lang.term
+            apply invoke leftward fmapset_characterization for n, lang.term, t
+            connect in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge map(t, n, lang.term) \wedge in(op(f, n), lang.arfun)
+            apply invoke \forall n \forall f \forall t (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge map(t, n, lang.term) \wedge in(op(f, n), lang.arfun) \to in(op(two, op(f, t)), lang.term)) for n, f, t
+            any z {
+              assume in(z, fcomp(V, t)) {
+                apply invoke rightward fcomp_characterization for V, t, z
+                some i, r, w such \exists i \exists r \exists w (in(op(i, r), t) \wedge in(op(r, w), V) \wedge equal(z, op(i, w))) {
+                  split in(op(i, r), t) \wedge in(op(r, w), V) \wedge equal(z, op(i, w))
+                  connect map(t, n, T) \wedge in(op(i, r), t)
+                  apply invoke map_op_implies_in_dom_cod for t, n, T, i, r
+                  split 2 in(i, n) \wedge in(r, T)
+                  apply invoke rightward sep(lang.term, \lambda^P t. \forall y (in(op(t, y), V) \leftrightarrow in(op(t, y), V')), T) for r
+                  split 2 in(r, lang.term) \wedge \forall y (in(op(r, y), V) \leftrightarrow in(op(r, y), V'))
+                  apply invoke rightward \forall y (in(op(r, y), V) \leftrightarrow in(op(r, y), V')) for w
+                  connect in(op(i, r), t) \wedge in(op(r, w), V') \wedge equal(z, op(i, w))
+                  lift for i, r, w conclude \exists i' \exists r' \exists w' (in(op(i', r'), t) \wedge in(op(r', w'), V') \wedge equal(z, op(i', w')))
+                  apply invoke leftward fcomp_characterization for V', t, z
+                }
+              }
+              assume in(z, fcomp(V', t)) {
+                apply invoke rightward fcomp_characterization for V', t, z
+                some i, r, w such \exists i \exists r \exists w (in(op(i, r), t) \wedge in(op(r, w), V') \wedge equal(z, op(i, w))) {
+                  split in(op(i, r), t) \wedge in(op(r, w), V') \wedge equal(z, op(i, w))
+                  connect map(t, n, T) \wedge in(op(i, r), t)
+                  apply invoke map_op_implies_in_dom_cod for t, n, T, i, r
+                  split 2 in(i, n) \wedge in(r, T)
+                  apply invoke rightward sep(lang.term, \lambda^P t. \forall y (in(op(t, y), V) \leftrightarrow in(op(t, y), V')), T) for r
+                  split 2 in(r, lang.term) \wedge \forall y (in(op(r, y), V) \leftrightarrow in(op(r, y), V'))
+                  apply invoke leftward \forall y (in(op(r, y), V) \leftrightarrow in(op(r, y), V')) for w
+                  connect in(op(i, r), t) \wedge in(op(r, w), V) \wedge equal(z, op(i, w))
+                  lift for i, r, w conclude \exists i' \exists r' \exists w' (in(op(i', r'), t) \wedge in(op(r', w'), V) \wedge equal(z, op(i', w')))
+                  apply invoke leftward fcomp_characterization for V, t, z
+                }
+              }
+              connect in(z, fcomp(V, t)) \leftrightarrow in(z, fcomp(V', t))
+            }
+            apply invoke axiom_of_extensionality for fcomp(V, t), fcomp(V', t)
+            apply invoke rightward M.ifun_dom for f
+            some F such \exists F (in(op(f, F), M.ifun)) {
+              connect in(op(f, n), lang.arfun) \wedge in(op(f, F), M.ifun)
+              apply invoke M.ifun_val for f, n, F
+              connect map(t, n, lang.term) \wedge map(V, lang.term, M.dom)
+              apply invoke fcomp_of_maps for t, V, n, lang.term, M.dom
+              apply invoke leftward fmapset_characterization for n, M.dom, fcomp(V, t)
+              connect map(F, fmapset(n, M.dom), M.dom) \wedge in(fcomp(V, t), fmapset(n, M.dom))
+              apply invoke map_exists_val for F, fmapset(n, M.dom), M.dom, fcomp(V, t)
+              some y0 such \exists y0 (in(op(fcomp(V, t), y0), F)) {
+                connect in(op(f, n), lang.arfun) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(f, F), M.ifun) \wedge in(op(fcomp(V, t), y0), F)
+                apply invoke \forall n \forall f \forall t \forall F \forall y (in(op(f, n), lang.arfun) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(f, F), M.ifun) \wedge in(op(fcomp(V, t), y), F) \to in(op(op(two, op(f, t)), y), V)) for n, f, t, F, y0
+                substitute in(op(fcomp(V, t), y0), F) for fcomp(V, t): fcomp(V', t)
+                connect in(op(f, n), lang.arfun) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(f, F), M.ifun) \wedge in(op(fcomp(V', t), y0), F)
+                apply invoke \forall n \forall f \forall t \forall F \forall y (in(op(f, n), lang.arfun) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(f, F), M.ifun) \wedge in(op(fcomp(V', t), y), F) \to in(op(op(two, op(f, t)), y), V')) for n, f, t, F, y0
+                any y {
+                  assume in(op(op(two, op(f, t)), y), V) {
+                    connect in(op(op(two, op(f, t)), y), V) \wedge in(op(op(two, op(f, t)), y0), V)
+                    apply invoke \forall x \forall y \forall y' (in(op(x, y), V) \wedge in(op(x, y'), V) \to equal(y, y')) for op(two, op(f, t)), y, y0
+                    substitute in(op(op(two, op(f, t)), y0), V') for y0: y
+                  }
+                  assume in(op(op(two, op(f, t)), y), V') {
+                    connect in(op(op(two, op(f, t)), y), V') \wedge in(op(op(two, op(f, t)), y0), V')
+                    apply invoke \forall x \forall y \forall y' (in(op(x, y), V') \wedge in(op(x, y'), V') \to equal(y, y')) for op(two, op(f, t)), y, y0
+                    substitute in(op(op(two, op(f, t)), y0), V) for y0: y
+                  }
+                  connect in(op(op(two, op(f, t)), y), V) \leftrightarrow in(op(op(two, op(f, t)), y), V')
+                }
+                connect in(op(two, op(f, t)), lang.term) \wedge \forall y (in(op(op(two, op(f, t)), y), V) \leftrightarrow in(op(op(two, op(f, t)), y), V'))
+                apply invoke leftward sep(lang.term, \lambda^P t. \forall y (in(op(t, y), V) \leftrightarrow in(op(t, y), V')), T) for op(two, op(f, t))
+              }
+            }
+          }
+        }
+        connect lang.termclosed(T)
+        apply invoke \forall S (lang.termclosed(S) \to subset(lang.term, S)) for T
+        any z {
+          assume in(z, V) {
+            apply invoke rel(V) for z
+            some t, y such \exists t \exists y (equal(z, op(t, y))) {
+              substitute in(z, V) for z: op(t, y)
+              connect map(V, lang.term, M.dom) \wedge in(op(t, y), V)
+              apply invoke map_op_implies_in_dom_cod for V, lang.term, M.dom, t, y
+              split 1 in(t, lang.term) \wedge in(y, M.dom)
+              apply invoke subset(lang.term, T) for t
+              apply invoke rightward sep(lang.term, \lambda^P t. \forall y (in(op(t, y), V) \leftrightarrow in(op(t, y), V')), T) for t
+              split 2 in(t, lang.term) \wedge \forall y (in(op(t, y), V) \leftrightarrow in(op(t, y), V'))
+              apply invoke rightward \forall y (in(op(t, y), V) \leftrightarrow in(op(t, y), V')) for y
+              substitute in(op(t, y), V') for op(t, y): z
+            }
+          }
+          assume in(z, V') {
+            apply invoke rel(V') for z
+            some t, y such \exists t \exists y (equal(z, op(t, y))) {
+              substitute in(z, V') for z: op(t, y)
+              connect map(V', lang.term, M.dom) \wedge in(op(t, y), V')
+              apply invoke map_op_implies_in_dom_cod for V', lang.term, M.dom, t, y
+              split 1 in(t, lang.term) \wedge in(y, M.dom)
+              apply invoke subset(lang.term, T) for t
+              apply invoke rightward sep(lang.term, \lambda^P t. \forall y (in(op(t, y), V) \leftrightarrow in(op(t, y), V')), T) for t
+              split 2 in(t, lang.term) \wedge \forall y (in(op(t, y), V) \leftrightarrow in(op(t, y), V'))
+              apply invoke leftward \forall y (in(op(t, y), V) \leftrightarrow in(op(t, y), V')) for y
+              substitute in(op(t, y), V) for op(t, y): z
+            }
+          }
+          connect in(z, V) \leftrightarrow in(z, V')
+        }
+        apply invoke axiom_of_extensionality for V, V'
+      }
+    }
+  }
+}
+
+struct Structure predicate termvalclosed(s, R) as subset(R, ftimes(lang.term, dom)) \wedge \forall v \forall u (in(op(v, u), s) \to in(op(op(zero, v), u), R)) \wedge \forall c \forall d (in(op(c, d), iconst) \to in(op(op(one, c), d), R)) \wedge \forall n \forall f \forall t \forall F \forall u \forall y (in(op(f, n), lang.arfun) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(f, F), ifun) \wedge in(u, fmapset(n, dom)) \wedge subset(u, fcomp(R, t)) \wedge in(op(u, y), F) \to in(op(op(two, op(f, t)), y), R))
+
+struct Structure predicate termvalstep_case(s, R, z) as \exists v \exists u (in(op(v, u), s) \wedge equal(z, op(op(zero, v), u))) \vee \exists c \exists d (in(op(c, d), iconst) \wedge equal(z, op(op(one, c), d))) \vee \exists n \exists f \exists t \exists F \exists u \exists y (in(op(f, n), lang.arfun) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(f, F), ifun) \wedge in(u, fmapset(n, dom)) \wedge subset(u, fcomp(R, t)) \wedge in(op(u, y), F) \wedge equal(z, op(op(two, op(f, t)), y)))
+
+theorem termval_ftimes_closed \forall lang: Lang \forall M: Structure(lang) \forall s (M.assignment(s) \to M.termvalclosed(s, ftimes(lang.term, M.dom))) {
+  any lang: Lang, M: Structure(lang), s {
+    assume M.assignment(s) {
+      apply invoke rightward fmapset_characterization for lang.var, M.dom, s
+      split lang.term.existence
+      split lang.termclosed(lang.term)
+      apply subset_reflexivity for ftimes(lang.term, M.dom)
+      any v, u {
+        assume in(op(v, u), s) {
+          connect map(s, lang.var, M.dom) \wedge in(op(v, u), s)
+          apply invoke map_op_implies_in_dom_cod for s, lang.var, M.dom, v, u
+          split in(v, lang.var) \wedge in(u, M.dom)
+          apply invoke \forall v (in(v, lang.var) \to in(op(zero, v), lang.term)) for v
+          connect in(op(zero, v), lang.term) \wedge in(u, M.dom) \wedge equal(op(op(zero, v), u), op(op(zero, v), u))
+          lift for op(zero, v), u conclude \exists x \exists y (in(x, lang.term) \wedge in(y, M.dom) \wedge equal(op(op(zero, v), u), op(x, y)))
+          apply invoke leftward ftimes_characterization for lang.term, M.dom, op(op(zero, v), u)
+        }
+      }
+      any c, d {
+        assume in(op(c, d), M.iconst) {
+          lift for d conclude \exists d' (in(op(c, d'), M.iconst))
+          apply invoke leftward M.iconst_dom for c
+          apply invoke \forall c (in(c, lang.const) \to in(op(one, c), lang.term)) for c
+          apply invoke M.iconst_val for c, d
+          connect in(op(one, c), lang.term) \wedge in(d, M.dom) \wedge equal(op(op(one, c), d), op(op(one, c), d))
+          lift for op(one, c), d conclude \exists x \exists y (in(x, lang.term) \wedge in(y, M.dom) \wedge equal(op(op(one, c), d), op(x, y)))
+          apply invoke leftward ftimes_characterization for lang.term, M.dom, op(op(one, c), d)
+        }
+      }
+      any n, f, t, F, u, y {
+        assume in(op(f, n), lang.arfun) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(f, F), M.ifun) \wedge in(u, fmapset(n, M.dom)) \wedge subset(u, fcomp(ftimes(lang.term, M.dom), t)) \wedge in(op(u, y), F) {
+          split in(op(f, n), lang.arfun) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(f, F), M.ifun) \wedge in(u, fmapset(n, M.dom)) \wedge subset(u, fcomp(ftimes(lang.term, M.dom), t)) \wedge in(op(u, y), F)
+          assert lang.arfun_map
+          connect map(lang.arfun, lang.fun, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun)
+          apply invoke map_op_implies_in_dom_cod for lang.arfun, lang.fun, rem(omega, emptyset), f, n
+          split in(f, lang.fun) \wedge in(n, rem(omega, emptyset))
+          apply invoke rightward fmapset_characterization for n, lang.term, t
+          connect in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge map(t, n, lang.term) \wedge in(op(f, n), lang.arfun)
+          apply invoke \forall n \forall f \forall t (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge map(t, n, lang.term) \wedge in(op(f, n), lang.arfun) \to in(op(two, op(f, t)), lang.term)) for n, f, t
+          connect in(op(f, n), lang.arfun) \wedge in(op(f, F), M.ifun)
+          apply invoke M.ifun_val for f, n, F
+          connect map(F, fmapset(n, M.dom), M.dom) \wedge in(op(u, y), F)
+          apply invoke map_op_implies_in_dom_cod for F, fmapset(n, M.dom), M.dom, u, y
+          split 2 in(u, fmapset(n, M.dom)) \wedge in(y, M.dom)
+          connect in(op(two, op(f, t)), lang.term) \wedge in(y, M.dom) \wedge equal(op(op(two, op(f, t)), y), op(op(two, op(f, t)), y))
+          lift for op(two, op(f, t)), y conclude \exists x \exists y' (in(x, lang.term) \wedge in(y', M.dom) \wedge equal(op(op(two, op(f, t)), y), op(x, y')))
+          apply invoke leftward ftimes_characterization for lang.term, M.dom, op(op(two, op(f, t)), y)
+        }
+      }
+      connect M.termvalclosed(s, ftimes(lang.term, M.dom))
+    }
+  }
+}
+
+theorem termval_minimal_exists \forall lang: Lang \forall M: Structure(lang) \forall s (M.assignment(s) \to \exists V (M.termvalclosed(s, V) \wedge \forall R (M.termvalclosed(s, R) \to subset(V, R)))) {
+  any lang: Lang, M: Structure(lang), s {
+    assume M.assignment(s) {
+      apply invoke termval_ftimes_closed for lang, M, s
+      apply axiom_of_separation for fpowerset(ftimes(lang.term, M.dom)), \lambda^P R. M.termvalclosed(s, R)
+      some C such \exists C (sep(fpowerset(ftimes(lang.term, M.dom)), \lambda^P R. M.termvalclosed(s, R), C)) {
+        apply axiom_of_separation for ftimes(lang.term, M.dom), \lambda^P z. \forall R (in(R, C) \to in(z, R))
+        some V such \exists V (sep(ftimes(lang.term, M.dom), \lambda^P z. \forall R (in(R, C) \to in(z, R)), V)) {
+          apply invoke sep_is_subset for ftimes(lang.term, M.dom), \lambda^P z. \forall R (in(R, C) \to in(z, R)), V
+          any R {
+            assume M.termvalclosed(s, R) {
+              split 1 M.termvalclosed(s, R)
+              apply invoke leftward fpowerset_characterization for ftimes(lang.term, M.dom), R
+              connect in(R, fpowerset(ftimes(lang.term, M.dom))) \wedge M.termvalclosed(s, R)
+              apply invoke leftward sep(fpowerset(ftimes(lang.term, M.dom)), \lambda^P R. M.termvalclosed(s, R), C) for R
+              any z {
+                assume in(z, V) {
+                  apply invoke rightward sep(ftimes(lang.term, M.dom), \lambda^P z. \forall R (in(R, C) \to in(z, R)), V) for z
+                  split 2 in(z, ftimes(lang.term, M.dom)) \wedge \forall R (in(R, C) \to in(z, R))
+                  apply invoke \forall R (in(R, C) \to in(z, R)) for R
+                }
+              }
+              fold for subset conclude subset(V, R)
+            }
+          }
+          split M.termvalclosed(s, ftimes(lang.term, M.dom))
+          any v, u {
+            assume in(op(v, u), s) {
+              apply invoke \forall v \forall u (in(op(v, u), s) \to in(op(op(zero, v), u), ftimes(lang.term, M.dom))) for v, u
+              any R {
+                assume in(R, C) {
+                  apply invoke rightward sep(fpowerset(ftimes(lang.term, M.dom)), \lambda^P R. M.termvalclosed(s, R), C) for R
+                  split 2 in(R, fpowerset(ftimes(lang.term, M.dom))) \wedge M.termvalclosed(s, R)
+                  split 2 M.termvalclosed(s, R)
+                  apply invoke \forall v \forall u (in(op(v, u), s) \to in(op(op(zero, v), u), R)) for v, u
+                }
+              }
+              connect in(op(op(zero, v), u), ftimes(lang.term, M.dom)) \wedge \forall R (in(R, C) \to in(op(op(zero, v), u), R))
+              apply invoke leftward sep(ftimes(lang.term, M.dom), \lambda^P z. \forall R (in(R, C) \to in(z, R)), V) for op(op(zero, v), u)
+            }
+          }
+          any c, d {
+            assume in(op(c, d), M.iconst) {
+              apply invoke \forall c \forall d (in(op(c, d), M.iconst) \to in(op(op(one, c), d), ftimes(lang.term, M.dom))) for c, d
+              any R {
+                assume in(R, C) {
+                  apply invoke rightward sep(fpowerset(ftimes(lang.term, M.dom)), \lambda^P R. M.termvalclosed(s, R), C) for R
+                  split 2 in(R, fpowerset(ftimes(lang.term, M.dom))) \wedge M.termvalclosed(s, R)
+                  split 3 M.termvalclosed(s, R)
+                  apply invoke \forall c \forall d (in(op(c, d), M.iconst) \to in(op(op(one, c), d), R)) for c, d
+                }
+              }
+              connect in(op(op(one, c), d), ftimes(lang.term, M.dom)) \wedge \forall R (in(R, C) \to in(op(op(one, c), d), R))
+              apply invoke leftward sep(ftimes(lang.term, M.dom), \lambda^P z. \forall R (in(R, C) \to in(z, R)), V) for op(op(one, c), d)
+            }
+          }
+          any n, f, t, F, u, y {
+            assume in(op(f, n), lang.arfun) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(f, F), M.ifun) \wedge in(u, fmapset(n, M.dom)) \wedge subset(u, fcomp(V, t)) \wedge in(op(u, y), F) {
+              split in(op(f, n), lang.arfun) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(f, F), M.ifun) \wedge in(u, fmapset(n, M.dom)) \wedge subset(u, fcomp(V, t)) \wedge in(op(u, y), F)
+              apply invoke fcomp_monotone_left for V, ftimes(lang.term, M.dom), t
+              connect subset(u, fcomp(V, t)) \wedge subset(fcomp(V, t), fcomp(ftimes(lang.term, M.dom), t))
+              apply invoke subset_transivity for u, fcomp(V, t), fcomp(ftimes(lang.term, M.dom), t)
+              connect in(op(f, n), lang.arfun) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(f, F), M.ifun) \wedge in(u, fmapset(n, M.dom)) \wedge subset(u, fcomp(ftimes(lang.term, M.dom), t)) \wedge in(op(u, y), F)
+              apply invoke \forall n \forall f \forall t \forall F \forall u \forall y (in(op(f, n), lang.arfun) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(f, F), M.ifun) \wedge in(u, fmapset(n, M.dom)) \wedge subset(u, fcomp(ftimes(lang.term, M.dom), t)) \wedge in(op(u, y), F) \to in(op(op(two, op(f, t)), y), ftimes(lang.term, M.dom))) for n, f, t, F, u, y
+              any R {
+                assume in(R, C) {
+                  apply invoke rightward sep(fpowerset(ftimes(lang.term, M.dom)), \lambda^P R. M.termvalclosed(s, R), C) for R
+                  split 2 in(R, fpowerset(ftimes(lang.term, M.dom))) \wedge M.termvalclosed(s, R)
+                  apply invoke \forall R (M.termvalclosed(s, R) \to subset(V, R)) for R
+                  apply invoke fcomp_monotone_left for V, R, t
+                  connect subset(u, fcomp(V, t)) \wedge subset(fcomp(V, t), fcomp(R, t))
+                  apply invoke subset_transivity for u, fcomp(V, t), fcomp(R, t)
+                  split 4 M.termvalclosed(s, R)
+                  connect in(op(f, n), lang.arfun) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(f, F), M.ifun) \wedge in(u, fmapset(n, M.dom)) \wedge subset(u, fcomp(R, t)) \wedge in(op(u, y), F)
+                  apply invoke \forall n \forall f \forall t \forall F \forall u \forall y (in(op(f, n), lang.arfun) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(f, F), M.ifun) \wedge in(u, fmapset(n, M.dom)) \wedge subset(u, fcomp(R, t)) \wedge in(op(u, y), F) \to in(op(op(two, op(f, t)), y), R)) for n, f, t, F, u, y
+                }
+              }
+              connect in(op(op(two, op(f, t)), y), ftimes(lang.term, M.dom)) \wedge \forall R (in(R, C) \to in(op(op(two, op(f, t)), y), R))
+              apply invoke leftward sep(ftimes(lang.term, M.dom), \lambda^P z. \forall R (in(R, C) \to in(z, R)), V) for op(op(two, op(f, t)), y)
+            }
+          }
+          connect M.termvalclosed(s, V)
+          connect M.termvalclosed(s, V) \wedge \forall R (M.termvalclosed(s, R) \to subset(V, R))
+          lift for V conclude \exists V (M.termvalclosed(s, V) \wedge \forall R (M.termvalclosed(s, R) \to subset(V, R)))
+        }
+      }
+    }
+  }
+}
+
+theorem termval_minimal_inversion \forall lang: Lang \forall M: Structure(lang) \forall s \forall V (M.termvalclosed(s, V) \wedge \forall R (M.termvalclosed(s, R) \to subset(V, R)) \to \forall z (in(z, V) \to M.termvalstep_case(s, V, z))) {
+  any lang: Lang, M: Structure(lang), s, V {
+    assume M.termvalclosed(s, V) \wedge \forall R (M.termvalclosed(s, R) \to subset(V, R)) {
+      split M.termvalclosed(s, V) \wedge \forall R (M.termvalclosed(s, R) \to subset(V, R))
+      split M.termvalclosed(s, V)
+      apply axiom_of_separation for V, \lambda^P z. M.termvalstep_case(s, V, z)
+      some W such \exists W (sep(V, \lambda^P z. M.termvalstep_case(s, V, z), W)) {
+        apply invoke sep_is_subset for V, \lambda^P z. M.termvalstep_case(s, V, z), W
+        connect subset(W, V) \wedge subset(V, ftimes(lang.term, M.dom))
+        apply invoke subset_transivity for W, V, ftimes(lang.term, M.dom)
+        any v, u {
+          assume in(op(v, u), s) {
+            apply invoke \forall v \forall u (in(op(v, u), s) \to in(op(op(zero, v), u), V)) for v, u
+            connect in(op(v, u), s) \wedge equal(op(op(zero, v), u), op(op(zero, v), u))
+            lift for v, u conclude \exists v' \exists u' (in(op(v', u'), s) \wedge equal(op(op(zero, v), u), op(op(zero, v'), u')))
+            pad \exists v' \exists u' (in(op(v', u'), s) \wedge equal(op(op(zero, v), u), op(op(zero, v'), u'))) conclude M.termvalstep_case(s, V, op(op(zero, v), u))
+            connect in(op(op(zero, v), u), V) \wedge M.termvalstep_case(s, V, op(op(zero, v), u))
+            apply invoke leftward sep(V, \lambda^P z. M.termvalstep_case(s, V, z), W) for op(op(zero, v), u)
+          }
+        }
+        any c, d {
+          assume in(op(c, d), M.iconst) {
+            apply invoke \forall c \forall d (in(op(c, d), M.iconst) \to in(op(op(one, c), d), V)) for c, d
+            connect in(op(c, d), M.iconst) \wedge equal(op(op(one, c), d), op(op(one, c), d))
+            lift for c, d conclude \exists c' \exists d' (in(op(c', d'), M.iconst) \wedge equal(op(op(one, c), d), op(op(one, c'), d')))
+            pad \exists c' \exists d' (in(op(c', d'), M.iconst) \wedge equal(op(op(one, c), d), op(op(one, c'), d'))) conclude M.termvalstep_case(s, V, op(op(one, c), d))
+            connect in(op(op(one, c), d), V) \wedge M.termvalstep_case(s, V, op(op(one, c), d))
+            apply invoke leftward sep(V, \lambda^P z. M.termvalstep_case(s, V, z), W) for op(op(one, c), d)
+          }
+        }
+        any n, f, t, F, u, y {
+          assume in(op(f, n), lang.arfun) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(f, F), M.ifun) \wedge in(u, fmapset(n, M.dom)) \wedge subset(u, fcomp(W, t)) \wedge in(op(u, y), F) {
+            split in(op(f, n), lang.arfun) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(f, F), M.ifun) \wedge in(u, fmapset(n, M.dom)) \wedge subset(u, fcomp(W, t)) \wedge in(op(u, y), F)
+            apply invoke fcomp_monotone_left for W, V, t
+            connect subset(u, fcomp(W, t)) \wedge subset(fcomp(W, t), fcomp(V, t))
+            apply invoke subset_transivity for u, fcomp(W, t), fcomp(V, t)
+            connect in(op(f, n), lang.arfun) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(f, F), M.ifun) \wedge in(u, fmapset(n, M.dom)) \wedge subset(u, fcomp(V, t)) \wedge in(op(u, y), F)
+            apply invoke \forall n \forall f \forall t \forall F \forall u \forall y (in(op(f, n), lang.arfun) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(f, F), M.ifun) \wedge in(u, fmapset(n, M.dom)) \wedge subset(u, fcomp(V, t)) \wedge in(op(u, y), F) \to in(op(op(two, op(f, t)), y), V)) for n, f, t, F, u, y
+            connect in(op(f, n), lang.arfun) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(f, F), M.ifun) \wedge in(u, fmapset(n, M.dom)) \wedge subset(u, fcomp(V, t)) \wedge in(op(u, y), F) \wedge equal(op(op(two, op(f, t)), y), op(op(two, op(f, t)), y))
+            lift for n, f, t, F, u, y conclude \exists n' \exists f' \exists t' \exists F' \exists u' \exists y' (in(op(f', n'), lang.arfun) \wedge in(t', fmapset(n', lang.term)) \wedge in(op(f', F'), M.ifun) \wedge in(u', fmapset(n', M.dom)) \wedge subset(u', fcomp(V, t')) \wedge in(op(u', y'), F') \wedge equal(op(op(two, op(f, t)), y), op(op(two, op(f', t')), y')))
+            pad \exists n' \exists f' \exists t' \exists F' \exists u' \exists y' (in(op(f', n'), lang.arfun) \wedge in(t', fmapset(n', lang.term)) \wedge in(op(f', F'), M.ifun) \wedge in(u', fmapset(n', M.dom)) \wedge subset(u', fcomp(V, t')) \wedge in(op(u', y'), F') \wedge equal(op(op(two, op(f, t)), y), op(op(two, op(f', t')), y'))) conclude M.termvalstep_case(s, V, op(op(two, op(f, t)), y))
+            connect in(op(op(two, op(f, t)), y), V) \wedge M.termvalstep_case(s, V, op(op(two, op(f, t)), y))
+            apply invoke leftward sep(V, \lambda^P z. M.termvalstep_case(s, V, z), W) for op(op(two, op(f, t)), y)
+          }
+        }
+        connect M.termvalclosed(s, W)
+        apply invoke \forall R (M.termvalclosed(s, R) \to subset(V, R)) for W
+        any z {
+          assume in(z, V) {
+            apply invoke subset(V, W) for z
+            apply invoke rightward sep(V, \lambda^P z. M.termvalstep_case(s, V, z), W) for z
+            split 2 in(z, V) \wedge M.termvalstep_case(s, V, z)
+          }
+        }
+      }
+    }
+  }
+}
+
+theorem termval_exists \forall lang: Lang \forall M: Structure(lang) \forall s (M.assignment(s) \to \exists V (M.termval(s, V))) {
+  any lang: Lang, M: Structure(lang), s {
+    assume M.assignment(s) {
+      apply invoke rightward fmapset_characterization for lang.var, M.dom, s
+      split 1 map(s, lang.var, M.dom)
+      split 2 fun(s)
+      split 2 M.iconst_fun
+      split 2 M.ifun_fun
+      split 1 lang.arfun_map
+      split 2 fun(lang.arfun)
+      split lang.term.existence
+      split lang.termclosed(lang.term)
+      apply invoke termval_minimal_exists for lang, M, s
+      some V such \exists V (M.termvalclosed(s, V) \wedge \forall R (M.termvalclosed(s, R) \to subset(V, R))) {
+        apply invoke termval_minimal_inversion for lang, M, s, V
+        split M.termvalclosed(s, V) \wedge \forall R (M.termvalclosed(s, R) \to subset(V, R))
+        split M.termvalclosed(s, V)
+        apply axiom_of_separation for lang.term, \lambda^P t. \exists y (in(op(t, y), V) \wedge \forall y' (in(op(t, y'), V) \to equal(y', y)))
+        some T such \exists T (sep(lang.term, \lambda^P t. \exists y (in(op(t, y), V) \wedge \forall y' (in(op(t, y'), V) \to equal(y', y))), T)) {
+          apply invoke sep_is_subset for lang.term, \lambda^P t. \exists y (in(op(t, y), V) \wedge \forall y' (in(op(t, y'), V) \to equal(y', y))), T
+          any v {
+            assume in(v, lang.var) {
+              apply invoke \forall v (in(v, lang.var) \to in(op(zero, v), lang.term)) for v
+              connect map(s, lang.var, M.dom) \wedge in(v, lang.var)
+              apply invoke map_exists_val for s, lang.var, M.dom, v
+              some u such \exists u (in(op(v, u), s)) {
+                apply invoke \forall v \forall u (in(op(v, u), s) \to in(op(op(zero, v), u), V)) for v, u
+                any y' {
+                  assume in(op(op(zero, v), y'), V) {
+                    apply invoke \forall z (in(z, V) \to M.termvalstep_case(s, V, z)) for op(op(zero, v), y')
+                    divide M.termvalstep_case(s, V, op(op(zero, v), y'))
+                      case \exists v' \exists u' (in(op(v', u'), s) \wedge equal(op(op(zero, v), y'), op(op(zero, v'), u'))) {
+                        some v', u' such \exists v' \exists u' (in(op(v', u'), s) \wedge equal(op(op(zero, v), y'), op(op(zero, v'), u'))) {
+                          split in(op(v', u'), s) \wedge equal(op(op(zero, v), y'), op(op(zero, v'), u'))
+                          apply invoke op_characterization for op(zero, v), y', op(zero, v'), u'
+                          split equal(op(zero, v), op(zero, v')) \wedge equal(y', u')
+                          apply invoke op_characterization for zero, v, zero, v'
+                          split 2 equal(zero, zero) \wedge equal(v, v')
+                          substitute in(op(v', u'), s) for v': v
+                          substitute in(op(v, u'), s) for u': y'
+                          connect in(op(v, y'), s) \wedge in(op(v, u), s)
+                          apply invoke \forall x \forall y \forall y' (in(op(x, y), s) \wedge in(op(x, y'), s) \to equal(y, y')) for v, y', u
+                        }
+                      }
+                      case \exists c \exists d (in(op(c, d), M.iconst) \wedge equal(op(op(zero, v), y'), op(op(one, c), d))) {
+                        some c, d such \exists c \exists d (in(op(c, d), M.iconst) \wedge equal(op(op(zero, v), y'), op(op(one, c), d))) {
+                          split 2 in(op(c, d), M.iconst) \wedge equal(op(op(zero, v), y'), op(op(one, c), d))
+                          apply invoke op_characterization for op(zero, v), y', op(one, c), d
+                          split 1 equal(op(zero, v), op(one, c)) \wedge equal(y', d)
+                          apply term_var_neq_const for v, c
+                          contradict equal(op(zero, v), op(one, c))
+                          explode equal(y', u)
+                        }
+                      }
+                      case \exists n \exists f \exists t \exists F \exists u0 \exists y0 (in(op(f, n), lang.arfun) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(f, F), M.ifun) \wedge in(u0, fmapset(n, M.dom)) \wedge subset(u0, fcomp(V, t)) \wedge in(op(u0, y0), F) \wedge equal(op(op(zero, v), y'), op(op(two, op(f, t)), y0))) {
+                        some n, f, t, F, u0, y0 such \exists n \exists f \exists t \exists F \exists u0 \exists y0 (in(op(f, n), lang.arfun) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(f, F), M.ifun) \wedge in(u0, fmapset(n, M.dom)) \wedge subset(u0, fcomp(V, t)) \wedge in(op(u0, y0), F) \wedge equal(op(op(zero, v), y'), op(op(two, op(f, t)), y0))) {
+                          split 7 in(op(f, n), lang.arfun) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(f, F), M.ifun) \wedge in(u0, fmapset(n, M.dom)) \wedge subset(u0, fcomp(V, t)) \wedge in(op(u0, y0), F) \wedge equal(op(op(zero, v), y'), op(op(two, op(f, t)), y0))
+                          apply invoke op_characterization for op(zero, v), y', op(two, op(f, t)), y0
+                          split 1 equal(op(zero, v), op(two, op(f, t))) \wedge equal(y', y0)
+                          apply term_var_neq_fun for v, f, t
+                          contradict equal(op(zero, v), op(two, op(f, t)))
+                          explode equal(y', u)
+                        }
+                      }
+                  }
+                }
+                connect in(op(op(zero, v), u), V) \wedge \forall y' (in(op(op(zero, v), y'), V) \to equal(y', u))
+                lift for u conclude \exists y (in(op(op(zero, v), y), V) \wedge \forall y' (in(op(op(zero, v), y'), V) \to equal(y', y)))
+                connect in(op(zero, v), lang.term) \wedge \exists y (in(op(op(zero, v), y), V) \wedge \forall y' (in(op(op(zero, v), y'), V) \to equal(y', y)))
+                apply invoke leftward sep(lang.term, \lambda^P t. \exists y (in(op(t, y), V) \wedge \forall y' (in(op(t, y'), V) \to equal(y', y))), T) for op(zero, v)
+              }
+            }
+          }
+          any c {
+            assume in(c, lang.const) {
+              apply invoke \forall c (in(c, lang.const) \to in(op(one, c), lang.term)) for c
+              apply invoke rightward M.iconst_dom for c
+              some d such \exists d (in(op(c, d), M.iconst)) {
+                apply invoke \forall c \forall d (in(op(c, d), M.iconst) \to in(op(op(one, c), d), V)) for c, d
+                any y' {
+                  assume in(op(op(one, c), y'), V) {
+                    apply invoke \forall z (in(z, V) \to M.termvalstep_case(s, V, z)) for op(op(one, c), y')
+                    divide M.termvalstep_case(s, V, op(op(one, c), y'))
+                      case \exists v \exists u (in(op(v, u), s) \wedge equal(op(op(one, c), y'), op(op(zero, v), u))) {
+                        some v, u such \exists v \exists u (in(op(v, u), s) \wedge equal(op(op(one, c), y'), op(op(zero, v), u))) {
+                          split 2 in(op(v, u), s) \wedge equal(op(op(one, c), y'), op(op(zero, v), u))
+                          apply invoke op_characterization for op(one, c), y', op(zero, v), u
+                          split 1 equal(op(one, c), op(zero, v)) \wedge equal(y', u)
+                          apply term_var_neq_const for v, c
+                          substitute neq(op(zero, v), op(one, c)) for op(one, c): op(zero, v)
+                          contradict equal(op(zero, v), op(zero, v))
+                          explode equal(y', d)
+                        }
+                      }
+                      case \exists c' \exists d' (in(op(c', d'), M.iconst) \wedge equal(op(op(one, c), y'), op(op(one, c'), d'))) {
+                        some c', d' such \exists c' \exists d' (in(op(c', d'), M.iconst) \wedge equal(op(op(one, c), y'), op(op(one, c'), d'))) {
+                          split in(op(c', d'), M.iconst) \wedge equal(op(op(one, c), y'), op(op(one, c'), d'))
+                          apply invoke op_characterization for op(one, c), y', op(one, c'), d'
+                          split equal(op(one, c), op(one, c')) \wedge equal(y', d')
+                          apply invoke op_characterization for one, c, one, c'
+                          split 2 equal(one, one) \wedge equal(c, c')
+                          substitute in(op(c', d'), M.iconst) for c': c
+                          substitute in(op(c, d'), M.iconst) for d': y'
+                          connect in(op(c, y'), M.iconst) \wedge in(op(c, d), M.iconst)
+                          apply invoke \forall x \forall y \forall y' (in(op(x, y), M.iconst) \wedge in(op(x, y'), M.iconst) \to equal(y, y')) for c, y', d
+                        }
+                      }
+                      case \exists n \exists f \exists t \exists F \exists u0 \exists y0 (in(op(f, n), lang.arfun) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(f, F), M.ifun) \wedge in(u0, fmapset(n, M.dom)) \wedge subset(u0, fcomp(V, t)) \wedge in(op(u0, y0), F) \wedge equal(op(op(one, c), y'), op(op(two, op(f, t)), y0))) {
+                        some n, f, t, F, u0, y0 such \exists n \exists f \exists t \exists F \exists u0 \exists y0 (in(op(f, n), lang.arfun) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(f, F), M.ifun) \wedge in(u0, fmapset(n, M.dom)) \wedge subset(u0, fcomp(V, t)) \wedge in(op(u0, y0), F) \wedge equal(op(op(one, c), y'), op(op(two, op(f, t)), y0))) {
+                          split 7 in(op(f, n), lang.arfun) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(f, F), M.ifun) \wedge in(u0, fmapset(n, M.dom)) \wedge subset(u0, fcomp(V, t)) \wedge in(op(u0, y0), F) \wedge equal(op(op(one, c), y'), op(op(two, op(f, t)), y0))
+                          apply invoke op_characterization for op(one, c), y', op(two, op(f, t)), y0
+                          split 1 equal(op(one, c), op(two, op(f, t))) \wedge equal(y', y0)
+                          apply term_const_neq_fun for c, f, t
+                          contradict equal(op(one, c), op(two, op(f, t)))
+                          explode equal(y', d)
+                        }
+                      }
+                  }
+                }
+                connect in(op(op(one, c), d), V) \wedge \forall y' (in(op(op(one, c), y'), V) \to equal(y', d))
+                lift for d conclude \exists y (in(op(op(one, c), y), V) \wedge \forall y' (in(op(op(one, c), y'), V) \to equal(y', y)))
+                connect in(op(one, c), lang.term) \wedge \exists y (in(op(op(one, c), y), V) \wedge \forall y' (in(op(op(one, c), y'), V) \to equal(y', y)))
+                apply invoke leftward sep(lang.term, \lambda^P t. \exists y (in(op(t, y), V) \wedge \forall y' (in(op(t, y'), V) \to equal(y', y))), T) for op(one, c)
+              }
+            }
+          }
+          any r {
+            assume in(r, T) {
+              apply invoke rightward sep(lang.term, \lambda^P t. \exists y (in(op(t, y), V) \wedge \forall y' (in(op(t, y'), V) \to equal(y', y))), T) for r
+              split 2 in(r, lang.term) \wedge \exists y (in(op(r, y), V) \wedge \forall y' (in(op(r, y'), V) \to equal(y', y)))
+            }
+          }
+          any n, f, t {
+            assume in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge map(t, n, T) \wedge in(op(f, n), lang.arfun) {
+              split in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge map(t, n, T) \wedge in(op(f, n), lang.arfun)
+              connect map(t, n, T) \wedge subset(T, lang.term)
+              apply invoke map_subset_codomain for t, n, T, lang.term
+              apply invoke leftward fmapset_characterization for n, lang.term, t
+              connect in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge map(t, n, lang.term) \wedge in(op(f, n), lang.arfun)
+              apply invoke \forall n \forall f \forall t (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge map(t, n, lang.term) \wedge in(op(f, n), lang.arfun) \to in(op(two, op(f, t)), lang.term)) for n, f, t
+              connect map(t, n, T) \wedge subset(V, ftimes(lang.term, M.dom)) \wedge \forall r (in(r, T) \to \exists y (in(op(r, y), V) \wedge \forall y' (in(op(r, y'), V) \to equal(y', y))))
+              apply invoke fcomp_of_map_and_unique_rel for t, V, n, T, lang.term, M.dom
+              apply invoke leftward fmapset_characterization for n, M.dom, fcomp(V, t)
+              apply invoke rightward M.ifun_dom for f
+              some F such \exists F (in(op(f, F), M.ifun)) {
+                connect in(op(f, n), lang.arfun) \wedge in(op(f, F), M.ifun)
+                apply invoke M.ifun_val for f, n, F
+                split 1 map(F, fmapset(n, M.dom), M.dom)
+                split 2 fun(F)
+                connect map(F, fmapset(n, M.dom), M.dom) \wedge in(fcomp(V, t), fmapset(n, M.dom))
+                apply invoke map_exists_val for F, fmapset(n, M.dom), M.dom, fcomp(V, t)
+                some y such \exists y (in(op(fcomp(V, t), y), F)) {
+                  apply subset_reflexivity for fcomp(V, t)
+                  connect in(op(f, n), lang.arfun) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(f, F), M.ifun) \wedge in(fcomp(V, t), fmapset(n, M.dom)) \wedge subset(fcomp(V, t), fcomp(V, t)) \wedge in(op(fcomp(V, t), y), F)
+                  apply invoke \forall n \forall f \forall t \forall F \forall u \forall y (in(op(f, n), lang.arfun) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(f, F), M.ifun) \wedge in(u, fmapset(n, M.dom)) \wedge subset(u, fcomp(V, t)) \wedge in(op(u, y), F) \to in(op(op(two, op(f, t)), y), V)) for n, f, t, F, fcomp(V, t), y
+                  any y' {
+                    assume in(op(op(two, op(f, t)), y'), V) {
+                      apply invoke \forall z (in(z, V) \to M.termvalstep_case(s, V, z)) for op(op(two, op(f, t)), y')
+                      divide M.termvalstep_case(s, V, op(op(two, op(f, t)), y'))
+                        case \exists v \exists u (in(op(v, u), s) \wedge equal(op(op(two, op(f, t)), y'), op(op(zero, v), u))) {
+                          some v, u such \exists v \exists u (in(op(v, u), s) \wedge equal(op(op(two, op(f, t)), y'), op(op(zero, v), u))) {
+                            split 2 in(op(v, u), s) \wedge equal(op(op(two, op(f, t)), y'), op(op(zero, v), u))
+                            apply invoke op_characterization for op(two, op(f, t)), y', op(zero, v), u
+                            split 1 equal(op(two, op(f, t)), op(zero, v)) \wedge equal(y', u)
+                            apply term_var_neq_fun for v, f, t
+                            substitute neq(op(zero, v), op(two, op(f, t))) for op(two, op(f, t)): op(zero, v)
+                            contradict equal(op(zero, v), op(zero, v))
+                            explode equal(y', y)
+                          }
+                        }
+                        case \exists c \exists d (in(op(c, d), M.iconst) \wedge equal(op(op(two, op(f, t)), y'), op(op(one, c), d))) {
+                          some c, d such \exists c \exists d (in(op(c, d), M.iconst) \wedge equal(op(op(two, op(f, t)), y'), op(op(one, c), d))) {
+                            split 2 in(op(c, d), M.iconst) \wedge equal(op(op(two, op(f, t)), y'), op(op(one, c), d))
+                            apply invoke op_characterization for op(two, op(f, t)), y', op(one, c), d
+                            split 1 equal(op(two, op(f, t)), op(one, c)) \wedge equal(y', d)
+                            apply term_const_neq_fun for c, f, t
+                            substitute neq(op(one, c), op(two, op(f, t))) for op(two, op(f, t)): op(one, c)
+                            contradict equal(op(one, c), op(one, c))
+                            explode equal(y', y)
+                          }
+                        }
+                        case \exists n' \exists f' \exists t' \exists F' \exists u' \exists y0 (in(op(f', n'), lang.arfun) \wedge in(t', fmapset(n', lang.term)) \wedge in(op(f', F'), M.ifun) \wedge in(u', fmapset(n', M.dom)) \wedge subset(u', fcomp(V, t')) \wedge in(op(u', y0), F') \wedge equal(op(op(two, op(f, t)), y'), op(op(two, op(f', t')), y0))) {
+                          some n', f', t', F', u', y0 such \exists n' \exists f' \exists t' \exists F' \exists u' \exists y0 (in(op(f', n'), lang.arfun) \wedge in(t', fmapset(n', lang.term)) \wedge in(op(f', F'), M.ifun) \wedge in(u', fmapset(n', M.dom)) \wedge subset(u', fcomp(V, t')) \wedge in(op(u', y0), F') \wedge equal(op(op(two, op(f, t)), y'), op(op(two, op(f', t')), y0))) {
+                            split in(op(f', n'), lang.arfun) \wedge in(t', fmapset(n', lang.term)) \wedge in(op(f', F'), M.ifun) \wedge in(u', fmapset(n', M.dom)) \wedge subset(u', fcomp(V, t')) \wedge in(op(u', y0), F') \wedge equal(op(op(two, op(f, t)), y'), op(op(two, op(f', t')), y0))
+                            apply invoke op_characterization for op(two, op(f, t)), y', op(two, op(f', t')), y0
+                            split equal(op(two, op(f, t)), op(two, op(f', t'))) \wedge equal(y', y0)
+                            apply invoke op_characterization for two, op(f, t), two, op(f', t')
+                            split 2 equal(two, two) \wedge equal(op(f, t), op(f', t'))
+                            apply invoke op_characterization for f, t, f', t'
+                            split equal(f, f') \wedge equal(t, t')
+                            substitute in(op(f', n'), lang.arfun) for f': f
+                            connect in(op(f, n), lang.arfun) \wedge in(op(f, n'), lang.arfun)
+                            apply invoke \forall x \forall y \forall y' (in(op(x, y), lang.arfun) \wedge in(op(x, y'), lang.arfun) \to equal(y, y')) for f, n, n'
+                            substitute in(op(f', F'), M.ifun) for f': f
+                            connect in(op(f, F), M.ifun) \wedge in(op(f, F'), M.ifun)
+                            apply invoke \forall x \forall y \forall y' (in(op(x, y), M.ifun) \wedge in(op(x, y'), M.ifun) \to equal(y, y')) for f, F, F'
+                            substitute in(u', fmapset(n', M.dom)) for n': n
+                            apply invoke rightward fmapset_characterization for n, M.dom, u'
+                            substitute subset(u', fcomp(V, t')) for t': t
+                            connect map(u', n, M.dom) \wedge map(fcomp(V, t), n, M.dom) \wedge subset(u', fcomp(V, t))
+                            apply invoke map_subset_implies_equal for u', fcomp(V, t), n, M.dom
+                            substitute in(op(u', y0), F') for F': F
+                            substitute in(op(u', y0), F) for u': fcomp(V, t)
+                            substitute in(op(fcomp(V, t), y0), F) for y0: y'
+                            connect in(op(fcomp(V, t), y'), F) \wedge in(op(fcomp(V, t), y), F)
+                            apply invoke \forall x \forall y \forall y' (in(op(x, y), F) \wedge in(op(x, y'), F) \to equal(y, y')) for fcomp(V, t), y', y
+                          }
+                        }
+                    }
+                  }
+                  connect in(op(op(two, op(f, t)), y), V) \wedge \forall y' (in(op(op(two, op(f, t)), y'), V) \to equal(y', y))
+                  lift for y conclude \exists y1 (in(op(op(two, op(f, t)), y1), V) \wedge \forall y' (in(op(op(two, op(f, t)), y'), V) \to equal(y', y1)))
+                  connect in(op(two, op(f, t)), lang.term) \wedge \exists y1 (in(op(op(two, op(f, t)), y1), V) \wedge \forall y' (in(op(op(two, op(f, t)), y'), V) \to equal(y', y1)))
+                  apply invoke leftward sep(lang.term, \lambda^P t. \exists y (in(op(t, y), V) \wedge \forall y' (in(op(t, y'), V) \to equal(y', y))), T) for op(two, op(f, t))
+                }
+              }
+            }
+          }
+          connect lang.termclosed(T)
+          apply invoke \forall S (lang.termclosed(S) \to subset(lang.term, S)) for T
+          any t {
+            assume in(t, lang.term) {
+              apply invoke subset(lang.term, T) for t
+              apply invoke \forall r (in(r, T) \to \exists y (in(op(r, y), V) \wedge \forall y' (in(op(r, y'), V) \to equal(y', y)))) for t
+            }
+          }
+          connect subset(V, ftimes(lang.term, M.dom)) \wedge \forall t (in(t, lang.term) \to \exists y (in(op(t, y), V) \wedge \forall y' (in(op(t, y'), V) \to equal(y', y))))
+          apply invoke unique_on_times_is_map for V, lang.term, M.dom
+          apply invoke leftward fmapset_characterization for lang.term, M.dom, V
+          any n, f, t, F, y {
+            assume in(op(f, n), lang.arfun) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(f, F), M.ifun) \wedge in(op(fcomp(V, t), y), F) {
+              split in(op(f, n), lang.arfun) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(f, F), M.ifun) \wedge in(op(fcomp(V, t), y), F)
+              apply invoke rightward fmapset_characterization for n, lang.term, t
+              connect map(t, n, lang.term) \wedge map(V, lang.term, M.dom)
+              apply invoke fcomp_of_maps for t, V, n, lang.term, M.dom
+              apply invoke leftward fmapset_characterization for n, M.dom, fcomp(V, t)
+              apply subset_reflexivity for fcomp(V, t)
+              connect in(op(f, n), lang.arfun) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(f, F), M.ifun) \wedge in(fcomp(V, t), fmapset(n, M.dom)) \wedge subset(fcomp(V, t), fcomp(V, t)) \wedge in(op(fcomp(V, t), y), F)
+              apply invoke \forall n \forall f \forall t \forall F \forall u \forall y (in(op(f, n), lang.arfun) \wedge in(t, fmapset(n, lang.term)) \wedge in(op(f, F), M.ifun) \wedge in(u, fmapset(n, M.dom)) \wedge subset(u, fcomp(V, t)) \wedge in(op(u, y), F) \to in(op(op(two, op(f, t)), y), V)) for n, f, t, F, fcomp(V, t), y
+            }
+          }
+          connect M.termval(s, V)
+          lift for V conclude \exists V (M.termval(s, V))
+        }
+      }
+    }
+  }
+}
+
+theorem termval_exists_uniquely \forall lang: Lang \forall M: Structure(lang) \forall s (M.assignment(s) \to \exists! V (M.termval(s, V))) {
+  any lang: Lang, M: Structure(lang), s {
+    assume M.assignment(s) {
+      apply invoke termval_exists for lang, M, s
+      some V such \exists V (M.termval(s, V)) {
+        any V' {
+          assume M.termval(s, V') {
+            connect M.termval(s, V') \wedge M.termval(s, V)
+            apply invoke termval_is_unique for lang, M, s, V', V
+          }
+        }
+        connect M.termval(s, V) \wedge \forall V' (M.termval(s, V') \to equal(V', V))
+        characterize for V conclude \exists! V (M.termval(s, V))
+      }
+    }
+  }
+}
