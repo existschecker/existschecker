@@ -1,5 +1,4 @@
 from ast_types import Or, Not, Forall, Exists, ExistsUniq, Implies, Iff, And, AtomicFormula, Compound, RefDefCon, RefDefConTerm, Var, Bottom, Term, Formula, PredTemplate, PredLambda, VarTerm, PredTerm, FunTemplate, FunTerm, FunLambda, RefPrimPred, RefDefPred, RefDefFun, RefDefFunTerm, RefEquality, LogicError, DeclarationContextNameSpace, DefConTerm, DefFunTerm, DefPred, StructVar, StructMemberField, StructMemberPred, StructPred, Struct, RefStructField, StructMemberCon, StructSelf
-from copy import deepcopy
 from typing import Mapping, Sequence
 from dataclasses import dataclass, field
 import re
@@ -631,7 +630,7 @@ class Substitutor:
                 self.counter[k] = self.counter.get(k, 0) + 1
                 target_indices = self.indexes.get(k, [])
                 if not target_indices or self.counter[k] in target_indices:
-                    return deepcopy(v)
+                    return v
                 else:
                     return expr
         return None
