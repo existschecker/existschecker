@@ -625,14 +625,16 @@ class Substitutor:
     counter: dict[Term, int] = field(init=False, default_factory=dict[Term, int])
 
     def _apply_substitute[T: Term](self, expr: T, mapping: Mapping[T, T]) -> T | None:
-        for k, v in mapping.items():
-            if expr == k:
-                self.counter[k] = self.counter.get(k, 0) + 1
-                target_indices = self.indexes.get(k, [])
-                if not target_indices or self.counter[k] in target_indices:
-                    return v
-                else:
-                    return expr
+        if not mapping:
+            return None
+        v = mapping.get(expr)
+        if v is not None:
+            self.counter[expr] = self.counter.get(expr, 0) + 1
+            target_indices = self.indexes.get(expr, [])
+            if not target_indices or self.counter[expr] in target_indices:
+                return v
+            else:
+                return expr
         return None
 
     def substitute_var_term(
