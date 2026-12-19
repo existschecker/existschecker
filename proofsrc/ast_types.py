@@ -511,9 +511,8 @@ class DeclarationContextNameSpace:
                     bucket.append(decl)
                 if isinstance(decl.elaborated_unit.ast, Equality):
                     equalities.append(decl.elaborated_unit.ast)
-                resolved_unit = getattr(decl, "resolved_unit", None)
-                if resolved_unit is not None and isinstance(resolved_unit.resolved_ast, ResolvedEquality):
-                    resolved_equalities.append(resolved_unit.resolved_ast)
+                if isinstance(decl.resolved_unit.resolved_ast, ResolvedEquality):
+                    resolved_equalities.append(decl.resolved_unit.resolved_ast)
         return (
             Map({k: tuple(v) for k, v in index.items()}),
             tuple(equalities),

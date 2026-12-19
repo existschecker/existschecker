@@ -30,7 +30,10 @@ from decl_logic import collect_struct_conditions, make_formula_from_fact
 
 def make_decl_with_structs(*structs: Struct) -> DeclarationContextNameSpace:
     decls = {
-        s.name: SimpleNamespace(elaborated_unit=SimpleNamespace(ast=s))
+        s.name: SimpleNamespace(
+            elaborated_unit=SimpleNamespace(ast=s),
+            resolved_unit=SimpleNamespace(resolved_ast=None),
+        )
         for s in structs
     }
     return DeclarationContextNameSpace.from_namespace({"test.proof": DeclarationContext(Map(decls))})  # type: ignore[arg-type]
@@ -121,7 +124,10 @@ def test_struct_member_con_existence_and_uniqueness():
     struct_con = StructCon(name="Subset.first", ref_struct=subset_ref, ref=con_ref, ref_theorem=thm_ref)
 
     decls = {
-        d.name: SimpleNamespace(elaborated_unit=SimpleNamespace(ast=d))
+        d.name: SimpleNamespace(
+            elaborated_unit=SimpleNamespace(ast=d),
+            resolved_unit=SimpleNamespace(resolved_ast=None),
+        )
         for d in (eq_decl, subset, pair, thm, struct_con)
     }
     decl = DeclarationContextNameSpace.from_namespace({"test.proof": DeclarationContext(Map(decls))})  # type: ignore[arg-type]
