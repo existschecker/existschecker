@@ -1,7 +1,7 @@
 from lexer import Token
 from dataclasses import dataclass
 from lsprotocol import types as lsp
-from typing import Literal
+from typing import Literal, Mapping
 from enum import StrEnum
 from immutables import Map
 from resolved_ast_types import ResolvedUnit, ResolvedDeclaration, ResolvedEquality
@@ -469,13 +469,13 @@ class StructCon(Declaration):
     ref: RefStructCon
     ref_theorem: RefTheorem
 
-@dataclass
+@dataclass(frozen=True)
 class DeclarationContext:
-    declarations: dict[str, "DeclarationUnit"]
+    declarations: Map[str, "DeclarationUnit"]
 
     @staticmethod
     def init() -> "DeclarationContext":
-        return DeclarationContext(declarations={})
+        return DeclarationContext(declarations=Map())
 
     def add(self, declaration: "DeclarationUnit") -> "DeclarationContext":
         if not (isinstance(declaration.elaborated_unit.ast, Declaration) and declaration.success()):
@@ -486,46 +486,95 @@ class DeclarationContext:
             if any(isinstance(decl.elaborated_unit.ast, Equality) for decl in self.declarations.values()):
                 msg = "equality is already declared"
                 raise ContextError(msg)
-        return DeclarationContext(self.declarations | {declaration.elaborated_unit.ast.name: declaration})
+        return DeclarationContext(self.declarations.set(declaration.elaborated_unit.ast.name, declaration))
 
-@dataclass
+@dataclass(frozen=True)
 class DeclarationContextNameSpace:
-    namespace: dict[str, DeclarationContext]
+    namespace: Map[str, DeclarationContext]
+    decls_by_name: Map[str, tuple["DeclarationUnit", ...]]
+    equalities: tuple[Equality, ...]
+    resolved_equalities: tuple[ResolvedEquality, ...]
+
+    @staticmethod
+    def _build_indices(
+        namespace: Map[str, DeclarationContext],
+    ) -> tuple[Map[str, tuple["DeclarationUnit", ...]], tuple[Equality, ...], tuple[ResolvedEquality, ...]]:
+        index: dict[str, list[DeclarationUnit]] = {}
+        equalities: list[Equality] = []
+        resolved_equalities: list[ResolvedEquality] = []
+        for file_decl in namespace.values():
+            for name, decl in file_decl.declarations.items():
+                bucket = index.get(name)
+                if bucket is None:
+                    index[name] = [decl]
+                else:
+                    bucket.append(decl)
+                if isinstance(decl.elaborated_unit.ast, Equality):
+                    equalities.append(decl.elaborated_unit.ast)
+                resolved_unit = getattr(decl, "resolved_unit", None)
+                if resolved_unit is not None and isinstance(resolved_unit.resolved_ast, ResolvedEquality):
+                    resolved_equalities.append(resolved_unit.resolved_ast)
+        return (
+            Map({k: tuple(v) for k, v in index.items()}),
+            tuple(equalities),
+            tuple(resolved_equalities),
+        )
+
+    @staticmethod
+    def from_namespace(namespace: Mapping[str, DeclarationContext]) -> "DeclarationContextNameSpace":
+        ns_map = namespace if isinstance(namespace, Map) else Map(namespace)
+        decls_by_name, equalities, resolved_equalities = DeclarationContextNameSpace._build_indices(ns_map)
+        return DeclarationContextNameSpace(
+            namespace=ns_map,
+            decls_by_name=decls_by_name,
+            equalities=equalities,
+            resolved_equalities=resolved_equalities,
+        )
 
     @staticmethod
     def init() -> "DeclarationContextNameSpace":
-        return DeclarationContextNameSpace(namespace={})
+        return DeclarationContextNameSpace(
+            namespace=Map(),
+            decls_by_name=Map(),
+            equalities=(),
+            resolved_equalities=(),
+        )
 
     def add(self, path: str, declaration: "DeclarationUnit") -> "DeclarationContextNameSpace":
         if not (isinstance(declaration.elaborated_unit.ast, Declaration) and declaration.success()):
             return self
         context = self.namespace.get(path, DeclarationContext.init()).add(declaration)
-        return DeclarationContextNameSpace(self.namespace | {path: context})
+        name = declaration.elaborated_unit.ast.name
+        new_namespace = self.namespace.set(path, context)
+        prev = self.decls_by_name.get(name, ())
+        new_decls_by_name = self.decls_by_name.set(name, prev + (declaration,))
+        new_equalities = self.equalities + (declaration.elaborated_unit.ast,) if isinstance(declaration.elaborated_unit.ast, Equality) else self.equalities
+        resolved_ast = declaration.resolved_unit.resolved_ast
+        new_resolved_equalities = self.resolved_equalities + (resolved_ast,) if isinstance(resolved_ast, ResolvedEquality) else self.resolved_equalities
+        return DeclarationContextNameSpace(
+            namespace=new_namespace,
+            decls_by_name=new_decls_by_name,
+            equalities=new_equalities,
+            resolved_equalities=new_resolved_equalities,
+        )
 
     def merge(self, other: "DeclarationContextNameSpace") -> "DeclarationContextNameSpace":
-        return DeclarationContextNameSpace(other.namespace | self.namespace)
+        return DeclarationContextNameSpace.from_namespace(other.namespace.update(self.namespace))
 
     def get_equality(self) -> Equality | None:
-        candidates: list[Equality] = []
-        for file_decl in self.namespace.values():
-            for decl in file_decl.declarations.values():
-                if isinstance(decl.elaborated_unit.ast, Equality):
-                    candidates.append(decl.elaborated_unit.ast)
-        if len(candidates) == 0:
+        if len(self.equalities) == 0:
             return None
-        elif len(candidates) == 1:
-            return candidates[0]
+        elif len(self.equalities) == 1:
+            return self.equalities[0]
         else:
-            msg = f"{len(candidates)} candidates found for equality"
+            msg = f"{len(self.equalities)} candidates found for equality"
             raise ContextError(msg)
 
     def get_ast_candidates[T: Declaration](self, ast_type: type[T], name: str) -> list[T]:
-        candidates: list[T] = []
-        for file_decl in self.namespace.values():
-            decl = file_decl.declarations.get(name)
-            if decl is not None and isinstance(decl.elaborated_unit.ast, ast_type):
-                candidates.append(decl.elaborated_unit.ast)
-        return candidates
+        decls = self.decls_by_name.get(name)
+        if decls is None:
+            return []
+        return [decl.elaborated_unit.ast for decl in decls if isinstance(decl.elaborated_unit.ast, ast_type)]
 
     def has_ast[T: Declaration](self, ast_type: type[T], name: str) -> bool:
         candidates = self.get_ast_candidates(ast_type, name)
@@ -546,26 +595,19 @@ class DeclarationContextNameSpace:
             raise ContextError(msg)
 
     def get_resolved_equality(self) -> ResolvedEquality | None:
-        candidates: list[ResolvedEquality] = []
-        for file_decl in self.namespace.values():
-            for decl in file_decl.declarations.values():
-                if isinstance(decl.resolved_unit.resolved_ast, ResolvedEquality):
-                    candidates.append(decl.resolved_unit.resolved_ast)
-        if len(candidates) == 0:
+        if len(self.resolved_equalities) == 0:
             return None
-        elif len(candidates) == 1:
-            return candidates[0]
+        elif len(self.resolved_equalities) == 1:
+            return self.resolved_equalities[0]
         else:
-            msg = f"{len(candidates)} candidates found for equality"
+            msg = f"{len(self.resolved_equalities)} candidates found for equality"
             raise ContextError(msg)
 
     def get_resolved_ast_candidates[T: ResolvedDeclaration](self, ast_type: type[T], name: str) -> list[T]:
-        candidates: list[T] = []
-        for file_decl in self.namespace.values():
-            decl = file_decl.declarations.get(name)
-            if decl is not None and isinstance(decl.resolved_unit.resolved_ast, ast_type):
-                candidates.append(decl.resolved_unit.resolved_ast)
-        return candidates
+        decls = self.decls_by_name.get(name)
+        if decls is None:
+            return []
+        return [decl.resolved_unit.resolved_ast for decl in decls if isinstance(decl.resolved_unit.resolved_ast, ast_type)]
 
     def has_resolved_ast[T: ResolvedDeclaration](self, ast_type: type[T], name: str) -> bool:
         candidates = self.get_resolved_ast_candidates(ast_type, name)
@@ -586,10 +628,7 @@ class DeclarationContextNameSpace:
             raise ContextError(msg)
 
     def get_used_names(self) -> set[str]:
-        names: set[str] = set()
-        for ctx in self.namespace.values():
-            names.update(ctx.declarations.keys())
-        return names
+        return set(self.decls_by_name.keys())
 
 @dataclass(frozen=True)
 class Context:

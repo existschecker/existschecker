@@ -33,7 +33,7 @@ def make_decl_with_structs(*structs: Struct) -> DeclarationContextNameSpace:
         s.name: SimpleNamespace(elaborated_unit=SimpleNamespace(ast=s))
         for s in structs
     }
-    return DeclarationContextNameSpace({"test.proof": DeclarationContext(decls)})  # type: ignore[arg-type]
+    return DeclarationContextNameSpace.from_namespace({"test.proof": DeclarationContext(Map(decls))})  # type: ignore[arg-type]
 
 def test_collect_struct_conditions_nested():
     subset_ref = RefStruct("Subset")
@@ -124,7 +124,7 @@ def test_struct_member_con_existence_and_uniqueness():
         d.name: SimpleNamespace(elaborated_unit=SimpleNamespace(ast=d))
         for d in (eq_decl, subset, pair, thm, struct_con)
     }
-    decl = DeclarationContextNameSpace({"test.proof": DeclarationContext(decls)})  # type: ignore[arg-type]
+    decl = DeclarationContextNameSpace.from_namespace({"test.proof": DeclarationContext(Map(decls))})  # type: ignore[arg-type]
 
     # ネストした構造体フィールド q.u.first の existence / uniqueness
     q = StructVar("q", pair_ref)
