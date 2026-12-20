@@ -1,8 +1,8 @@
 from lsprotocol import types as lsp
 from pygls import uris
 from immutables import Map
-from ast_types import LexedUnit, Term, Declaration, PrimPred, Axiom, Theorem, DefPred, DefCon, DefConTerm, DefFun, DefFunTerm, Equality, InvalidDeclaration, Formula, AtomicFormula, Not, And, Or, Implies, Iff, Forall, Exists, ExistsUniq, PredTemplate, Var, FunTemplate, RefEquality, Compound, RefPrimPred, RefDefPred, RefDefCon, RefDefConTerm, RefDefFun, RefDefFunTerm, VarTerm, PredTerm, FunTerm, Control, Any, Assume, Divide, Some, Construct, Deny, Case, Contradict, Explode, Apply, Lift, Characterize, Invoke, Expand, Fold, Pad, Split, Connect, Substitute, Show, Assert, InvalidControl, RefAxiom, RefTheorem, RefDefConExist, RefDefConUniq, RefDefFunExist, RefDefFunUniq, RefFact, PredLambda, FunLambda, Bottom, Include, InvalidInclude, DeclarationContextNameSpace, RefStruct, Struct, RefStructCondition, RefStructMemberCondition, StructVar, RefStructField, StructMemberField, RefStructPred, StructPred, ElaboratedUnit, StructCon, RefStructCon, ContextError, StructMemberPred, StructMemberCon, RefStructMemberConExist, RefStructMemberConUniq, StructSelf
-from resolved_ast_types import ResolvedTerm, ResolvedFormula, ResolvedVarTerm, ResolvedVar, ResolvedRefDefCon, ResolvedRefDefConTerm, ResolvedFunTerm, ResolvedRefDefFun, ResolvedRefDefFunTerm, ResolvedFunTemplate, ResolvedFunLambda, ResolvedCompound, ResolvedPredTerm, ResolvedRefEquality, ResolvedRefPrimPred, ResolvedRefDefPred, ResolvedPredTemplate, ResolvedPredLambda, ResolvedAtomicFormula, ResolvedNot, ResolvedAnd, ResolvedOr, ResolvedImplies, ResolvedIff, ResolvedForall, ResolvedExists, ResolvedExistsUniq, ResolvedBottom, ResolvedRefFact, ResolvedRefAxiom, ResolvedRefTheorem, ResolvedRefDefConExist, ResolvedRefDefConUniq, ResolvedRefDefFunExist, ResolvedRefDefFunUniq, ResolvedControl, ResolvedInvalidControl, ResolvedAssume, ResolvedAny, ResolvedCase, ResolvedDivide, ResolvedSome, ResolvedConstruct, ResolvedDeny, ResolvedContradict, ResolvedExplode, ResolvedApply, ResolvedLift, ResolvedCharacterize, ResolvedInvoke, ResolvedExpand, ResolvedFold, ResolvedPad, ResolvedSplit, ResolvedConnect, ResolvedSubstitute, ResolvedShow, ResolvedAssert, ResolvedDeclaration, ResolvedInvalidDeclaration, ResolvedPrimPred, ResolvedAxiom, ResolvedTheorem, ResolvedDefPred, ResolvedDefCon, ResolvedDefConTerm, ResolvedDefFun, ResolvedDefFunTerm, ResolvedEquality, ResolvedInclude, ResolvedInvalidInclude, ResolvedRefStruct, ResolvedStructVar, ResolvedStructMemberField, ResolvedRefStructCondition, ResolvedRefStructMemberCondition, ResolvedStruct, ResolvedStructPred, ResolvedStructMemberPred, ResolvedRefStructPred, ResolvedUnit, ResolvedStructCon, ResolvedRefStructCon, ResolvedStructMemberCon, ResolvedRefStructMemberConExist, ResolvedRefStructMemberConUniq, ResolvedStructSelf
+from ast_types import LexedUnit, Term, Declaration, PrimPred, Axiom, Theorem, DefPred, DefCon, DefConTerm, DefConStruct, DefFun, DefFunTerm, Equality, InvalidDeclaration, Formula, AtomicFormula, Not, And, Or, Implies, Iff, Forall, Exists, ExistsUniq, PredTemplate, Var, FunTemplate, RefEquality, Compound, RefPrimPred, RefDefPred, RefDefCon, RefDefConTerm, RefDefConStruct, RefDefFun, RefDefFunTerm, VarTerm, PredTerm, FunTerm, Control, Any, Assume, Divide, Some, Construct, Deny, Case, Contradict, Explode, Apply, Lift, Characterize, Invoke, Expand, Fold, Pad, Split, Connect, Substitute, Show, Assert, InvalidControl, RefAxiom, RefTheorem, RefDefConExist, RefDefConUniq, RefDefFunExist, RefDefFunUniq, RefFact, PredLambda, FunLambda, Bottom, Include, InvalidInclude, DeclarationContextNameSpace, RefStruct, Struct, RefStructCondition, RefStructMemberCondition, StructVar, RefStructField, StructMemberField, RefStructPred, StructPred, ElaboratedUnit, StructCon, RefStructCon, ContextError, StructMemberPred, StructMemberCon, RefStructMemberConExist, RefStructMemberConUniq, StructSelf
+from resolved_ast_types import ResolvedTerm, ResolvedFormula, ResolvedVarTerm, ResolvedVar, ResolvedRefDefCon, ResolvedRefDefConTerm, ResolvedRefDefConStruct, ResolvedFunTerm, ResolvedRefDefFun, ResolvedRefDefFunTerm, ResolvedFunTemplate, ResolvedFunLambda, ResolvedCompound, ResolvedPredTerm, ResolvedRefEquality, ResolvedRefPrimPred, ResolvedRefDefPred, ResolvedPredTemplate, ResolvedPredLambda, ResolvedAtomicFormula, ResolvedNot, ResolvedAnd, ResolvedOr, ResolvedImplies, ResolvedIff, ResolvedForall, ResolvedExists, ResolvedExistsUniq, ResolvedBottom, ResolvedRefFact, ResolvedRefAxiom, ResolvedRefTheorem, ResolvedRefDefConExist, ResolvedRefDefConUniq, ResolvedRefDefFunExist, ResolvedRefDefFunUniq, ResolvedControl, ResolvedInvalidControl, ResolvedAssume, ResolvedAny, ResolvedCase, ResolvedDivide, ResolvedSome, ResolvedConstruct, ResolvedDeny, ResolvedContradict, ResolvedExplode, ResolvedApply, ResolvedLift, ResolvedCharacterize, ResolvedInvoke, ResolvedExpand, ResolvedFold, ResolvedPad, ResolvedSplit, ResolvedConnect, ResolvedSubstitute, ResolvedShow, ResolvedAssert, ResolvedDeclaration, ResolvedInvalidDeclaration, ResolvedPrimPred, ResolvedAxiom, ResolvedTheorem, ResolvedDefPred, ResolvedDefCon, ResolvedDefConTerm, ResolvedDefConStruct, ResolvedDefFun, ResolvedDefFunTerm, ResolvedEquality, ResolvedInclude, ResolvedInvalidInclude, ResolvedRefStruct, ResolvedStructVar, ResolvedStructMemberField, ResolvedRefStructCondition, ResolvedRefStructMemberCondition, ResolvedStruct, ResolvedStructPred, ResolvedStructMemberPred, ResolvedRefStructPred, ResolvedUnit, ResolvedStructCon, ResolvedRefStructCon, ResolvedStructMemberCon, ResolvedRefStructMemberConExist, ResolvedRefStructMemberConUniq, ResolvedStructSelf
 from lexer import Token
 from logic_utils import LogicError
 from decl_logic import DeclLogicError
@@ -90,6 +90,8 @@ class Elaborator:
                 return self.elaborate_defcon(node)
             elif isinstance(node, ResolvedDefConTerm):
                 return self.elaborate_defconterm(node)
+            elif isinstance(node, ResolvedDefConStruct):
+                return self.elaborate_defconstruct(node)
             elif isinstance(node, ResolvedDefFun):
                 return self.elaborate_deffun(node)
             elif isinstance(node, ResolvedDefFunTerm):
@@ -165,6 +167,18 @@ class Elaborator:
         self.add_node_to_token(ref, node.ref)
         varterm = self.elaborate_var_term(node.varterm)
         elaborated = DefConTerm(node.name, ref, varterm, node.tex)
+        self.add_node_to_token(elaborated, node)
+        return elaborated
+
+    def elaborate_defconstruct(self, node: ResolvedDefConStruct) -> DefConStruct:
+        ref_struct = RefStruct(node.ref_struct.name)
+        self.add_node_to_token(ref_struct, node.ref_struct)
+        type_args = tuple(self.elaborate_var_term(arg) for arg in node.type_args)
+        ref = RefDefConStruct(node.ref.name, ref_struct, type_args)
+        self.add_node_to_token(ref, node.ref)
+        args = tuple(self.elaborate_var_term(arg) for arg in node.args)
+        proof = self.elaborate_block(node.proof)
+        elaborated = DefConStruct(node.name, ref, ref_struct, type_args, args, proof)
         self.add_node_to_token(elaborated, node)
         return elaborated
 
@@ -444,12 +458,19 @@ class Elaborator:
         self.add_node_to_token(elaborated, node)
         return (elaborated,)
 
-    def elaborate_refs_indexes(self, node: ResolvedExpand | ResolvedFold) -> tuple[tuple[RefDefConTerm | RefDefFunTerm | RefDefPred, ...], Map[RefDefConTerm | RefDefFunTerm | RefDefPred, tuple[int, ...]]]:
-        elaborated_refs: list[RefDefConTerm | RefDefFunTerm | RefDefPred] = []
-        indexes: dict[RefDefConTerm | RefDefFunTerm | RefDefPred, tuple[int, ...]] = {}
+    def elaborate_refs_indexes(self, node: ResolvedExpand | ResolvedFold) -> tuple[tuple[RefDefConTerm | RefDefConStruct | RefDefFunTerm | RefDefPred, ...], Map[RefDefConTerm | RefDefConStruct | RefDefFunTerm | RefDefPred, tuple[int, ...]]]:
+        elaborated_refs: list[RefDefConTerm | RefDefConStruct | RefDefFunTerm | RefDefPred] = []
+        indexes: dict[RefDefConTerm | RefDefConStruct | RefDefFunTerm | RefDefPred, tuple[int, ...]] = {}
         for ref in node.refs:
             if self.decl.has_ast(DefConTerm, ref.name):
                 elaborated_ref = RefDefConTerm(ref.name)
+                self.add_node_to_token(elaborated_ref, ref)
+                elaborated_refs.append(elaborated_ref)
+                if ref in node.indexes:
+                    indexes[elaborated_ref] = tuple(node.indexes[ref])
+            elif self.decl.has_ast(DefConStruct, ref.name):
+                def_con_struct = self.decl.get_ast(DefConStruct, ref.name)
+                elaborated_ref = RefDefConStruct(ref.name, def_con_struct.ref_struct, def_con_struct.type_args)
                 self.add_node_to_token(elaborated_ref, ref)
                 elaborated_refs.append(elaborated_ref)
                 if ref in node.indexes:
@@ -472,6 +493,9 @@ class Elaborator:
         for k, v in node.indexes.items():
             if self.decl.has_ast(DefConTerm, k.name):
                 indexes[RefDefConTerm(k.name)] = tuple(v)
+            elif self.decl.has_ast(DefConStruct, k.name):
+                def_con_struct = self.decl.get_ast(DefConStruct, k.name)
+                indexes[RefDefConStruct(k.name, def_con_struct.ref_struct, def_con_struct.type_args)] = tuple(v)
             elif self.decl.has_ast(DefFunTerm, k.name):
                 indexes[RefDefFunTerm(k.name)] = tuple(v)
             elif self.decl.has_ast(DefPred, k.name):
@@ -556,7 +580,7 @@ class Elaborator:
                 elaborated = RefDefFunUniq(node.name, self.elaborate_refdeffun(node.parent))
             elif isinstance(node, ResolvedRefStructMemberCondition):
                 parent = self.elaborate_var_term(node.parent)
-                if not isinstance(parent, (StructVar, StructMemberField)):
+                if not isinstance(parent, (StructVar, StructMemberField, RefDefConStruct)):
                     raise ElaborateError(node.parent, f"Unexpected type {type(parent)}")
                 ref_cond = RefStructCondition(node.struct_condition.name)
                 self.add_node_to_token(ref_cond, node.struct_condition)
@@ -653,6 +677,10 @@ class Elaborator:
             elaborated = RefDefCon(node.name)
         elif isinstance(node, ResolvedRefDefConTerm):
             elaborated = RefDefConTerm(node.name)
+        elif isinstance(node, ResolvedRefDefConStruct):
+            ref_struct = RefStruct(node.ref_struct.name)
+            type_args = tuple(self.elaborate_var_term(arg) for arg in node.type_args)
+            elaborated = RefDefConStruct(node.name, ref_struct, type_args)
         elif isinstance(node, ResolvedCompound):
             fun = self.elaborate_fun_term(node.fun)
             args = [self.elaborate_term(arg) for arg in node.args]
@@ -661,7 +689,7 @@ class Elaborator:
             return self.elaborate_struct_var(node)
         elif isinstance(node, ResolvedStructMemberField):
             parent = self.elaborate_var_term(node.parent)
-            if not isinstance(parent, (StructVar, StructMemberField)):
+            if not isinstance(parent, (StructVar, StructMemberField, RefDefConStruct)):
                 raise ElaborateError(node.parent, f"Unexpected type {type(parent)}")
             ref_field = RefStructField(node.struct_field.name)
             ref_struct = None if node.ref_struct is None else RefStruct(node.ref_struct.name)
@@ -671,7 +699,7 @@ class Elaborator:
             return StructSelf(RefStruct(node.ref_struct.name))
         elif isinstance(node, ResolvedStructMemberCon):
             parent = self.elaborate_var_term(node.parent)
-            if not isinstance(parent, (StructVar, StructMemberField, StructSelf)):
+            if not isinstance(parent, (StructVar, StructMemberField, RefDefConStruct, StructSelf)):
                 raise ElaborateError(node.parent, f"Unexpected type {type(parent)}")
             ref_con = RefStructCon(node.struct_con.name)
             self.add_node_to_token(ref_con, node.struct_con)
@@ -694,8 +722,8 @@ class Elaborator:
         self.add_node_to_token(elaborated, node)
         return elaborated
 
-    def get_struct_access_name(self, node: ResolvedStructVar | ResolvedStructMemberField) -> str:
-        if isinstance(node, ResolvedStructVar):
+    def get_struct_access_name(self, node: ResolvedStructVar | ResolvedStructMemberField | ResolvedRefDefConStruct) -> str:
+        if isinstance(node, (ResolvedStructVar, ResolvedRefDefConStruct)):
             return node.name
         elif isinstance(node, ResolvedStructMemberField):
             parent_name = self.get_struct_access_name(node.parent)
@@ -718,7 +746,7 @@ class Elaborator:
             elaborated = PredLambda(args, body)
         elif isinstance(node, ResolvedStructMemberPred):
             parent = self.elaborate_var_term(node.parent)
-            if not isinstance(parent, (StructVar, StructMemberField, StructSelf)):
+            if not isinstance(parent, (StructVar, StructMemberField, RefDefConStruct, StructSelf)):
                 raise ElaborateError(node.parent, f"Unexpected type {type(parent)}")
             ref_pred = RefStructPred(node.struct_pred.name)
             self.add_node_to_token(ref_pred, node.struct_pred)

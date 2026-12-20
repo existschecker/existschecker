@@ -624,3 +624,59 @@ theorem test51 \forall p: Subset \forall r: Refines(p) \forall c: Chain(p, r) \f
     }
   }
 }
+
+axiom empty_exists \exists! x (\forall z (\neg(in(z, x))))
+
+theorem empty_ex \exists! x (\forall z (\neg(in(z, x)))) {
+  assert empty_exists
+}
+
+definition constant empty by empty_ex
+
+definition constant empty_subset: Subset with empty, empty {
+  any z {
+    assume in(z, empty) {}
+  }
+  fold for subset conclude subset(empty, empty)
+}
+
+definition constant empty_refines: Refines(empty_subset) with empty {
+  assert empty_subset.relation
+}
+
+definition constant empty_chain: Chain(empty_subset, empty_refines) with empty {
+  assert empty_refines.subX
+}
+
+definition constant empty_chainpair: ChainPair(empty_subset) with empty_refines, empty_chain {
+  assert empty_subset.relation
+}
+
+theorem test52 \forall a (in(a, empty) \to empty_refines.inZandY(a)) {
+  any a {
+    assume in(a, empty) {
+      apply invoke test39 for empty_subset, empty_refines, a
+    }
+  }
+}
+
+theorem test53 equal(empty_subset.first, empty) \wedge equal(empty_refines.base, empty) {
+  assert empty_subset.first.existence
+  assert empty_refines.base.existence
+  connect equal(empty_subset.first, empty) \wedge equal(empty_refines.base, empty)
+}
+
+theorem test54 equal(empty_chainpair.c.W, empty) \wedge subset(empty_subset.X, empty_subset.Y) {
+  assert empty_subset.relation
+  expand subset(empty_subset.X, empty_subset.Y) for empty_subset
+  fold for empty_subset conclude subset(empty_subset.X, empty_subset.Y)
+  connect equal(empty_chainpair.c.W, empty) \wedge subset(empty_subset.X, empty_subset.Y)
+}
+
+theorem test55 \forall r: Refines(empty_subset) \forall a (in(a, r.Z) \to in(a, empty)) {
+  any r: Refines(empty_subset), a {
+    assume in(a, r.Z) {
+      apply invoke test38 for empty_subset, r, a
+    }
+  }
+}

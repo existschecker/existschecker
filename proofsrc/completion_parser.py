@@ -1,5 +1,5 @@
 from lexer import Token
-from ast_types import PrimPred, DefPred, Equality, DefCon, DefConTerm, DefFun, DefFunTerm, Axiom, Theorem
+from ast_types import PrimPred, DefPred, Equality, DefCon, DefConTerm, DefConStruct, DefFun, DefFunTerm, Axiom, Theorem, Struct
 from dataclasses import dataclass
 
 @dataclass(frozen=True)
@@ -164,8 +164,10 @@ class CompletionParser:
             return self.parse_defcon()
         elif self.stream.peek().type == "AS":
             return self.parse_defconterm()
+        elif self.stream.peek().type == "COLON":
+            return self.parse_defconstruct()
         else:
-            raise ExpectedTokenError(("BY", "AS"))
+            raise ExpectedTokenError(("BY", "AS", "COLON"))
 
     def parse_defcon(self) -> None:
         self.stream.consume("BY")
@@ -179,6 +181,23 @@ class CompletionParser:
         self.stream.consume("AS")
         self.parse_term(CompletionContext.init())
         self.parse_tex()
+
+    def parse_defconstruct(self) -> None:
+        self.stream.consume("COLON")
+        if self.stream.peek().type == "IDENT":
+            type_name = self.stream.consume("IDENT").value
+        else:
+            raise ExpectedTokenError(("IDENT",), (Struct,))
+        context = CompletionContext.init()
+        if self.stream.peek().type == "LPAREN":
+            self.stream.consume("LPAREN")
+            self.parse_terms(context, CallState(AccessState((type_name,)), 0))
+            self.stream.consume("RPAREN")
+        self.stream.consume("WITH")
+        self.parse_terms(context, CallState(AccessState((type_name,)), 0))
+        self.stream.consume("LBRACE")
+        self.parse_block(context)
+        self.stream.consume("RBRACE")
 
     def parse_deffun_or_deffunterm(self) -> None:
         self.stream.consume("FUNCTION")
@@ -676,7 +695,7 @@ class CompletionParser:
             self.stream.consume("DOT")
             self.parse_term(local_ctx, call)
         else:
-            raise ExpectedTokenError(("IDENT", "LAMBDA_PRED", "LAMBDA_FUN"), (PrimPred, DefPred, Equality, DefCon, DefConTerm, DefFun, DefFunTerm), call, context)
+            raise ExpectedTokenError(("IDENT", "LAMBDA_PRED", "LAMBDA_FUN"), (PrimPred, DefPred, Equality, DefCon, DefConTerm, DefConStruct, DefFun, DefFunTerm), call, context)
 
     def parse_tex(self) -> None:
         if self.stream.peek().type == "TEX":
@@ -805,7 +824,7 @@ class CompletionParser:
             if self.stream.peek().type == "IDENT":
                 self.stream.consume("IDENT")
             else:
-                raise ExpectedTokenError(("IDENT",), (DefPred, DefConTerm, DefFunTerm))
+                raise ExpectedTokenError(("IDENT",), (DefPred, DefConTerm, DefConStruct, DefFunTerm))
             if self.stream.peek().type == "LBRACKET":
                 self.stream.consume("LBRACKET")
                 while True:

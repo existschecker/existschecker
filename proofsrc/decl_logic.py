@@ -1,4 +1,4 @@
-from ast_types import RefFact, RefAxiom, RefTheorem, RefDefConExist, RefDefConUniq, RefDefFunExist, RefDefFunUniq, DeclarationContextNameSpace, Formula, Axiom, Theorem, DefCon, DefFun, ExistsUniq, RefDefCon, RefDefFun, Forall, Implies, AtomicFormula, Compound, Var, RefEquality, StructVar, StructMemberField, RefStructCondition, Struct, Term, RefStructField, RefStructMemberCondition, StructCon, StructMemberCon, RefStructMemberConExist, RefStructMemberConUniq, StructSelf
+from ast_types import RefFact, RefAxiom, RefTheorem, RefDefConExist, RefDefConUniq, RefDefFunExist, RefDefFunUniq, DeclarationContextNameSpace, Formula, Axiom, Theorem, DefCon, DefFun, ExistsUniq, RefDefCon, RefDefFun, Forall, Implies, AtomicFormula, Compound, Var, RefEquality, StructVar, RefDefConStruct, StructMemberField, RefStructCondition, Struct, Term, RefStructField, RefStructMemberCondition, StructCon, StructMemberCon, RefStructMemberConExist, RefStructMemberConUniq, StructSelf
 from logic_utils import AlphaEquiv, Substitutor, collect_vars, fresh_var, strip_forall_vars, make_forall_vars, beta_reduction_formula, beta_reduction_var_term, alpha_safe_formula, mapping_adapter
 
 class DeclLogicError(Exception):
@@ -134,9 +134,9 @@ def make_formula_from_fact(fact: RefFact, decl: DeclarationContextNameSpace) -> 
     return formula
 
 def collect_struct_conditions(
-    target: StructVar | StructMemberField,
+    target: StructVar | StructMemberField | RefDefConStruct,
     decl: DeclarationContextNameSpace,
-) -> dict[tuple[StructVar | StructMemberField, RefStructCondition], Formula]:
+) -> dict[tuple[StructVar | StructMemberField | RefDefConStruct, RefStructCondition], Formula]:
     ref_struct = target.ref_struct
     if ref_struct is None:
         raise DeclLogicError(f"ref_struct of {target} is unknown")
@@ -146,7 +146,7 @@ def collect_struct_conditions(
     mapping: dict[Term, Term] = {}
     for param, arg in zip(struct.params, target.type_args):
         mapping[param] = arg
-    conditions: dict[tuple[StructVar | StructMemberField, RefStructCondition], Formula] = {}
+    conditions: dict[tuple[StructVar | StructMemberField | RefDefConStruct, RefStructCondition], Formula] = {}
     for field in struct.fields:
         if isinstance(field, Var):
             member = StructMemberField(target, RefStructField(field.name), None)

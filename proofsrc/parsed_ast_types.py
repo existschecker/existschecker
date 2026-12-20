@@ -265,6 +265,14 @@ class ParsedDefConTerm(ParsedDeclaration):
     tex: tuple[str, ...]
 
 @dataclass(frozen=True)
+class ParsedDefConStruct(ParsedDeclaration):
+    ref: ParsedIdent
+    ref_struct: ParsedIdent
+    type_args: tuple[ParsedExpr, ...]
+    args: tuple[ParsedExpr, ...]
+    proof: tuple[ParsedControl, ...]
+
+@dataclass(frozen=True)
 class ParsedDefFun(ParsedDeclaration):
     ref: ParsedIdent
     ref_theorem: ParsedIdent

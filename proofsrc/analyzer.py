@@ -8,8 +8,8 @@ from typing import Sequence
 from immutables import Map
 from dependency import DependencyResolver, DependencyResult
 from lexer import KEYWORDS, STRINGS, Token
-from ast_types import DeclarationUnit, Workspace, Declaration, Include, Control, Formula, Term, RefFact, FormatError, RenderError, Bottom, DeclarationContextNameSpace, RefStruct, RefStructCondition, StructVar, RefStructPred, Equality, PrimPred, DefPred, DefFunTerm, Var, PredTemplate, DefCon, DefConTerm, DefFun, Struct, StructPred, LexedUnit, RefStructCon, ProofInfo, StructCon
-from resolved_ast_types import ResolvedInclude, ResolvedDeclaration, ResolvedControl, ResolvedFormula, ResolvedTerm, ResolvedRefFact, ResolvedRefStruct, ResolvedRefStructField, ResolvedRefStructCondition, ResolvedStructVar, ResolvedRefEquality, ResolvedRefPrimPred, ResolvedRefDefPred, ResolvedRefDefCon, ResolvedRefDefConTerm, ResolvedRefDefFun, ResolvedRefDefFunTerm, ResolvedPredLambda, ResolvedFunLambda, ResolvedRefStructPred, ResolvedRefStructCon, ResolvedRefAxiom, ResolvedRefTheorem
+from ast_types import DeclarationUnit, Workspace, Declaration, Include, Control, Formula, Term, RefFact, FormatError, RenderError, Bottom, DeclarationContextNameSpace, RefStruct, RefStructCondition, StructVar, RefStructPred, Equality, PrimPred, DefPred, DefFunTerm, Var, PredTemplate, DefCon, DefConTerm, DefConStruct, DefFun, Struct, StructPred, LexedUnit, RefStructCon, ProofInfo, StructCon
+from resolved_ast_types import ResolvedInclude, ResolvedDeclaration, ResolvedControl, ResolvedFormula, ResolvedTerm, ResolvedRefFact, ResolvedRefStruct, ResolvedRefStructField, ResolvedRefStructCondition, ResolvedStructVar, ResolvedRefEquality, ResolvedRefPrimPred, ResolvedRefDefPred, ResolvedRefDefCon, ResolvedRefDefConTerm, ResolvedRefDefConStruct, ResolvedRefDefFun, ResolvedRefDefFunTerm, ResolvedPredLambda, ResolvedFunLambda, ResolvedRefStructPred, ResolvedRefStructCon, ResolvedRefAxiom, ResolvedRefTheorem
 from splitter import split
 from to_html import Renderer
 from parser import Parser
@@ -321,6 +321,13 @@ class Analyzer:
                     return unit.elaborated_unit.ast
         return None
 
+    def find_defconstruct(self, name: str, order: list[str]) -> DefConStruct | None:
+        for path in order:
+            for unit in self.old_workspace.file_units[path]:
+                if isinstance(unit.elaborated_unit.ast, DefConStruct) and unit.elaborated_unit.ast.name == name:
+                    return unit.elaborated_unit.ast
+        return None
+
     def find_struct_predicate(self, type_name: str, order: list[str]) -> list[StructPred]:
         preds: list[StructPred] = []
         for path in order:
@@ -374,23 +381,28 @@ class Analyzer:
                     current_unit = self.get_unit_at(params.text_document.uri, params.position)
                     if current_unit is not None:
                         name = e.access.names[0]
+                        order = self.old_workspace.dependency_result.get_dependent_order(current_unit.lexed_unit.file)
+                        type_name: str | None = None
                         if e.context is not None:
                             type_name = next((item.type_name for item in e.context.form if isinstance(item, CompletionTypedVar) and item.name == name), None)
                             if type_name is None:
                                 type_name = next((item.type_name for item in e.context.ctrl if isinstance(item, CompletionTypedVar) and item.name == name), None)
-                                if type_name is None:
-                                    return []
-                            order = self.old_workspace.dependency_result.get_dependent_order(current_unit.lexed_unit.file)
-                            type_name = self.resolve_access_type(type_name, e.access.names[1:], order)
-                            if type_name is not None:
-                                struct = self.find_struct(type_name, order)
-                                if struct is not None:
-                                    candidates.extend((field.name, lsp.CompletionItemKind.Variable) for field in struct.fields)
-                                    candidates.extend((condition.name, lsp.CompletionItemKind.Function) for condition in struct.conditions)
-                                    preds = self.find_struct_predicate(type_name, order)
-                                    candidates.extend((pred.ref.name, lsp.CompletionItemKind.Variable) for pred in preds)
-                                    cons = self.find_struct_constant(type_name, order)
-                                    candidates.extend((con.ref.name, lsp.CompletionItemKind.Constant) for con in cons)
+                        if type_name is None:
+                            def_con_struct = self.find_defconstruct(name, order)
+                            if def_con_struct is not None:
+                                type_name = def_con_struct.ref_struct.name
+                        if type_name is None:
+                            return []
+                        type_name = self.resolve_access_type(type_name, e.access.names[1:], order)
+                        if type_name is not None:
+                            struct = self.find_struct(type_name, order)
+                            if struct is not None:
+                                candidates.extend((field.name, lsp.CompletionItemKind.Variable) for field in struct.fields)
+                                candidates.extend((condition.name, lsp.CompletionItemKind.Function) for condition in struct.conditions)
+                                preds = self.find_struct_predicate(type_name, order)
+                                candidates.extend((pred.ref.name, lsp.CompletionItemKind.Variable) for pred in preds)
+                                cons = self.find_struct_constant(type_name, order)
+                                candidates.extend((con.ref.name, lsp.CompletionItemKind.Constant) for con in cons)
                 else:
                     args = self.get_signature_help_args(e, path)
                     if e.call is None:
@@ -410,11 +422,13 @@ class Analyzer:
                     decl_types: list[type] = []
                     for arg_type in arg_types:
                         if arg_type is CompletionVar:
-                            decl_types.extend([DefCon, DefConTerm, DefFun, DefFunTerm])
+                            decl_types.extend([DefCon, DefConTerm, DefConStruct, DefFun, DefFunTerm])
                         elif arg_type is CompletionPredTemplate:
                             decl_types.extend([PrimPred, DefPred, Equality])
                         else:
                             decl_types.extend([DefFun, DefFunTerm])
+                    if Struct in e.decl_types:
+                        decl_types.append(Struct)
                     current_unit = self.get_unit_at(params.text_document.uri, params.position)
                     if current_unit is not None:
                         order = self.old_workspace.dependency_result.get_dependent_order(current_unit.lexed_unit.file)
@@ -449,11 +463,15 @@ class Analyzer:
         if e.call is None:
             return ()
         if len(e.call.callee.names) > 1:
-            if e.context is None:
-                return ()
             order = self.old_workspace.dependency_result.get_dependent_order(path)
             root = e.call.callee.names[0]
-            type_name = next((item.type_name for item in e.context.form + e.context.ctrl if isinstance(item, CompletionTypedVar) and item.name == root), None)
+            type_name: str | None = None
+            if e.context is not None:
+                type_name = next((item.type_name for item in e.context.form + e.context.ctrl if isinstance(item, CompletionTypedVar) and item.name == root), None)
+            if type_name is None:
+                def_con_struct = self.find_defconstruct(root, order)
+                if def_con_struct is not None:
+                    type_name = def_con_struct.ref_struct.name
             if type_name is None:
                 return ()
             type_name = self.resolve_access_type(type_name, e.call.callee.names[1:-1], order)
@@ -658,7 +676,7 @@ class Analyzer:
             for token, node in unit.resolved_unit.resolved_token_to_node.items():
                 if isinstance(node, (ResolvedRefAxiom, ResolvedRefTheorem, ResolvedRefStructCondition)):
                     t_type = TokenType.FUNCTION
-                elif isinstance(node, (ResolvedRefEquality, ResolvedRefPrimPred, ResolvedRefDefPred, ResolvedRefDefCon, ResolvedRefDefConTerm, ResolvedRefDefFun, ResolvedRefDefFunTerm)):
+                elif isinstance(node, (ResolvedRefEquality, ResolvedRefPrimPred, ResolvedRefDefPred, ResolvedRefDefCon, ResolvedRefDefConTerm, ResolvedRefDefConStruct, ResolvedRefDefFun, ResolvedRefDefFunTerm)):
                     t_type = TokenType.CONSTANT
                 elif isinstance(node, ResolvedRefStruct):
                     t_type = TokenType.STRUCT

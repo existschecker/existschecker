@@ -1,6 +1,6 @@
 from typing import Literal
 
-from ast_types import Term, Formula, Var, RefDefCon, RefDefConTerm, RefDefFun, RefDefFunTerm, FunTemplate, FunLambda, Compound, RefEquality, RefPrimPred, RefDefPred, PredTemplate, PredLambda, AtomicFormula, Not, And, Or, Implies, Iff, Forall, Exists, ExistsUniq, Bottom, RefFact, FormatError, DeclarationContextNameSpace, PrimPred, DefPred, DefFun, DefFunTerm, DefCon, DefConTerm, StructVar, StructMemberField, StructMemberPred, StructMemberCon, StructSelf
+from ast_types import Term, Formula, Var, RefDefCon, RefDefConTerm, RefDefConStruct, RefDefFun, RefDefFunTerm, FunTemplate, FunLambda, Compound, RefEquality, RefPrimPred, RefDefPred, PredTemplate, PredLambda, AtomicFormula, Not, And, Or, Implies, Iff, Forall, Exists, ExistsUniq, Bottom, RefFact, FormatError, DeclarationContextNameSpace, PrimPred, DefPred, DefFun, DefFunTerm, DefCon, DefConTerm, StructVar, StructMemberField, StructMemberPred, StructMemberCon, StructSelf
 from logic_utils import flatten_op
 
 class ExprFormatter:
@@ -65,7 +65,7 @@ class ExprFormatter:
             if isinstance(expr.parent, StructSelf):
                 return expr.struct_con.name
             return f"{self.pretty_term(expr.parent)}.{expr.struct_con.name}"        
-        elif isinstance(expr, (RefEquality, RefPrimPred, RefDefPred, RefDefFun, RefDefFunTerm)):
+        elif isinstance(expr, (RefEquality, RefPrimPred, RefDefPred, RefDefFun, RefDefFunTerm, RefDefConStruct)):
             if self.mode == "source":
                 return expr.name
             else:
