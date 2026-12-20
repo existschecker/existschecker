@@ -103,48 +103,43 @@ theorem fep_rel_subset \forall X (subset(fep_rel(X), fmapset(two, X))) {
   }
 }
 
-struct Structure predicate isepstruct(X) as equal(dom, X) \wedge equal(ipred, singleton(op(emptyset, fep_rel(X)))) \wedge equal(iconst, emptyset) \wedge equal(ifun, emptyset)
-
-theorem epstruct_conditions \forall X (fun(singleton(op(emptyset, fep_rel(X)))) \wedge dom(singleton(op(emptyset, fep_rel(X))), setlang.pred) \wedge \forall p \forall n \forall R (in(op(p, n), setlang.arpred) \wedge in(op(p, R), singleton(op(emptyset, fep_rel(X)))) \to subset(R, fmapset(n, X))) \wedge fun(emptyset) \wedge dom(emptyset, setlang.const) \wedge \forall c \forall d (in(op(c, d), emptyset) \to in(d, X)) \wedge fun(emptyset) \wedge dom(emptyset, setlang.fun) \wedge \forall f \forall n \forall F (in(op(f, n), setlang.arfun) \wedge in(op(f, F), emptyset) \to map(F, fmapset(n, X), X))) {
-  any X {
-    apply singleton_op_is_fun for emptyset, fep_rel(X)
-    apply singleton_op_dom for emptyset, fep_rel(X)
-    any p, n, R {
-      assume in(op(p, n), setlang.arpred) \wedge in(op(p, R), singleton(op(emptyset, fep_rel(X)))) {
-        split in(op(p, n), setlang.arpred) \wedge in(op(p, R), singleton(op(emptyset, fep_rel(X))))
-        apply invoke rightward singleton_characterization for op(emptyset, two), op(p, n)
-        apply invoke op_characterization for p, n, emptyset, two
-        split 2 equal(p, emptyset) \wedge equal(n, two)
-        apply invoke rightward singleton_characterization for op(emptyset, fep_rel(X)), op(p, R)
-        apply invoke op_characterization for p, R, emptyset, fep_rel(X)
-        split 2 equal(p, emptyset) \wedge equal(R, fep_rel(X))
-        apply fep_rel_subset for X
-        substitute subset(fep_rel(X), fmapset(two, X)) for fep_rel(X): R
-        substitute subset(R, fmapset(two, X)) for two: n
-      }
+definition function epstruct(X): Structure(setlang) with X, singleton(op(emptyset, fep_rel(X))), emptyset, emptyset {
+  apply singleton_op_is_fun for emptyset, fep_rel(X)
+  apply singleton_op_dom for emptyset, fep_rel(X)
+  any p, n, R {
+    assume in(op(p, n), setlang.arpred) \wedge in(op(p, R), singleton(op(emptyset, fep_rel(X)))) {
+      split in(op(p, n), setlang.arpred) \wedge in(op(p, R), singleton(op(emptyset, fep_rel(X))))
+      apply invoke rightward singleton_characterization for op(emptyset, two), op(p, n)
+      apply invoke op_characterization for p, n, emptyset, two
+      split 2 equal(p, emptyset) \wedge equal(n, two)
+      apply invoke rightward singleton_characterization for op(emptyset, fep_rel(X)), op(p, R)
+      apply invoke op_characterization for p, R, emptyset, fep_rel(X)
+      split 2 equal(p, emptyset) \wedge equal(R, fep_rel(X))
+      apply fep_rel_subset for X
+      substitute subset(fep_rel(X), fmapset(two, X)) for fep_rel(X): R
+      substitute subset(R, fmapset(two, X)) for two: n
     }
-    assert emptyset_is_fun
-    assert dom_of_emptyset_is_emptyset
-    any c, d {
-      assume in(op(c, d), emptyset) {
-        apply emptyset.existence for op(c, d)
-        contradict in(op(c, d), emptyset)
-        explode in(d, X)
-      }
+  }
+  assert emptyset_is_fun
+  assert dom_of_emptyset_is_emptyset
+  any c, d {
+    assume in(op(c, d), emptyset) {
+      apply emptyset.existence for op(c, d)
+      contradict in(op(c, d), emptyset)
+      explode in(d, X)
     }
-    any f, n, F {
-      assume in(op(f, n), setlang.arfun) \wedge in(op(f, F), emptyset) {
-        split 2 in(op(f, n), setlang.arfun) \wedge in(op(f, F), emptyset)
-        apply emptyset.existence for op(f, F)
-        contradict in(op(f, F), emptyset)
-        explode map(F, fmapset(n, X), X)
-      }
+  }
+  any f, n, F {
+    assume in(op(f, n), setlang.arfun) \wedge in(op(f, F), emptyset) {
+      split 2 in(op(f, n), setlang.arfun) \wedge in(op(f, F), emptyset)
+      apply emptyset.existence for op(f, F)
+      contradict in(op(f, F), emptyset)
+      explode map(F, fmapset(n, X), X)
     }
-    connect fun(singleton(op(emptyset, fep_rel(X)))) \wedge dom(singleton(op(emptyset, fep_rel(X))), setlang.pred) \wedge \forall p \forall n \forall R (in(op(p, n), setlang.arpred) \wedge in(op(p, R), singleton(op(emptyset, fep_rel(X)))) \to subset(R, fmapset(n, X))) \wedge fun(emptyset) \wedge dom(emptyset, setlang.const) \wedge \forall c \forall d (in(op(c, d), emptyset) \to in(d, X)) \wedge fun(emptyset) \wedge dom(emptyset, setlang.fun) \wedge \forall f \forall n \forall F (in(op(f, n), setlang.arfun) \wedge in(op(f, F), emptyset) \to map(F, fmapset(n, X), X))
   }
 }
 
-definition predicate def_member(X, Y) as equal(Y, emptyset) \vee \exists s \exists \phi \exists v (in(s, fmapset(setlang.var, X)) \wedge in(\phi, setlang.formula) \wedge in(v, setlang.var) \wedge sep(X, \lambda^P x. \forall M: Structure(setlang) (M.isepstruct(X) \to M.sat(fupdate(s, v, x), \phi)), Y))
+definition predicate def_member(X, Y) as equal(Y, emptyset) \vee \exists s \exists \phi \exists v (in(s, fmapset(setlang.var, X)) \wedge in(\phi, setlang.formula) \wedge in(v, setlang.var) \wedge sep(X, \lambda^P x. epstruct(X).sat(fupdate(s, v, x), \phi), Y))
 
 definition predicate defset(X, D) as \forall Y (in(Y, D) \leftrightarrow in(Y, fpowerset(X)) \wedge def_member(X, Y))
 
@@ -206,17 +201,10 @@ theorem fdef_emptyset equal(fdef(emptyset), singleton(emptyset)) {
   apply invoke axiom_of_extensionality for fdef(emptyset), singleton(emptyset)
 }
 
-theorem ep_sat_implies_assignment \forall X \forall s \forall \phi ((\forall M: Structure(setlang) (M.isepstruct(X) \to M.sat(s, \phi))) \to in(s, fmapset(omega, X))) {
+theorem ep_sat_implies_assignment \forall X \forall s \forall \phi (epstruct(X).sat(s, \phi) \to in(s, fmapset(omega, X))) {
   any X, s, \phi {
-    assume \forall M: Structure(setlang) (M.isepstruct(X) \to M.sat(s, \phi)) {
-      apply epstruct_conditions for X
-      split fun(singleton(op(emptyset, fep_rel(X)))) \wedge dom(singleton(op(emptyset, fep_rel(X))), setlang.pred) \wedge \forall p \forall n \forall R (in(op(p, n), setlang.arpred) \wedge in(op(p, R), singleton(op(emptyset, fep_rel(X)))) \to subset(R, fmapset(n, X))) \wedge fun(emptyset) \wedge dom(emptyset, setlang.const) \wedge \forall c \forall d (in(op(c, d), emptyset) \to in(d, X)) \wedge fun(emptyset) \wedge dom(emptyset, setlang.fun) \wedge \forall f \forall n \forall F (in(op(f, n), setlang.arfun) \wedge in(op(f, F), emptyset) \to map(F, fmapset(n, X), X))
-      construct M: Structure(setlang) with X, singleton(op(emptyset, fep_rel(X))), emptyset, emptyset {
-        connect M.isepstruct(X)
-        apply invoke \forall M: Structure(setlang) (M.isepstruct(X) \to M.sat(s, \phi)) for M
-        split 1 M.sat(s, \phi)
-        substitute in(s, fmapset(setlang.var, M.dom)) for M.dom: X
-      }
+    assume epstruct(X).sat(s, \phi) {
+      split 1 epstruct(X).sat(s, \phi)
     }
   }
 }
