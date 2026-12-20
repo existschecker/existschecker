@@ -8,8 +8,8 @@ from typing import Sequence
 from immutables import Map
 from dependency import DependencyResolver, DependencyResult
 from lexer import KEYWORDS, STRINGS, Token
-from ast_types import DeclarationUnit, Workspace, Declaration, Include, Control, Formula, Term, RefFact, FormatError, RenderError, Bottom, DeclarationContextNameSpace, RefStruct, RefStructCondition, StructVar, RefStructPred, Equality, PrimPred, DefPred, DefFunTerm, Var, PredTemplate, DefCon, DefConTerm, DefConStruct, DefFun, Struct, StructPred, LexedUnit, RefStructCon, ProofInfo, StructCon
-from resolved_ast_types import ResolvedInclude, ResolvedDeclaration, ResolvedControl, ResolvedFormula, ResolvedTerm, ResolvedRefFact, ResolvedRefStruct, ResolvedRefStructField, ResolvedRefStructCondition, ResolvedStructVar, ResolvedRefEquality, ResolvedRefPrimPred, ResolvedRefDefPred, ResolvedRefDefCon, ResolvedRefDefConTerm, ResolvedRefDefConStruct, ResolvedRefDefFun, ResolvedRefDefFunTerm, ResolvedPredLambda, ResolvedFunLambda, ResolvedRefStructPred, ResolvedRefStructCon, ResolvedRefAxiom, ResolvedRefTheorem
+from ast_types import DeclarationUnit, Workspace, Declaration, Include, Control, Formula, Term, RefFact, FormatError, RenderError, Bottom, DeclarationContextNameSpace, RefStruct, RefStructCondition, StructVar, RefStructPred, Equality, PrimPred, DefPred, DefFunTerm, DefFunStruct, Var, PredTemplate, DefCon, DefConTerm, DefConStruct, DefFun, Struct, StructPred, LexedUnit, RefStructCon, ProofInfo, StructCon
+from resolved_ast_types import ResolvedInclude, ResolvedDeclaration, ResolvedControl, ResolvedFormula, ResolvedTerm, ResolvedRefFact, ResolvedRefStruct, ResolvedRefStructField, ResolvedRefStructCondition, ResolvedStructVar, ResolvedRefEquality, ResolvedRefPrimPred, ResolvedRefDefPred, ResolvedRefDefCon, ResolvedRefDefConTerm, ResolvedRefDefConStruct, ResolvedRefDefFun, ResolvedRefDefFunTerm, ResolvedRefDefFunStruct, ResolvedStructFunApp, ResolvedPredLambda, ResolvedFunLambda, ResolvedRefStructPred, ResolvedRefStructCon, ResolvedRefAxiom, ResolvedRefTheorem
 from splitter import split
 from to_html import Renderer
 from parser import Parser
@@ -328,6 +328,13 @@ class Analyzer:
                     return unit.elaborated_unit.ast
         return None
 
+    def find_deffunstruct(self, name: str, order: list[str]) -> DefFunStruct | None:
+        for path in order:
+            for unit in self.old_workspace.file_units[path]:
+                if isinstance(unit.elaborated_unit.ast, DefFunStruct) and unit.elaborated_unit.ast.name == name:
+                    return unit.elaborated_unit.ast
+        return None
+
     def find_struct_predicate(self, type_name: str, order: list[str]) -> list[StructPred]:
         preds: list[StructPred] = []
         for path in order:
@@ -392,6 +399,10 @@ class Analyzer:
                             if def_con_struct is not None:
                                 type_name = def_con_struct.ref_struct.name
                         if type_name is None:
+                            def_fun_struct = self.find_deffunstruct(name, order)
+                            if def_fun_struct is not None:
+                                type_name = def_fun_struct.ref_struct.name
+                        if type_name is None:
                             return []
                         type_name = self.resolve_access_type(type_name, e.access.names[1:], order)
                         if type_name is not None:
@@ -422,7 +433,7 @@ class Analyzer:
                     decl_types: list[type] = []
                     for arg_type in arg_types:
                         if arg_type is CompletionVar:
-                            decl_types.extend([DefCon, DefConTerm, DefConStruct, DefFun, DefFunTerm])
+                            decl_types.extend([DefCon, DefConTerm, DefConStruct, DefFun, DefFunTerm, DefFunStruct])
                         elif arg_type is CompletionPredTemplate:
                             decl_types.extend([PrimPred, DefPred, Equality])
                         else:
@@ -473,6 +484,10 @@ class Analyzer:
                 if def_con_struct is not None:
                     type_name = def_con_struct.ref_struct.name
             if type_name is None:
+                def_fun_struct = self.find_deffunstruct(root, order)
+                if def_fun_struct is not None:
+                    type_name = def_fun_struct.ref_struct.name
+            if type_name is None:
                 return ()
             type_name = self.resolve_access_type(type_name, e.call.callee.names[1:-1], order)
             if type_name is None:
@@ -503,7 +518,7 @@ class Analyzer:
             def_ast = None
             for dep_path in order:
                 for unit in self.old_workspace.file_units[dep_path]:
-                    if isinstance(unit.elaborated_unit.ast, (Equality, PrimPred, DefPred, DefFunTerm)) and unit.elaborated_unit.ast.name == name:
+                    if isinstance(unit.elaborated_unit.ast, (Equality, PrimPred, DefPred, DefFunTerm, DefFunStruct)) and unit.elaborated_unit.ast.name == name:
                         def_ast = unit.elaborated_unit.ast
             if isinstance(def_ast, Equality):
                 return (CompletionVar("x"), CompletionVar("y"))
@@ -519,6 +534,8 @@ class Analyzer:
                     else:
                         args.append(CompletionFunTemplate(arg.name, arg.arity))
                 return tuple(args)
+            elif isinstance(def_ast, DefFunStruct):
+                return tuple(CompletionVar(p.name) for p in def_ast.params)
             else:
                 return ()
         else:
@@ -676,11 +693,11 @@ class Analyzer:
             for token, node in unit.resolved_unit.resolved_token_to_node.items():
                 if isinstance(node, (ResolvedRefAxiom, ResolvedRefTheorem, ResolvedRefStructCondition)):
                     t_type = TokenType.FUNCTION
-                elif isinstance(node, (ResolvedRefEquality, ResolvedRefPrimPred, ResolvedRefDefPred, ResolvedRefDefCon, ResolvedRefDefConTerm, ResolvedRefDefConStruct, ResolvedRefDefFun, ResolvedRefDefFunTerm)):
+                elif isinstance(node, (ResolvedRefEquality, ResolvedRefPrimPred, ResolvedRefDefPred, ResolvedRefDefCon, ResolvedRefDefConTerm, ResolvedRefDefConStruct, ResolvedRefDefFun, ResolvedRefDefFunTerm, ResolvedRefDefFunStruct)):
                     t_type = TokenType.CONSTANT
                 elif isinstance(node, ResolvedRefStruct):
                     t_type = TokenType.STRUCT
-                elif isinstance(node, (ResolvedTerm, ResolvedStructVar, ResolvedRefStructField, ResolvedRefStructPred, ResolvedRefStructCon)) and not isinstance(node, ResolvedPredLambda) and not isinstance(node, ResolvedFunLambda):
+                elif isinstance(node, (ResolvedTerm, ResolvedStructVar, ResolvedRefStructField, ResolvedRefStructPred, ResolvedRefStructCon)) and not isinstance(node, (ResolvedPredLambda, ResolvedFunLambda, ResolvedStructFunApp)):
                     t_type = TokenType.VARIABLE
                 else:
                     t_type = None

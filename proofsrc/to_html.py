@@ -1,7 +1,7 @@
 from datetime import datetime
 from html import escape
 import re
-from ast_types import PrimPred, Axiom, Theorem, DefPred, DefCon, DefConTerm, DefConStruct, DefFun, DefFunTerm, Equality, Any, Assume, Connect, Expand, Split, Apply, Invoke, Deny, Some, Construct, Contradict, Lift, Pad, Divide, Case, Explode, Characterize, Substitute, Show, AtomicFormula, Compound, Control, Declaration, Bottom, Formula, Term, Var, Include, Assert, Fold, PredTemplate, RefDefPred, RefDefFunTerm, InvalidDeclaration, InvalidControl, RefFact, RefEquality, RefPrimPred, RefDefCon, RefDefConTerm, RefDefConStruct, RefDefFun, RenderError, DeclarationContextNameSpace, ProofInfo, DeclarationUnit, Struct, StructPred, StructCon, RefStruct, RefStructCondition, RefStructPred, RefStructCon, StructVar, StructSelf, StructMemberPred
+from ast_types import PrimPred, Axiom, Theorem, DefPred, DefCon, DefConTerm, DefConStruct, DefFun, DefFunTerm, DefFunStruct, Equality, Any, Assume, Connect, Expand, Split, Apply, Invoke, Deny, Some, Construct, Contradict, Lift, Pad, Divide, Case, Explode, Characterize, Substitute, Show, AtomicFormula, Compound, Control, Declaration, Bottom, Formula, Term, Var, Include, Assert, Fold, PredTemplate, RefDefPred, RefDefFunTerm, RefDefFunStruct, InvalidDeclaration, InvalidControl, RefFact, RefEquality, RefPrimPred, RefDefCon, RefDefConTerm, RefDefConStruct, RefDefFun, RenderError, DeclarationContextNameSpace, ProofInfo, DeclarationUnit, Struct, StructPred, StructCon, RefStruct, RefStructCondition, RefStructPred, RefStructCon, StructVar, StructSelf, StructMemberPred
 from svg import output_svg
 from typing import Sequence, Mapping, TypeVar
 from formatter import ExprFormatter
@@ -80,7 +80,7 @@ class Renderer:
         else:
             return keyword
 
-    def render_identifier(self, ref: RefFact | RefEquality | RefPrimPred | RefDefPred | RefDefCon | RefDefConTerm | RefDefConStruct | RefDefFun | RefDefFunTerm | RefStruct | RefStructCondition | RefStructPred | RefStructCon) -> str:
+    def render_identifier(self, ref: RefFact | RefEquality | RefPrimPred | RefDefPred | RefDefCon | RefDefConTerm | RefDefConStruct | RefDefFun | RefDefFunTerm | RefDefFunStruct | RefStruct | RefStructCondition | RefStructPred | RefStructCon) -> str:
         if isinstance(ref, (RefFact, RefStructCondition)):
             return f"<span class='semantic-function'>{escape(ref.name)}</span>"
         elif isinstance(ref, RefStruct):
@@ -288,6 +288,29 @@ class Renderer:
                            "により定める。"]
         return header_parts, header_parts_jp, ""
 
+    def render_deffunstruct(self, node: DefFunStruct):
+        params_str = ", ".join(self.render_struct_field(p) for p in node.params)
+        if node.type_args:
+            type_args_str = ", ".join(self.render_expr(arg) for arg in node.type_args)
+            type_str = f"{self.render_identifier(node.ref_struct)}({type_args_str})"
+        else:
+            type_str = self.render_identifier(node.ref_struct)
+        args_str = ", ".join(self.render_expr(arg) for arg in node.args)
+        header_parts = [self.toggle,
+                        self.render_keyword("definition"),
+                        self.render_keyword("function"),
+                        f"{self.render_identifier(node.ref)}({params_str}): {type_str}",
+                        self.render_keyword("with"),
+                        args_str]
+        header_parts_jp = [self.toggle,
+                           self.render_keyword("構造体関数定義"),
+                           f"{self.render_identifier(node.ref)}({params_str}): {type_str}",
+                           "を",
+                           args_str,
+                           "により定める。"]
+        body_html = "".join(self.render_node(s) for s in node.proof)
+        return header_parts, header_parts_jp, body_html
+
     def render_equality(self, node: Equality):
         header_parts = [self.toggle,
                         self.render_keyword("equality"),
@@ -410,6 +433,8 @@ class Renderer:
             return self.render_deffun(node)
         elif isinstance(node, DefFunTerm):
             return self.render_deffunterm(node)
+        elif isinstance(node, DefFunStruct):
+            return self.render_deffunstruct(node)
         elif isinstance(node, Equality):
             return self.render_equality(node)
         elif isinstance(node, Struct):

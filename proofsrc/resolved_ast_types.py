@@ -234,13 +234,13 @@ class ResolvedInvoke(ResolvedControl):
 @dataclass(frozen=True)
 class ResolvedExpand(ResolvedControl):
     fact: ResolvedRefFact | ResolvedFormula
-    refs: tuple["ResolvedRefDefConTerm | ResolvedRefDefConStruct | ResolvedRefDefFunTerm | ResolvedRefDefPred", ...]
-    indexes: Map["ResolvedRefDefConTerm | ResolvedRefDefConStruct | ResolvedRefDefFunTerm | ResolvedRefDefPred", tuple[int, ...]]
+    refs: tuple["ResolvedRefDefConTerm | ResolvedRefDefConStruct | ResolvedRefDefFunTerm | ResolvedRefDefFunStruct | ResolvedRefDefPred", ...]
+    indexes: Map["ResolvedRefDefConTerm | ResolvedRefDefConStruct | ResolvedRefDefFunTerm | ResolvedRefDefFunStruct | ResolvedRefDefPred", tuple[int, ...]]
 
 @dataclass(frozen=True)
 class ResolvedFold(ResolvedControl):
-    refs: tuple["ResolvedRefDefConTerm | ResolvedRefDefConStruct | ResolvedRefDefFunTerm | ResolvedRefDefPred", ...]
-    indexes: Map["ResolvedRefDefConTerm | ResolvedRefDefConStruct | ResolvedRefDefFunTerm | ResolvedRefDefPred", tuple[int, ...]]
+    refs: tuple["ResolvedRefDefConTerm | ResolvedRefDefConStruct | ResolvedRefDefFunTerm | ResolvedRefDefFunStruct | ResolvedRefDefPred", ...]
+    indexes: Map["ResolvedRefDefConTerm | ResolvedRefDefConStruct | ResolvedRefDefFunTerm | ResolvedRefDefFunStruct | ResolvedRefDefPred", tuple[int, ...]]
     conclusion: ResolvedFormula
 
 @dataclass(frozen=True)
@@ -369,12 +369,32 @@ class ResolvedDefConStruct(ResolvedDeclaration):
     proof: tuple[ResolvedControl, ...]
 
 @dataclass(frozen=True)
+class ResolvedRefDefFunStruct(ResolvedFunTerm):
+    name: str
+
+@dataclass(frozen=True)
+class ResolvedStructFunApp(ResolvedVarTerm):
+    fun: ResolvedRefDefFunStruct
+    args: tuple[ResolvedVarTerm, ...]
+    ref_struct: ResolvedRefStruct
+    type_args: tuple[ResolvedVarTerm, ...] = ()
+
+@dataclass(frozen=True)
+class ResolvedDefFunStruct(ResolvedDeclaration):
+    ref: ResolvedRefDefFunStruct
+    params: tuple["ResolvedVar | ResolvedStructVar", ...]
+    ref_struct: ResolvedRefStruct
+    type_args: tuple[ResolvedVarTerm, ...]
+    args: tuple[ResolvedVarTerm, ...]
+    proof: tuple[ResolvedControl, ...]
+
+@dataclass(frozen=True)
 class ResolvedRefStructField:
     name: str
 
 @dataclass(frozen=True)
 class ResolvedStructMemberField(ResolvedVarTerm):
-    parent: "ResolvedStructVar | ResolvedStructMemberField | ResolvedRefDefConStruct"
+    parent: "ResolvedStructVar | ResolvedStructMemberField | ResolvedRefDefConStruct | ResolvedStructFunApp"
     struct_field: ResolvedRefStructField
     ref_struct: ResolvedRefStruct | None
     type_args: tuple[ResolvedVarTerm, ...] = ()
@@ -385,7 +405,7 @@ class ResolvedRefStructCondition:
 
 @dataclass(frozen=True)
 class ResolvedRefStructMemberCondition(ResolvedRefFact):
-    parent: ResolvedStructVar | ResolvedStructMemberField | ResolvedRefDefConStruct
+    parent: ResolvedStructVar | ResolvedStructMemberField | ResolvedRefDefConStruct | ResolvedStructFunApp
     struct_condition: ResolvedRefStructCondition
 
 @dataclass(frozen=True)
@@ -412,7 +432,7 @@ class ResolvedStructPred(ResolvedDeclaration):
 
 @dataclass(frozen=True)
 class ResolvedStructMemberPred(ResolvedPredTerm):
-    parent: ResolvedStructVar | ResolvedStructMemberField | ResolvedRefDefConStruct | ResolvedStructSelf
+    parent: ResolvedStructVar | ResolvedStructMemberField | ResolvedRefDefConStruct | ResolvedStructFunApp | ResolvedStructSelf
     struct_pred: ResolvedRefStructPred
 
 @dataclass(frozen=True)
@@ -421,7 +441,7 @@ class ResolvedRefStructCon:
 
 @dataclass(frozen=True)
 class ResolvedStructMemberCon(ResolvedVarTerm):
-    parent: ResolvedStructVar | ResolvedStructMemberField | ResolvedRefDefConStruct | ResolvedStructSelf
+    parent: ResolvedStructVar | ResolvedStructMemberField | ResolvedRefDefConStruct | ResolvedStructFunApp | ResolvedStructSelf
     struct_con: ResolvedRefStructCon
 
 @dataclass(frozen=True)

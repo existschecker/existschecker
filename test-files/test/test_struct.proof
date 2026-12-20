@@ -680,3 +680,63 @@ theorem test55 \forall r: Refines(empty_subset) \forall a (in(a, r.Z) \to in(a, 
     }
   }
 }
+
+definition function mk_subset(A): Subset with A, A {
+  any z {
+    assume in(z, A) {}
+  }
+  fold for subset conclude subset(A, A)
+}
+
+definition function mk_refines(p: Subset): Refines(p) with p.X {
+  any z {
+    assume in(z, p.X) {}
+  }
+  fold for subset conclude subset(p.X, p.X)
+}
+
+definition function mk_chain(p: Subset, r: Refines(p)): Chain(p, r) with r.Z {
+  any z {
+    assume in(z, r.Z) {}
+  }
+  fold for subset conclude subset(r.Z, r.Z)
+}
+
+definition function mk_chainpair(p: Subset): ChainPair(p) with mk_refines(p), mk_chain(p, mk_refines(p)) {
+  assert p.relation
+}
+
+theorem test56 \forall A \forall a (in(a, A) \to mk_refines(mk_subset(A)).inZandY(a)) {
+  any A, a {
+    assume in(a, A) {
+      apply invoke test39 for mk_subset(A), mk_refines(mk_subset(A)), a
+    }
+  }
+}
+
+theorem test57 \forall p: Subset (equal(mk_chainpair(p).c.W, p.X) \wedge equal(mk_refines(p).base, p.X)) {
+  any p: Subset {
+    assert mk_refines(p).base.existence
+    assert mk_chainpair(p).c.subZ
+    connect equal(mk_chainpair(p).c.W, p.X) \wedge equal(mk_refines(p).base, p.X)
+  }
+}
+
+theorem test58 \forall A \forall B \forall a (equal(A, B) \wedge in(a, mk_subset(A).X) \to in(a, mk_subset(B).Y)) {
+  any A, B, a {
+    assume equal(A, B) \wedge in(a, mk_subset(A).X) {
+      split equal(A, B) \wedge in(a, mk_subset(A).X)
+      expand in(a, mk_subset(A).X) for mk_subset
+      substitute in(a, A) for A: B
+      fold for mk_subset conclude in(a, mk_subset(B).Y)
+    }
+  }
+}
+
+theorem test59 \forall A \forall r: Refines(mk_subset(A)) \forall a (in(a, r.Z) \to in(a, A)) {
+  any A, r: Refines(mk_subset(A)), a {
+    assume in(a, r.Z) {
+      apply invoke test38 for mk_subset(A), r, a
+    }
+  }
+}

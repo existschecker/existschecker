@@ -28,7 +28,7 @@ class ParsedUniqueness(ParsedExpr):
 
 @dataclass(frozen=True)
 class ParsedAccess(ParsedExpr):
-    parent: "ParsedIdent | ParsedAccess"
+    parent: "ParsedIdent | ParsedIdentArgs | ParsedAccess"
     child: ParsedIdent | ParsedExistence | ParsedUniqueness
 
 @dataclass(frozen=True)
@@ -284,6 +284,15 @@ class ParsedDefFunTerm(ParsedDeclaration):
     args: tuple[ParsedIdent | ParsedPredTemplate | ParsedFunTemplate, ...]
     varterm: ParsedExpr
     tex: tuple[str, ...]
+
+@dataclass(frozen=True)
+class ParsedDefFunStruct(ParsedDeclaration):
+    ref: ParsedIdent
+    params: tuple[ParsedIdent | ParsedTypedIdent, ...]
+    ref_struct: ParsedIdent
+    type_args: tuple[ParsedExpr, ...]
+    args: tuple[ParsedExpr, ...]
+    proof: tuple[ParsedControl, ...]
 
 @dataclass(frozen=True)
 class ParsedEquality(ParsedDeclaration):

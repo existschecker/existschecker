@@ -1,5 +1,5 @@
 from ast_types import LexedUnit, ContextError, ParseError
-from parsed_ast_types import ParsedExpr, ParsedIdent, ParsedIdentArgs, ParsedFunTemplate, ParsedFunLambda, ParsedPredTemplate, ParsedPredLambda, ParsedNot, ParsedAnd, ParsedOr, ParsedImplies, ParsedIff, ParsedForall, ParsedExists, ParsedExistsUniq, ParsedBottom, ParsedControl, ParsedInvalidControl, ParsedAny, ParsedAssume, ParsedDivide, ParsedSome, ParsedConstruct, ParsedDeny, ParsedContradict, ParsedCase, ParsedExplode, ParsedApply, ParsedLift, ParsedCharacterize, ParsedInvoke, ParsedExpand, ParsedFold, ParsedPad, ParsedSplit, ParsedConnect, ParsedSubstitute, ParsedShow, ParsedAssert, ParsedDeclaration, ParsedInvalidDeclaration, ParsedPrimPred, ParsedAxiom, ParsedTheorem, ParsedDefPred, ParsedDefCon, ParsedDefConTerm, ParsedDefConStruct, ParsedDefFun, ParsedDefFunTerm, ParsedEquality, ParsedInclude, ParsedInvalidInclude, ParsedUnit, ParsedStruct, ParsedTypedIdent, ParsedAccess, ParsedStructPred, ParsedCall, ParsedStructCon, ParsedExistence, ParsedUniqueness
+from parsed_ast_types import ParsedExpr, ParsedIdent, ParsedIdentArgs, ParsedFunTemplate, ParsedFunLambda, ParsedPredTemplate, ParsedPredLambda, ParsedNot, ParsedAnd, ParsedOr, ParsedImplies, ParsedIff, ParsedForall, ParsedExists, ParsedExistsUniq, ParsedBottom, ParsedControl, ParsedInvalidControl, ParsedAny, ParsedAssume, ParsedDivide, ParsedSome, ParsedConstruct, ParsedDeny, ParsedContradict, ParsedCase, ParsedExplode, ParsedApply, ParsedLift, ParsedCharacterize, ParsedInvoke, ParsedExpand, ParsedFold, ParsedPad, ParsedSplit, ParsedConnect, ParsedSubstitute, ParsedShow, ParsedAssert, ParsedDeclaration, ParsedInvalidDeclaration, ParsedPrimPred, ParsedAxiom, ParsedTheorem, ParsedDefPred, ParsedDefCon, ParsedDefConTerm, ParsedDefConStruct, ParsedDefFun, ParsedDefFunTerm, ParsedDefFunStruct, ParsedEquality, ParsedInclude, ParsedInvalidInclude, ParsedUnit, ParsedStruct, ParsedTypedIdent, ParsedAccess, ParsedStructPred, ParsedCall, ParsedStructCon, ParsedExistence, ParsedUniqueness
 from lexer import Token
 from token_stream import TokenStream, TokenStreamError
 from immutables import Map
@@ -142,7 +142,7 @@ class Parser:
         logger.debug(f"[theorem] {name}")
         return theorem
 
-    def parse_definition(self) -> ParsedDefPred | ParsedDefCon | ParsedDefConTerm | ParsedDefConStruct | ParsedDefFun | ParsedDefFunTerm:
+    def parse_definition(self) -> ParsedDefPred | ParsedDefCon | ParsedDefConTerm | ParsedDefConStruct | ParsedDefFun | ParsedDefFunTerm | ParsedDefFunStruct:
         start_token = self.stream.consume("DEFINITION")
         tok = self.stream.peek()
         if tok.type == "PREDICATE":
@@ -239,13 +239,13 @@ class Parser:
         logger.debug(f"[defconstruct] {name}")
         return defconstruct
 
-    def parse_deffun_or_deffunterm(self, start_token: Token) -> ParsedDefFun | ParsedDefFunTerm:
+    def parse_deffun_or_deffunterm(self, start_token: Token) -> ParsedDefFun | ParsedDefFunTerm | ParsedDefFunStruct:
         self.stream.consume("FUNCTION")
         name_token = self.stream.consume("IDENT")
         if self.stream.peek().type == "BY":
             return self.parse_deffun(start_token, name_token)
         else:
-            return self.parse_deffunterm(start_token, name_token)
+            return self.parse_deffunterm_or_deffunstruct(start_token, name_token)
 
     def parse_deffun(self, start_token: Token, name_token: Token) -> ParsedDefFun:
         name = name_token.value
@@ -262,20 +262,52 @@ class Parser:
         logger.debug(f"[deffun] {name}")
         return deffun
 
-    def parse_deffunterm(self, start_token: Token, name_token: Token) -> ParsedDefFunTerm:
+    def parse_deffunterm_or_deffunstruct(self, start_token: Token, name_token: Token) -> ParsedDefFunTerm | ParsedDefFunStruct:
         name = name_token.value
         ref = ParsedIdent(name)
         self.add_node_to_token(ref, name_token, name_token)
         self.stream.consume("LPAREN")
-        args = self.parse_vars_or_pred_tmpls_or_fun_tmpls()
+        raw_params = self.parse_vars_or_struct_vars_or_pred_tmpls_or_fun_tmpls()
         self.stream.consume("RPAREN")
-        self.stream.consume("AS")
-        term = self.parse_term()
-        tex = self.parse_tex()
-        deffunterm = ParsedDefFunTerm(name=name, ref=ref, args=args, varterm=term, tex=tex)
-        self.add_node_to_token(deffunterm, start_token, self.stream.last_token)
-        logger.debug(f"[deffunterm] {name}")
-        return deffunterm
+        if self.stream.peek().type == "AS":
+            args: list[ParsedIdent | ParsedPredTemplate | ParsedFunTemplate] = []
+            for item in raw_params:
+                if isinstance(item, ParsedTypedIdent):
+                    raise ParseError(self.node_to_token[id(item)][0], "struct parameter is not allowed in function term definition")
+                args.append(item)
+            self.stream.consume("AS")
+            term = self.parse_term()
+            tex = self.parse_tex()
+            deffunterm = ParsedDefFunTerm(name=name, ref=ref, args=tuple(args), varterm=term, tex=tex)
+            self.add_node_to_token(deffunterm, start_token, self.stream.last_token)
+            logger.debug(f"[deffunterm] {name}")
+            return deffunterm
+        elif self.stream.peek().type == "COLON":
+            params: list[ParsedIdent | ParsedTypedIdent] = []
+            for item in raw_params:
+                if not isinstance(item, (ParsedIdent, ParsedTypedIdent)):
+                    raise ParseError(self.node_to_token[id(item)][0], "predicate or function template parameter is not allowed in struct function definition")
+                params.append(item)
+            self.stream.consume("COLON")
+            struct_token = self.stream.consume("IDENT")
+            ref_struct = ParsedIdent(struct_token.value)
+            self.add_node_to_token(ref_struct, struct_token, struct_token)
+            type_args: tuple[ParsedExpr, ...] = ()
+            if self.stream.peek().type == "LPAREN":
+                self.stream.consume("LPAREN")
+                type_args = self.parse_terms()
+                self.stream.consume("RPAREN")
+            self.stream.consume("WITH")
+            field_args = self.parse_terms()
+            self.stream.consume("LBRACE")
+            proof = self.parse_block()
+            self.stream.consume("RBRACE")
+            deffunstruct = ParsedDefFunStruct(name=name, ref=ref, params=tuple(params), ref_struct=ref_struct, type_args=type_args, args=field_args, proof=proof)
+            self.add_node_to_token(deffunstruct, start_token, self.stream.last_token)
+            logger.debug(f"[deffunstruct] {name}")
+            return deffunstruct
+        else:
+            raise ParseError(self.stream.peek(), f"as or : is required after function {name} parameters")
 
     def parse_equality(self) -> ParsedEquality:
         start_token = self.stream.consume("EQUALITY")
@@ -765,26 +797,31 @@ class Parser:
         tok = self.stream.peek()
         if tok.type == "IDENT":
             pred_tok = self.stream.consume("IDENT")
-            expr = ParsedIdent(pred_tok.value)
+            expr: ParsedIdent | ParsedIdentArgs | ParsedAccess | ParsedCall = ParsedIdent(pred_tok.value)
             self.add_node_to_token(expr, pred_tok, pred_tok)
-            if self.stream.peek().type == "DOT":
-                expr = self.parse_access(expr, pred_tok)
-            if self.stream.peek().type == "LPAREN":
-                self.stream.consume("LPAREN")
-                args = self.parse_terms()
-                self.stream.consume("RPAREN")
-                if isinstance(expr, ParsedIdent):
-                    expr = ParsedIdentArgs(expr, args)
+            while self.stream.peek().type in ("DOT", "LPAREN"):
+                if self.stream.peek().type == "DOT":
+                    if not isinstance(expr, (ParsedIdent, ParsedIdentArgs, ParsedAccess)):
+                        raise ParseError(self.stream.peek(), "Unexpected dot")
+                    expr = self.parse_access(expr, pred_tok)
                 else:
-                    expr = ParsedCall(expr, args)
-                self.add_node_to_token(expr, tok, self.stream.last_token)
+                    self.stream.consume("LPAREN")
+                    args = self.parse_terms()
+                    self.stream.consume("RPAREN")
+                    if isinstance(expr, ParsedIdent):
+                        expr = ParsedIdentArgs(expr, args)
+                    elif isinstance(expr, ParsedAccess):
+                        expr = ParsedCall(expr, args)
+                    else:
+                        raise ParseError(self.stream.peek(), "Unexpected call")
+                    self.add_node_to_token(expr, tok, self.stream.last_token)
             return expr
 
         elif tok.type == "LPAREN":
             self.stream.consume("LPAREN")
-            expr = self.parse_formula()
+            inner = self.parse_formula()
             self.stream.consume("RPAREN")
-            return expr
+            return inner
         
         elif tok.type == "NOT":
             self.stream.consume("NOT")
@@ -859,7 +896,7 @@ class Parser:
             terms.append(self.parse_term())
         return tuple(terms)
 
-    def parse_access(self, parent: ParsedIdent | ParsedAccess, start_token: Token) -> ParsedAccess:
+    def parse_access(self, parent: ParsedIdent | ParsedIdentArgs | ParsedAccess, start_token: Token) -> ParsedAccess:
         current_expr = parent
         while True:
             self.stream.consume("DOT")
@@ -888,17 +925,16 @@ class Parser:
             fun_token = self.stream.consume("IDENT")
             ident = ParsedIdent(fun_token.value)
             self.add_node_to_token(ident, fun_token, fun_token)
+            expr: ParsedIdent | ParsedIdentArgs | ParsedAccess = ident
             if self.stream.peek().type == "LPAREN":
                 self.stream.consume("LPAREN")
                 args = self.parse_terms()
                 self.stream.consume("RPAREN")
-                term = ParsedIdentArgs(ident, args)
-                self.add_node_to_token(term, tok, self.stream.last_token)
-                return term
-            elif self.stream.peek().type == "DOT":
-                return self.parse_access(ident, tok)
-            else:
-                return ident
+                expr = ParsedIdentArgs(ident, args)
+                self.add_node_to_token(expr, tok, self.stream.last_token)
+            if self.stream.peek().type == "DOT":
+                expr = self.parse_access(expr, tok)
+            return expr
         elif tok.type == "LAMBDA_PRED":
             self.stream.consume("LAMBDA_PRED")
             if self.stream.peek().type == "DOT":

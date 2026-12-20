@@ -1,4 +1,4 @@
-from ast_types import Or, Not, Forall, Exists, ExistsUniq, Implies, Iff, And, AtomicFormula, Compound, RefDefCon, RefDefConTerm, RefDefConStruct, Var, Bottom, Term, Formula, PredTemplate, PredLambda, VarTerm, PredTerm, FunTemplate, FunTerm, FunLambda, RefPrimPred, RefDefPred, RefDefFun, RefDefFunTerm, RefEquality, LogicError, DeclarationContextNameSpace, DefConTerm, DefConStruct, DefFunTerm, DefPred, StructVar, StructMemberField, StructMemberPred, StructPred, Struct, RefStructField, StructMemberCon, StructSelf
+from ast_types import Or, Not, Forall, Exists, ExistsUniq, Implies, Iff, And, AtomicFormula, Compound, RefDefCon, RefDefConTerm, RefDefConStruct, RefDefFunStruct, StructFunApp, Var, Bottom, Term, Formula, PredTemplate, PredLambda, VarTerm, PredTerm, FunTemplate, FunTerm, FunLambda, RefPrimPred, RefDefPred, RefDefFun, RefDefFunTerm, RefEquality, LogicError, DeclarationContextNameSpace, DefConTerm, DefConStruct, DefFunTerm, DefFunStruct, DefPred, StructVar, StructMemberField, StructMemberPred, StructPred, Struct, RefStructField, StructMemberCon, StructSelf
 from typing import Mapping, Sequence
 from dataclasses import dataclass, field
 import re
@@ -48,7 +48,7 @@ class AlphaEquiv:
             )
         return e1 == e2
 
-    def alpha_equiv_con(self, e1: RefDefCon | RefDefConTerm | RefDefConStruct | RefPrimPred | RefDefPred | RefDefFun | RefDefFunTerm, e2: RefDefCon | RefDefConTerm | RefDefConStruct | RefPrimPred | RefDefPred | RefDefFun | RefDefFunTerm, depth: int) -> bool:
+    def alpha_equiv_con(self, e1: RefDefCon | RefDefConTerm | RefDefConStruct | RefPrimPred | RefDefPred | RefDefFun | RefDefFunTerm | RefDefFunStruct, e2: RefDefCon | RefDefConTerm | RefDefConStruct | RefPrimPred | RefDefPred | RefDefFun | RefDefFunTerm | RefDefFunStruct, depth: int) -> bool:
         if type(e1) is not type(e2):
             return False
         return e1.name == e2.name
@@ -104,6 +104,15 @@ class AlphaEquiv:
             result = self.alpha_equiv_con(e1, e2, depth)
         elif isinstance(e1, RefDefConStruct) and isinstance(e2, RefDefConStruct):
             result = self.alpha_equiv_con(e1, e2, depth)
+        elif isinstance(e1, StructFunApp) and isinstance(e2, StructFunApp):
+            result = (
+                self.alpha_equiv_con(e1.fun, e2.fun, depth)
+                and e1.ref_struct == e2.ref_struct
+                and len(e1.args) == len(e2.args)
+                and all(self.alpha_equiv_var_term(a1, a2, env, depth + 1) for a1, a2 in zip(e1.args, e2.args))
+                and len(e1.type_args) == len(e2.type_args)
+                and all(self.alpha_equiv_var_term(t1, t2, env, depth + 1) for t1, t2 in zip(e1.type_args, e2.type_args))
+            )
         elif isinstance(e1, Compound) and isinstance(e2, Compound):
             result = self.alpha_equiv_compound(e1, e2, env, depth)
         else:
@@ -135,6 +144,8 @@ class AlphaEquiv:
         if isinstance(e1, RefDefFun) and isinstance(e2, RefDefFun):
             result = self.alpha_equiv_con(e1, e2, depth)
         elif isinstance(e1, RefDefFunTerm) and isinstance(e2, RefDefFunTerm):
+            result = self.alpha_equiv_con(e1, e2, depth)
+        elif isinstance(e1, RefDefFunStruct) and isinstance(e2, RefDefFunStruct):
             result = self.alpha_equiv_con(e1, e2, depth)
         elif isinstance(e1, FunTemplate) and isinstance(e2, FunTemplate):
             result = self.alpha_equiv_var(e1, e2, env, depth)
@@ -314,6 +325,22 @@ def collect_vars(expr: Formula | Term, used_bv: set[Var | StructVar] | None = No
             found_fft.update(fft)
             found_bft.update(bft)
         return found_fv, found_bv, found_fpt, found_bpt, found_fft, found_bft
+    elif isinstance(expr, StructFunApp):
+        found_fv: set[Var | StructVar] = set()
+        found_bv: set[Var | StructVar] = set()
+        found_fpt: set[PredTemplate] = set()
+        found_bpt: set[PredTemplate] = set()
+        found_fft: set[FunTemplate] = set()
+        found_bft: set[FunTemplate] = set()
+        for arg in expr.args + expr.type_args:
+            fv, bv, fpt, bpt, fft, bft = collect_vars(arg, used_bv, used_bpt, used_bft)
+            found_fv.update(fv)
+            found_bv.update(bv)
+            found_fpt.update(fpt)
+            found_bpt.update(bpt)
+            found_fft.update(fft)
+            found_bft.update(bft)
+        return found_fv, found_bv, found_fpt, found_bpt, found_fft, found_bft
     elif isinstance(expr, (StructMemberField, StructMemberPred, StructMemberCon)):
         return collect_vars(expr.parent, used_bv, used_bpt, used_bft)
     elif isinstance(expr, PredTemplate):
@@ -326,7 +353,7 @@ def collect_vars(expr: Formula | Term, used_bv: set[Var | StructVar] | None = No
             return set(), set(), set(), set(), set(), set()
         else:
             return set(), set(), set(), set(), {expr}, set()
-    elif isinstance(expr, (RefDefCon, RefDefConTerm, RefDefConStruct, RefEquality, RefPrimPred, RefDefPred, RefDefFun, RefDefFunTerm, StructSelf)):
+    elif isinstance(expr, (RefDefCon, RefDefConTerm, RefDefConStruct, RefEquality, RefPrimPred, RefDefPred, RefDefFun, RefDefFunTerm, RefDefFunStruct, StructSelf)):
         return set(), set(), set(), set(), set(), set()
     elif isinstance(expr, (AtomicFormula, Compound)):
         if isinstance(expr, AtomicFormula):
@@ -398,7 +425,7 @@ def expand_default_formula(e: Formula, decl: DeclarationContextNameSpace, cache:
     cache.by_id[id(e)] = (e, expanded)
     return expanded
 
-def alpha_equiv_with_defs(e1: Bottom | Formula, e2: Bottom | Formula, decl: DeclarationContextNameSpace, refs: list[RefDefConTerm | RefDefConStruct | RefDefFunTerm | RefDefPred] | None = None, cache: ExpansionCache | None = None) -> bool:
+def alpha_equiv_with_defs(e1: Bottom | Formula, e2: Bottom | Formula, decl: DeclarationContextNameSpace, refs: list[RefDefConTerm | RefDefConStruct | RefDefFunTerm | RefDefFunStruct | RefDefPred] | None = None, cache: ExpansionCache | None = None) -> bool:
     if isinstance(e1, Bottom) or isinstance(e2, Bottom):
         return isinstance(e1, Bottom) and isinstance(e2, Bottom)
     if not refs:
@@ -421,10 +448,10 @@ def expand_struct_member_pred_once(expr: AtomicFormula, decl: DeclarationContext
 
 @dataclass
 class DefExpander:
-    refs: Sequence[RefDefConTerm | RefDefConStruct | RefDefFunTerm | RefDefPred]
+    refs: Sequence[RefDefConTerm | RefDefConStruct | RefDefFunTerm | RefDefFunStruct | RefDefPred]
     decl: DeclarationContextNameSpace
-    indexes: Mapping[RefDefConTerm | RefDefConStruct | RefDefFunTerm | RefDefPred, Sequence[int]] = field(default_factory=dict[RefDefConTerm | RefDefConStruct | RefDefFunTerm | RefDefPred, list[int]])
-    counter: dict[RefDefConTerm | RefDefConStruct | RefDefFunTerm | RefDefPred, int] = field(init=False, default_factory=dict[RefDefConTerm | RefDefConStruct | RefDefFunTerm | RefDefPred, int])
+    indexes: Mapping[RefDefConTerm | RefDefConStruct | RefDefFunTerm | RefDefFunStruct | RefDefPred, Sequence[int]] = field(default_factory=dict[RefDefConTerm | RefDefConStruct | RefDefFunTerm | RefDefFunStruct | RefDefPred, list[int]])
+    counter: dict[RefDefConTerm | RefDefConStruct | RefDefFunTerm | RefDefFunStruct | RefDefPred, int] = field(init=False, default_factory=dict[RefDefConTerm | RefDefConStruct | RefDefFunTerm | RefDefFunStruct | RefDefPred, int])
 
     def _expand_struct_member_pred(self, pred: StructMemberPred) -> tuple[StructPred, dict[Term, Term]]:
         if isinstance(pred.parent, StructSelf):
@@ -452,9 +479,16 @@ class DefExpander:
             return expr
         elif isinstance(expr, StructVar):
             return StructVar(expr.name, expr.ref_struct, tuple(self.expand_defs_var_term(arg) for arg in expr.type_args))
+        elif isinstance(expr, StructFunApp):
+            return StructFunApp(
+                expr.fun,
+                tuple(self.expand_defs_var_term(arg) for arg in expr.args),
+                expr.ref_struct,
+                tuple(self.expand_defs_var_term(arg) for arg in expr.type_args),
+            )
         elif isinstance(expr, StructMemberField):
             new_parent = self.expand_defs_var_term(expr.parent)
-            if not isinstance(new_parent, (StructVar, StructMemberField, RefDefConStruct)):
+            if not isinstance(new_parent, (StructVar, StructMemberField, RefDefConStruct, StructFunApp)):
                 raise LogicError(f"Unexpected type: {type(new_parent)}")
             if isinstance(new_parent, RefDefConStruct):
                 should_expand = False
@@ -470,10 +504,27 @@ class DefExpander:
                     struct = self.decl.get_ast(Struct, defconstruct.ref_struct.name)
                     field_idx = next(i for i, f in enumerate(struct.fields) if f.name == expr.struct_field.name)
                     return self.expand_defs_var_term(defconstruct.args[field_idx])
+            elif isinstance(new_parent, StructFunApp):
+                should_expand = False
+                if len(self.refs) == 0:
+                    should_expand = True
+                elif new_parent.fun in self.refs:
+                    target_indexes = self.indexes.get(new_parent.fun, [])
+                    self.counter[new_parent.fun] = self.counter.get(new_parent.fun, 0) + 1
+                    if not target_indexes or self.counter[new_parent.fun] in target_indexes:
+                        should_expand = True
+                if should_expand:
+                    deffunstruct = self.decl.get_ast(DefFunStruct, new_parent.fun.name)
+                    struct = self.decl.get_ast(Struct, deffunstruct.ref_struct.name)
+                    field_idx = next(i for i, f in enumerate(struct.fields) if f.name == expr.struct_field.name)
+                    mapping: dict[Term, Term] = dict(zip(deffunstruct.params, new_parent.args))
+                    renamed_term = alpha_safe_var_term(deffunstruct.args[field_idx], mapping)
+                    expanded = beta_reduction_var_term(Substitutor(mapping_adapter(mapping)).substitute_var_term(renamed_term))
+                    return self.expand_defs_var_term(expanded)
             return StructMemberField(new_parent, expr.struct_field, expr.ref_struct, tuple(self.expand_defs_var_term(arg) for arg in expr.type_args))
         elif isinstance(expr, StructMemberCon):
             new_parent = self.expand_defs_var_term(expr.parent)
-            if not isinstance(new_parent, (StructVar, StructMemberField, RefDefConStruct, StructSelf)):
+            if not isinstance(new_parent, (StructVar, StructMemberField, RefDefConStruct, StructFunApp, StructSelf)):
                 raise LogicError(f"Unexpected type: {type(new_parent)}")
             return StructMemberCon(new_parent, expr.struct_con)
         elif isinstance(expr, RefDefConTerm):
@@ -521,14 +572,14 @@ class DefExpander:
                 formula = beta_reduction_formula(Substitutor(mapping_adapter(mapping)).substitute_formula(renamed))
                 return PredLambda(structpred.args, self.expand_defs_formula(formula))
             new_parent = self.expand_defs_var_term(expr.parent)
-            if not isinstance(new_parent, (StructVar, StructMemberField, RefDefConStruct, StructSelf)):
+            if not isinstance(new_parent, (StructVar, StructMemberField, RefDefConStruct, StructFunApp, StructSelf)):
                 raise LogicError(f"Unexpected type: {type(new_parent)}")
             return StructMemberPred(new_parent, expr.struct_pred)
         else:
             raise LogicError(f"Unexpected type: {type(expr)}")
 
     def expand_defs_fun_term(self, expr: FunTerm) -> FunTerm:
-        if isinstance(expr, (FunTemplate, RefDefFun, RefDefFunTerm)):
+        if isinstance(expr, (FunTemplate, RefDefFun, RefDefFunTerm, RefDefFunStruct)):
             return expr
         elif isinstance(expr, FunLambda):
             return FunLambda(expr.args, self.expand_defs_var_term(expr.body))
@@ -669,9 +720,13 @@ class Substitutor:
                 return substituted
         if isinstance(expr, (Var, StructVar, StructSelf, RefDefCon, RefDefConTerm, RefDefConStruct)):
             return expr
+        elif isinstance(expr, StructFunApp):
+            new_args = tuple(self.substitute_var_term(a, bound_struct, shadowed) for a in expr.args)
+            new_type_args = tuple(self.substitute_var_term(a, bound_struct, shadowed) for a in expr.type_args) if self.rewrite_type_args else expr.type_args
+            return StructFunApp(expr.fun, new_args, expr.ref_struct, new_type_args)
         elif isinstance(expr, StructMemberField):
             new_parent = self.substitute_var_term(expr.parent, bound_struct, shadowed)
-            if not isinstance(new_parent, (StructVar, StructMemberField, RefDefConStruct)):
+            if not isinstance(new_parent, (StructVar, StructMemberField, RefDefConStruct, StructFunApp)):
                 raise LogicError(f"Unexpected type: {type(new_parent)}")
             if new_parent == expr.parent:
                 return expr
@@ -679,7 +734,7 @@ class Substitutor:
             return StructMemberField(new_parent, expr.struct_field, expr.ref_struct, new_type_args)
         elif isinstance(expr, StructMemberCon):
             new_parent = self.substitute_var_term(expr.parent, bound_struct, shadowed)
-            if not isinstance(new_parent, (StructVar, StructMemberField, RefDefConStruct, StructSelf)):
+            if not isinstance(new_parent, (StructVar, StructMemberField, RefDefConStruct, StructFunApp, StructSelf)):
                 raise LogicError(f"Unexpected type: {type(new_parent)}")
             return StructMemberCon(new_parent, expr.struct_con)
         elif isinstance(expr, Compound):
@@ -705,7 +760,7 @@ class Substitutor:
             return PredLambda(expr.args, self.substitute_formula(expr.body, bound_struct, shadowed | set(expr.args)))
         elif isinstance(expr, StructMemberPred):
             new_parent = self.substitute_var_term(expr.parent, bound_struct, shadowed)
-            if not isinstance(new_parent, (StructVar, StructMemberField, RefDefConStruct, StructSelf)):
+            if not isinstance(new_parent, (StructVar, StructMemberField, RefDefConStruct, StructFunApp, StructSelf)):
                 raise LogicError(f"Unexpected type: {type(new_parent)}")
             return StructMemberPred(new_parent, expr.struct_pred)
         else:
@@ -723,7 +778,7 @@ class Substitutor:
             substituted = self._apply_substitute(expr, self.mapping[2])
             if substituted is not None:
                 return substituted
-        if isinstance(expr, (FunTemplate, RefDefFun, RefDefFunTerm)):
+        if isinstance(expr, (FunTemplate, RefDefFun, RefDefFunTerm, RefDefFunStruct)):
             return expr
         elif isinstance(expr, FunLambda):
             return FunLambda(expr.args, self.substitute_var_term(expr.body, bound_struct, shadowed | set(expr.args)))
@@ -789,15 +844,19 @@ def beta_reduction_var_term(term: VarTerm) -> VarTerm:
         if term.type_args:
             return StructVar(term.name, term.ref_struct, tuple(beta_reduction_var_term(arg) for arg in term.type_args))
         return term
+    elif isinstance(term, StructFunApp):
+        new_args = tuple(beta_reduction_var_term(arg) for arg in term.args)
+        new_type_args = tuple(beta_reduction_var_term(arg) for arg in term.type_args)
+        return StructFunApp(term.fun, new_args, term.ref_struct, new_type_args)
     elif isinstance(term, StructMemberField):
         new_parent = beta_reduction_var_term(term.parent)
-        if not isinstance(new_parent, (StructVar, StructMemberField, RefDefConStruct)):
+        if not isinstance(new_parent, (StructVar, StructMemberField, RefDefConStruct, StructFunApp)):
             raise LogicError(f"Unexpected type: {type(new_parent)}")
         new_type_args = tuple(beta_reduction_var_term(arg) for arg in term.type_args)
         return StructMemberField(new_parent, term.struct_field, term.ref_struct, new_type_args)
     elif isinstance(term, StructMemberCon):
         new_parent = beta_reduction_var_term(term.parent)
-        if not isinstance(new_parent, (StructVar, StructMemberField, RefDefConStruct, StructSelf)):
+        if not isinstance(new_parent, (StructVar, StructMemberField, RefDefConStruct, StructFunApp, StructSelf)):
             raise LogicError(f"Unexpected type: {type(new_parent)}")
         return StructMemberCon(new_parent, term.struct_con)
     else:
@@ -808,7 +867,7 @@ def beta_reduction_term(term: Term) -> Term:
         return beta_reduction_var_term(term)
     elif isinstance(term, StructMemberPred):
         new_parent = beta_reduction_var_term(term.parent)
-        if not isinstance(new_parent, (StructVar, StructMemberField, RefDefConStruct, StructSelf)):
+        if not isinstance(new_parent, (StructVar, StructMemberField, RefDefConStruct, StructFunApp, StructSelf)):
             raise LogicError(f"Unexpected type: {type(new_parent)}")
         return StructMemberPred(new_parent, term.struct_pred)
     elif isinstance(term, PredLambda):
@@ -831,7 +890,7 @@ def beta_reduction_formula(formula: Formula) -> Formula:
             pred = formula.pred
             if isinstance(pred, StructMemberPred):
                 new_parent = beta_reduction_var_term(pred.parent)
-                if not isinstance(new_parent, (StructVar, StructMemberField, RefDefConStruct, StructSelf)):
+                if not isinstance(new_parent, (StructVar, StructMemberField, RefDefConStruct, StructFunApp, StructSelf)):
                     raise LogicError(f"Unexpected type: {type(new_parent)}")
                 pred = StructMemberPred(new_parent, pred.struct_pred)
             return AtomicFormula(pred, tuple(beta_reduction_term(arg) for arg in formula.args))
@@ -894,9 +953,13 @@ class AlphaRename:
             return self.alpha_rename_var(expr, active)
         elif isinstance(expr, StructVar):
             return self.alpha_rename_struct_var(expr, active)
+        elif isinstance(expr, StructFunApp):
+            new_args = tuple(self.alpha_rename_var_term(arg, active) for arg in expr.args)
+            new_type_args = tuple(self.alpha_rename_var_term(arg, active) for arg in expr.type_args)
+            return StructFunApp(expr.fun, new_args, expr.ref_struct, new_type_args)
         elif isinstance(expr, StructMemberField):
             new_parent = self.alpha_rename_var_term(expr.parent, active)
-            if not isinstance(new_parent, (StructVar, StructMemberField, RefDefConStruct)):
+            if not isinstance(new_parent, (StructVar, StructMemberField, RefDefConStruct, StructFunApp)):
                 raise LogicError(f"Unexpected type: {type(new_parent)}")
             if new_parent == expr.parent:
                 return expr
@@ -904,7 +967,7 @@ class AlphaRename:
             return StructMemberField(new_parent, expr.struct_field, expr.ref_struct, new_type_args)
         elif isinstance(expr, StructMemberCon):
             new_parent = self.alpha_rename_var_term(expr.parent, active)
-            if not isinstance(new_parent, (StructVar, StructMemberField, RefDefConStruct, StructSelf)):
+            if not isinstance(new_parent, (StructVar, StructMemberField, RefDefConStruct, StructFunApp, StructSelf)):
                 raise LogicError(f"Unexpected type: {type(new_parent)}")
             return StructMemberCon(new_parent, expr.struct_con)
         elif isinstance(expr, (RefDefCon, RefDefConTerm, RefDefConStruct, StructSelf)):
@@ -931,7 +994,7 @@ class AlphaRename:
             return PredLambda(tuple(new_args), self.alpha_rename_formula(expr.body, new_active))
         elif isinstance(expr, StructMemberPred):
             new_parent = self.alpha_rename_var_term(expr.parent, active)
-            if not isinstance(new_parent, (StructVar, StructMemberField, RefDefConStruct, StructSelf)):
+            if not isinstance(new_parent, (StructVar, StructMemberField, RefDefConStruct, StructFunApp, StructSelf)):
                 raise LogicError(f"Unexpected type: {type(new_parent)}")
             return StructMemberPred(new_parent, expr.struct_pred)
         else:
@@ -942,7 +1005,7 @@ class AlphaRename:
             active = RenameEnv()
         if isinstance(expr, FunTemplate):
             return self.alpha_rename_fun_tmpl(expr, active)
-        elif isinstance(expr, (RefDefFun, RefDefFunTerm)):
+        elif isinstance(expr, (RefDefFun, RefDefFunTerm, RefDefFunStruct)):
             return expr
         elif isinstance(expr, FunLambda):
             new_active = active

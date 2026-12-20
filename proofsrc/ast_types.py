@@ -294,13 +294,13 @@ class Invoke(Control):
 @dataclass(frozen=True)
 class Expand(Control):
     fact: RefFact | Formula
-    refs: tuple["RefDefConTerm | RefDefConStruct | RefDefFunTerm | RefDefPred", ...]
-    indexes: Map["RefDefConTerm | RefDefConStruct | RefDefFunTerm | RefDefPred", tuple[int, ...]]
+    refs: tuple["RefDefConTerm | RefDefConStruct | RefDefFunTerm | RefDefFunStruct | RefDefPred", ...]
+    indexes: Map["RefDefConTerm | RefDefConStruct | RefDefFunTerm | RefDefFunStruct | RefDefPred", tuple[int, ...]]
 
 @dataclass(frozen=True)
 class Fold(Control):
-    refs: tuple["RefDefConTerm | RefDefConStruct | RefDefFunTerm | RefDefPred", ...]
-    indexes: Map["RefDefConTerm | RefDefConStruct | RefDefFunTerm | RefDefPred", tuple[int, ...]]
+    refs: tuple["RefDefConTerm | RefDefConStruct | RefDefFunTerm | RefDefFunStruct | RefDefPred", ...]
+    indexes: Map["RefDefConTerm | RefDefConStruct | RefDefFunTerm | RefDefFunStruct | RefDefPred", tuple[int, ...]]
     conclusion: Formula
 
 @dataclass(frozen=True)
@@ -405,7 +405,7 @@ class RefStructCondition:
 
 @dataclass(frozen=True)
 class RefStructMemberCondition(RefFact):
-    parent: "StructVar | StructMemberField | RefDefConStruct"
+    parent: "StructVar | StructMemberField | RefDefConStruct | StructFunApp"
     struct_condition: RefStructCondition
 
 @dataclass(frozen=True)
@@ -429,12 +429,32 @@ class DefConStruct(Declaration):
     proof: tuple[Control, ...]
 
 @dataclass(frozen=True)
+class RefDefFunStruct(FunTerm):
+    name: str
+
+@dataclass(frozen=True)
+class StructFunApp(VarTerm):
+    fun: RefDefFunStruct
+    args: tuple[VarTerm, ...]
+    ref_struct: RefStruct
+    type_args: tuple[VarTerm, ...] = ()
+
+@dataclass(frozen=True)
+class DefFunStruct(Declaration):
+    ref: RefDefFunStruct
+    params: tuple[Var | StructVar, ...]
+    ref_struct: RefStruct
+    type_args: tuple[VarTerm, ...]
+    args: tuple[VarTerm, ...]
+    proof: tuple[Control, ...]
+
+@dataclass(frozen=True)
 class RefStructField:
     name: str
 
 @dataclass(frozen=True)
 class StructMemberField(VarTerm):
-    parent: "StructVar | StructMemberField | RefDefConStruct"
+    parent: "StructVar | StructMemberField | RefDefConStruct | StructFunApp"
     struct_field: RefStructField
     ref_struct: RefStruct | None
     type_args: tuple[VarTerm, ...] = ()
@@ -456,7 +476,7 @@ class RefStructPred:
 
 @dataclass(frozen=True)
 class StructMemberPred(PredTerm):
-    parent: "StructVar | StructMemberField | RefDefConStruct | StructSelf"
+    parent: "StructVar | StructMemberField | RefDefConStruct | StructFunApp | StructSelf"
     struct_pred: RefStructPred
 
 @dataclass(frozen=True)
@@ -472,7 +492,7 @@ class RefStructCon:
 
 @dataclass(frozen=True)
 class StructMemberCon(VarTerm):
-    parent: "StructVar | StructMemberField | RefDefConStruct | StructSelf"
+    parent: "StructVar | StructMemberField | RefDefConStruct | StructFunApp | StructSelf"
     struct_con: RefStructCon
 
 @dataclass(frozen=True)
@@ -714,7 +734,7 @@ class Workspace:
     def get_decl_def(self, name: str, order: list[str]) -> Token | None:
         for path in order:
             for unit in self.file_units[path]:
-                if isinstance(unit.elaborated_unit.ast, (Equality, PrimPred, Axiom, Theorem, DefPred, DefCon, DefConTerm, DefConStruct, DefFun, DefFunTerm, Struct)) and name == unit.elaborated_unit.ast.name:
+                if isinstance(unit.elaborated_unit.ast, (Equality, PrimPred, Axiom, Theorem, DefPred, DefCon, DefConTerm, DefConStruct, DefFun, DefFunTerm, DefFunStruct, Struct)) and name == unit.elaborated_unit.ast.name:
                     return unit.elaborated_unit.node_to_token[id(unit.elaborated_unit.ast.ref)][0]
         return None
 
@@ -730,7 +750,7 @@ class Workspace:
         def_unit = None
         for path in order:
             for unit in self.file_units[path]:
-                if isinstance(unit.elaborated_unit.ast, (Equality, PrimPred, Axiom, Theorem, DefPred, DefCon, DefConTerm, DefConStruct, DefFun, DefFunTerm, Struct, StructPred, StructCon)) and def_unit_name == unit.elaborated_unit.ast.name:
+                if isinstance(unit.elaborated_unit.ast, (Equality, PrimPred, Axiom, Theorem, DefPred, DefCon, DefConTerm, DefConStruct, DefFun, DefFunTerm, DefFunStruct, Struct, StructPred, StructCon)) and def_unit_name == unit.elaborated_unit.ast.name:
                     def_unit = unit
         if def_unit is None:
             return None

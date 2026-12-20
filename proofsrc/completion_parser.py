@@ -1,5 +1,5 @@
 from lexer import Token
-from ast_types import PrimPred, DefPred, Equality, DefCon, DefConTerm, DefConStruct, DefFun, DefFunTerm, Axiom, Theorem, Struct
+from ast_types import PrimPred, DefPred, Equality, DefCon, DefConTerm, DefConStruct, DefFun, DefFunTerm, DefFunStruct, Axiom, Theorem, Struct
 from dataclasses import dataclass
 
 @dataclass(frozen=True)
@@ -218,12 +218,30 @@ class CompletionParser:
     def parse_deffunterm(self) -> None:
         self.stream.consume("LPAREN")
         context = CompletionContext.init()
-        items = self.parse_vars_or_pred_tmpls_or_fun_tmpls()
+        items = self.parse_vars_or_struct_vars_or_pred_tmpls_or_fun_tmpls(context)
         local_ctx = context.add_ctrl(items)
         self.stream.consume("RPAREN")
-        self.stream.consume("AS")
-        self.parse_term(local_ctx)
-        self.parse_tex()
+        if self.stream.peek().type == "AS":
+            self.stream.consume("AS")
+            self.parse_term(local_ctx)
+            self.parse_tex()
+        elif self.stream.peek().type == "COLON":
+            self.stream.consume("COLON")
+            if self.stream.peek().type == "IDENT":
+                type_name = self.stream.consume("IDENT").value
+            else:
+                raise ExpectedTokenError(("IDENT",), (Struct,))
+            if self.stream.peek().type == "LPAREN":
+                self.stream.consume("LPAREN")
+                self.parse_terms(local_ctx, CallState(AccessState((type_name,)), 0))
+                self.stream.consume("RPAREN")
+            self.stream.consume("WITH")
+            self.parse_terms(local_ctx, CallState(AccessState((type_name,)), 0))
+            self.stream.consume("LBRACE")
+            self.parse_block(local_ctx)
+            self.stream.consume("RBRACE")
+        else:
+            raise ExpectedTokenError(("AS", "COLON"))
 
     def parse_existence(self) -> None:
         self.stream.consume("EXISTENCE")
@@ -585,13 +603,14 @@ class CompletionParser:
         if tok.type == "IDENT":
             parent = self.stream.consume("IDENT").value
             access = AccessState((parent,))
-            if self.stream.peek().type == "DOT":
-                access = self.parse_access(access, context, call)
-            if self.stream.peek().type == "LPAREN":
-                self.stream.consume("LPAREN")
-                local_call = CallState(access, 0)
-                self.parse_terms(context, local_call)
-                self.stream.consume("RPAREN")
+            while self.stream.peek().type in ("DOT", "LPAREN"):
+                if self.stream.peek().type == "DOT":
+                    access = self.parse_access(access, context, call)
+                else:
+                    self.stream.consume("LPAREN")
+                    local_call = CallState(access, 0)
+                    self.parse_terms(context, local_call)
+                    self.stream.consume("RPAREN")
 
         elif tok.type == "LPAREN":
             self.stream.consume("LPAREN")
@@ -674,7 +693,7 @@ class CompletionParser:
                 local_call = CallState(access, 0)
                 self.parse_terms(context, local_call)
                 self.stream.consume("RPAREN")
-            elif self.stream.peek().type == "DOT":
+            if self.stream.peek().type == "DOT":
                 self.parse_access(access, context, call)
         elif tok.type == "LAMBDA_PRED":
             self.stream.consume("LAMBDA_PRED")
@@ -695,7 +714,7 @@ class CompletionParser:
             self.stream.consume("DOT")
             self.parse_term(local_ctx, call)
         else:
-            raise ExpectedTokenError(("IDENT", "LAMBDA_PRED", "LAMBDA_FUN"), (PrimPred, DefPred, Equality, DefCon, DefConTerm, DefConStruct, DefFun, DefFunTerm), call, context)
+            raise ExpectedTokenError(("IDENT", "LAMBDA_PRED", "LAMBDA_FUN"), (PrimPred, DefPred, Equality, DefCon, DefConTerm, DefConStruct, DefFun, DefFunTerm, DefFunStruct), call, context)
 
     def parse_tex(self) -> None:
         if self.stream.peek().type == "TEX":
@@ -824,7 +843,7 @@ class CompletionParser:
             if self.stream.peek().type == "IDENT":
                 self.stream.consume("IDENT")
             else:
-                raise ExpectedTokenError(("IDENT",), (DefPred, DefConTerm, DefConStruct, DefFunTerm))
+                raise ExpectedTokenError(("IDENT",), (DefPred, DefConTerm, DefConStruct, DefFunTerm, DefFunStruct))
             if self.stream.peek().type == "LBRACKET":
                 self.stream.consume("LBRACKET")
                 while True:

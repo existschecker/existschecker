@@ -3,8 +3,8 @@ from pygls import uris
 from typing import Sequence
 from immutables import Map
 from ast_types import DeclarationContextNameSpace, LexedUnit, ContextError
-from resolved_ast_types import ResolvedTerm, ResolvedFormula, ResolvedVarTerm, ResolvedVar, ResolvedRefDefCon, ResolvedRefDefConTerm, ResolvedRefDefConStruct, ResolvedFunTerm, ResolvedRefDefFun, ResolvedRefDefFunTerm, ResolvedFunTemplate, ResolvedFunLambda, ResolvedCompound, ResolvedPredTerm, ResolvedRefEquality, ResolvedRefPrimPred, ResolvedRefDefPred, ResolvedPredTemplate, ResolvedPredLambda, ResolvedAtomicFormula, ResolvedNot, ResolvedAnd, ResolvedOr, ResolvedImplies, ResolvedIff, ResolvedForall, ResolvedExists, ResolvedExistsUniq, ResolvedBottom, ResolvedRefFact, ResolvedRefAxiom, ResolvedRefTheorem, ResolvedRefDefConExist, ResolvedRefDefConUniq, ResolvedRefDefFunExist, ResolvedRefDefFunUniq, ResolvedControl, ResolvedInvalidControl, ResolvedAssume, ResolvedAny, ResolvedCase, ResolvedDivide, ResolvedSome, ResolvedConstruct, ResolvedDeny, ResolvedContradict, ResolvedExplode, ResolvedApply, ResolvedLift, ResolvedCharacterize, ResolvedInvoke, ResolvedExpand, ResolvedFold, ResolvedPad, ResolvedSplit, ResolvedConnect, ResolvedSubstitute, ResolvedShow, ResolvedAssert, ResolvedDeclaration, ResolvedInvalidDeclaration, ResolvedPrimPred, ResolvedAxiom, ResolvedTheorem, ResolvedDefPred, ResolvedDefCon, ResolvedDefConTerm, ResolvedDefConStruct, ResolvedDefFun, ResolvedDefFunTerm, ResolvedEquality, ResolvedInclude, ResolvedInvalidInclude, ResolvedRefStruct, ResolvedStructVar, ResolvedRefStructField, ResolvedStructMemberField, ResolvedRefStructCondition, ResolvedRefStructMemberCondition, ResolvedStruct, ResolvedFormulaContext, ResolvedControlContext, ResolvedContext, ResolvedStructPred, ResolvedRefStructPred, ResolvedStructMemberPred, ResolvedUnit, ResolvedStructCon, ResolvedRefStructCon, ResolvedStructMemberCon, ResolvedRefStructMemberConExist, ResolvedRefStructMemberConUniq, ResolvedStructSelf
-from parsed_ast_types import ParsedExpr, ParsedIdent, ParsedIdentArgs, ParsedFunTemplate, ParsedFunLambda, ParsedPredTemplate, ParsedPredLambda, ParsedNot, ParsedAnd, ParsedOr, ParsedImplies, ParsedIff, ParsedForall, ParsedExists, ParsedExistsUniq, ParsedBottom, ParsedControl, ParsedInvalidControl, ParsedAny, ParsedAssume, ParsedDivide, ParsedSome, ParsedConstruct, ParsedDeny, ParsedContradict, ParsedCase, ParsedExplode, ParsedApply, ParsedLift, ParsedCharacterize, ParsedInvoke, ParsedExpand, ParsedFold, ParsedPad, ParsedSplit, ParsedConnect, ParsedSubstitute, ParsedShow, ParsedAssert, ParsedDeclaration, ParsedInvalidDeclaration, ParsedPrimPred, ParsedAxiom, ParsedTheorem, ParsedDefPred, ParsedDefCon, ParsedDefConTerm, ParsedDefConStruct, ParsedDefFun, ParsedDefFunTerm, ParsedEquality, ParsedInclude, ParsedInvalidInclude, ParsedUnit, ParsedStruct, ParsedTypedIdent, ParsedAccess, ParsedStructPred, ParsedCall, ParsedStructCon, ParsedExistence, ParsedUniqueness
+from resolved_ast_types import ResolvedTerm, ResolvedFormula, ResolvedVarTerm, ResolvedVar, ResolvedRefDefCon, ResolvedRefDefConTerm, ResolvedRefDefConStruct, ResolvedFunTerm, ResolvedRefDefFun, ResolvedRefDefFunTerm, ResolvedRefDefFunStruct, ResolvedStructFunApp, ResolvedFunTemplate, ResolvedFunLambda, ResolvedCompound, ResolvedPredTerm, ResolvedRefEquality, ResolvedRefPrimPred, ResolvedRefDefPred, ResolvedPredTemplate, ResolvedPredLambda, ResolvedAtomicFormula, ResolvedNot, ResolvedAnd, ResolvedOr, ResolvedImplies, ResolvedIff, ResolvedForall, ResolvedExists, ResolvedExistsUniq, ResolvedBottom, ResolvedRefFact, ResolvedRefAxiom, ResolvedRefTheorem, ResolvedRefDefConExist, ResolvedRefDefConUniq, ResolvedRefDefFunExist, ResolvedRefDefFunUniq, ResolvedControl, ResolvedInvalidControl, ResolvedAssume, ResolvedAny, ResolvedCase, ResolvedDivide, ResolvedSome, ResolvedConstruct, ResolvedDeny, ResolvedContradict, ResolvedExplode, ResolvedApply, ResolvedLift, ResolvedCharacterize, ResolvedInvoke, ResolvedExpand, ResolvedFold, ResolvedPad, ResolvedSplit, ResolvedConnect, ResolvedSubstitute, ResolvedShow, ResolvedAssert, ResolvedDeclaration, ResolvedInvalidDeclaration, ResolvedPrimPred, ResolvedAxiom, ResolvedTheorem, ResolvedDefPred, ResolvedDefCon, ResolvedDefConTerm, ResolvedDefConStruct, ResolvedDefFun, ResolvedDefFunTerm, ResolvedDefFunStruct, ResolvedEquality, ResolvedInclude, ResolvedInvalidInclude, ResolvedRefStruct, ResolvedStructVar, ResolvedRefStructField, ResolvedStructMemberField, ResolvedRefStructCondition, ResolvedRefStructMemberCondition, ResolvedStruct, ResolvedFormulaContext, ResolvedControlContext, ResolvedContext, ResolvedStructPred, ResolvedRefStructPred, ResolvedStructMemberPred, ResolvedUnit, ResolvedStructCon, ResolvedRefStructCon, ResolvedStructMemberCon, ResolvedRefStructMemberConExist, ResolvedRefStructMemberConUniq, ResolvedStructSelf
+from parsed_ast_types import ParsedExpr, ParsedIdent, ParsedIdentArgs, ParsedFunTemplate, ParsedFunLambda, ParsedPredTemplate, ParsedPredLambda, ParsedNot, ParsedAnd, ParsedOr, ParsedImplies, ParsedIff, ParsedForall, ParsedExists, ParsedExistsUniq, ParsedBottom, ParsedControl, ParsedInvalidControl, ParsedAny, ParsedAssume, ParsedDivide, ParsedSome, ParsedConstruct, ParsedDeny, ParsedContradict, ParsedCase, ParsedExplode, ParsedApply, ParsedLift, ParsedCharacterize, ParsedInvoke, ParsedExpand, ParsedFold, ParsedPad, ParsedSplit, ParsedConnect, ParsedSubstitute, ParsedShow, ParsedAssert, ParsedDeclaration, ParsedInvalidDeclaration, ParsedPrimPred, ParsedAxiom, ParsedTheorem, ParsedDefPred, ParsedDefCon, ParsedDefConTerm, ParsedDefConStruct, ParsedDefFun, ParsedDefFunTerm, ParsedDefFunStruct, ParsedEquality, ParsedInclude, ParsedInvalidInclude, ParsedUnit, ParsedStruct, ParsedTypedIdent, ParsedAccess, ParsedStructPred, ParsedCall, ParsedStructCon, ParsedExistence, ParsedUniqueness
 from lexer import Token
 
 class ResolveError(Exception):
@@ -49,7 +49,7 @@ class NameResolver:
     def add_node_to_token(self, node: ResolvedInclude | ResolvedDeclaration | ResolvedControl | ResolvedFormula | ResolvedTerm | ResolvedRefFact | ResolvedRefStruct | ResolvedRefStructField | ResolvedRefStructCondition | ResolvedStructVar | ResolvedRefStructPred | ResolvedRefStructCon, parsed: ParsedDeclaration | ParsedControl | ParsedExpr) -> None:
         self.resolved_node_to_token[id(node)] = self.parsed_unit.node_to_token[id(parsed)]
         self.resolved_nodes.append(node)
-        if isinstance(node, (ResolvedRefFact, ResolvedRefEquality, ResolvedRefPrimPred, ResolvedRefDefPred, ResolvedRefDefCon, ResolvedRefDefConTerm, ResolvedRefDefConStruct, ResolvedRefDefFun, ResolvedRefDefFunTerm, ResolvedRefStruct, ResolvedRefStructField, ResolvedRefStructCondition)):
+        if isinstance(node, (ResolvedRefFact, ResolvedRefEquality, ResolvedRefPrimPred, ResolvedRefDefPred, ResolvedRefDefCon, ResolvedRefDefConTerm, ResolvedRefDefConStruct, ResolvedRefDefFun, ResolvedRefDefFunTerm, ResolvedRefDefFunStruct, ResolvedRefStruct, ResolvedRefStructField, ResolvedRefStructCondition)):
             self.add_decl_ref(node.name, self.resolved_node_to_token[id(node)][0])
 
     def add_decl_ref(self, name: str, token: Token) -> None:
@@ -126,6 +126,8 @@ class NameResolver:
                 return self.resolve_deffun(node)
             elif isinstance(node, ParsedDefFunTerm):
                 return self.resolve_deffunterm(node)
+            elif isinstance(node, ParsedDefFunStruct):
+                return self.resolve_deffunstruct(node)
             elif isinstance(node, ParsedEquality):
                 return self.resolve_equality(node)
             elif isinstance(node, ParsedStruct):
@@ -238,7 +240,7 @@ class NameResolver:
             if not isinstance(resolved_arg, ResolvedVarTerm):
                 raise ResolveError(arg, f"ResolvedVarTerm is expected for parameter {param.name}, got {type(resolved_arg)}")
             if isinstance(param, ResolvedStructVar):
-                if isinstance(resolved_arg, (ResolvedStructVar, ResolvedRefDefConStruct)):
+                if isinstance(resolved_arg, (ResolvedStructVar, ResolvedRefDefConStruct, ResolvedStructFunApp)):
                     arg_ref_struct = resolved_arg.ref_struct
                 elif isinstance(resolved_arg, ResolvedStructMemberField) and resolved_arg.ref_struct is not None:
                     arg_ref_struct = resolved_arg.ref_struct
@@ -247,7 +249,7 @@ class NameResolver:
                 if arg_ref_struct != param.ref_struct:
                     raise ResolveError(arg, f"Struct {param.ref_struct.name} is expected for parameter {param.name}, got {arg_ref_struct.name}")
             else:
-                if isinstance(resolved_arg, (ResolvedStructVar, ResolvedRefDefConStruct)) or (isinstance(resolved_arg, ResolvedStructMemberField) and resolved_arg.ref_struct is not None):
+                if isinstance(resolved_arg, (ResolvedStructVar, ResolvedRefDefConStruct, ResolvedStructFunApp)) or (isinstance(resolved_arg, ResolvedStructMemberField) and resolved_arg.ref_struct is not None):
                     raise ResolveError(arg, f"Non-struct term is expected for parameter {param.name}")
             resolved_type_args.append(resolved_arg)
         if len(node.args) != len(def_struct.fields):
@@ -258,7 +260,7 @@ class NameResolver:
             if not isinstance(resolved_arg, ResolvedVarTerm):
                 raise ResolveError(arg, f"ResolvedVarTerm is expected for field {field.name}, got {type(resolved_arg)}")
             if isinstance(field, ResolvedStructVar):
-                if isinstance(resolved_arg, (ResolvedStructVar, ResolvedRefDefConStruct)):
+                if isinstance(resolved_arg, (ResolvedStructVar, ResolvedRefDefConStruct, ResolvedStructFunApp)):
                     arg_ref_struct = resolved_arg.ref_struct
                 elif isinstance(resolved_arg, ResolvedStructMemberField) and resolved_arg.ref_struct is not None:
                     arg_ref_struct = resolved_arg.ref_struct
@@ -267,7 +269,7 @@ class NameResolver:
                 if arg_ref_struct != field.ref_struct:
                     raise ResolveError(arg, f"Struct {field.ref_struct.name} is expected for field {field.name}, got {arg_ref_struct.name}")
             else:
-                if isinstance(resolved_arg, (ResolvedStructVar, ResolvedRefDefConStruct)) or (isinstance(resolved_arg, ResolvedStructMemberField) and resolved_arg.ref_struct is not None):
+                if isinstance(resolved_arg, (ResolvedStructVar, ResolvedRefDefConStruct, ResolvedStructFunApp)) or (isinstance(resolved_arg, ResolvedStructMemberField) and resolved_arg.ref_struct is not None):
                     raise ResolveError(arg, f"Non-struct term is expected for field {field.name}")
             resolved_args.append(resolved_arg)
         ref_struct = ResolvedRefStruct(node.ref_struct.name)
@@ -307,6 +309,72 @@ class NameResolver:
             raise ResolveError(node, "Unexpected type")
         tex = self.create_or_check_tex(node.tex, node.name, len(args), node)
         resolved = ResolvedDefFunTerm(node.name, ref, args, varterm, tex)
+        self.add_node_to_token(resolved, node)
+        return resolved
+
+    def resolve_deffunstruct(self, node: ParsedDefFunStruct) -> ResolvedDefFunStruct:
+        if node.ref.name in self.decl.get_used_names():
+            raise ResolveError(node.ref, f"{node.ref.name} is already used")
+        if not self.decl.has_resolved_ast(ResolvedStruct, node.ref_struct.name):
+            raise ResolveError(node.ref_struct, f"{node.ref_struct.name} is unknown")
+        def_struct = self.decl.get_resolved_ast(ResolvedStruct, node.ref_struct.name)
+        params: list[ResolvedVar | ResolvedStructVar] = []
+        local_ctx = ResolvedContext.init()
+        for p in node.params:
+            if isinstance(p, ParsedIdent):
+                var = self.resolve_var(p, local_ctx.ctrl)
+                params.append(var)
+                local_ctx = local_ctx.add_ctrl((var,))
+            else:
+                struct_var = self.resolve_struct_var(p, local_ctx, local_ctx.ctrl)
+                params.append(struct_var)
+                local_ctx = local_ctx.add_ctrl((struct_var,))
+        if len(node.type_args) != len(def_struct.params):
+            raise ResolveError(node, f"{node.ref_struct.name} expects {len(def_struct.params)} type argument(s), got {len(node.type_args)}")
+        resolved_type_args: list[ResolvedVarTerm] = []
+        for param, arg in zip(def_struct.params, node.type_args):
+            resolved_arg = self.resolve_term(arg, local_ctx)
+            if not isinstance(resolved_arg, ResolvedVarTerm):
+                raise ResolveError(arg, f"ResolvedVarTerm is expected for parameter {param.name}, got {type(resolved_arg)}")
+            if isinstance(param, ResolvedStructVar):
+                if isinstance(resolved_arg, (ResolvedStructVar, ResolvedRefDefConStruct, ResolvedStructFunApp)):
+                    arg_ref_struct = resolved_arg.ref_struct
+                elif isinstance(resolved_arg, ResolvedStructMemberField) and resolved_arg.ref_struct is not None:
+                    arg_ref_struct = resolved_arg.ref_struct
+                else:
+                    raise ResolveError(arg, f"Struct {param.ref_struct.name} is expected for parameter {param.name}")
+                if arg_ref_struct != param.ref_struct:
+                    raise ResolveError(arg, f"Struct {param.ref_struct.name} is expected for parameter {param.name}, got {arg_ref_struct.name}")
+            else:
+                if isinstance(resolved_arg, (ResolvedStructVar, ResolvedRefDefConStruct, ResolvedStructFunApp)) or (isinstance(resolved_arg, ResolvedStructMemberField) and resolved_arg.ref_struct is not None):
+                    raise ResolveError(arg, f"Non-struct term is expected for parameter {param.name}")
+            resolved_type_args.append(resolved_arg)
+        if len(node.args) != len(def_struct.fields):
+            raise ResolveError(node, f"{node.ref_struct.name} expects {len(def_struct.fields)} field argument(s), got {len(node.args)}")
+        resolved_args: list[ResolvedVarTerm] = []
+        for field, arg in zip(def_struct.fields, node.args):
+            resolved_arg = self.resolve_term(arg, local_ctx)
+            if not isinstance(resolved_arg, ResolvedVarTerm):
+                raise ResolveError(arg, f"ResolvedVarTerm is expected for field {field.name}, got {type(resolved_arg)}")
+            if isinstance(field, ResolvedStructVar):
+                if isinstance(resolved_arg, (ResolvedStructVar, ResolvedRefDefConStruct, ResolvedStructFunApp)):
+                    arg_ref_struct = resolved_arg.ref_struct
+                elif isinstance(resolved_arg, ResolvedStructMemberField) and resolved_arg.ref_struct is not None:
+                    arg_ref_struct = resolved_arg.ref_struct
+                else:
+                    raise ResolveError(arg, f"Struct {field.ref_struct.name} is expected for field {field.name}")
+                if arg_ref_struct != field.ref_struct:
+                    raise ResolveError(arg, f"Struct {field.ref_struct.name} is expected for field {field.name}, got {arg_ref_struct.name}")
+            else:
+                if isinstance(resolved_arg, (ResolvedStructVar, ResolvedRefDefConStruct, ResolvedStructFunApp)) or (isinstance(resolved_arg, ResolvedStructMemberField) and resolved_arg.ref_struct is not None):
+                    raise ResolveError(arg, f"Non-struct term is expected for field {field.name}")
+            resolved_args.append(resolved_arg)
+        ref_struct = ResolvedRefStruct(node.ref_struct.name)
+        self.add_node_to_token(ref_struct, node.ref_struct)
+        ref = ResolvedRefDefFunStruct(node.ref.name)
+        self.add_node_to_token(ref, node.ref)
+        proof = self.resolve_block(node.proof, local_ctx)
+        resolved = ResolvedDefFunStruct(node.name, ref, tuple(params), ref_struct, tuple(resolved_type_args), tuple(resolved_args), proof)
         self.add_node_to_token(resolved, node)
         return resolved
 
@@ -542,7 +610,7 @@ class NameResolver:
             if not isinstance(resolved_arg, ResolvedVarTerm):
                 raise ResolveError(arg, f"ResolvedVarTerm is expected for field {field.name}, got {type(resolved_arg)}")
             if isinstance(field, ResolvedStructVar):
-                if isinstance(resolved_arg, (ResolvedStructVar, ResolvedRefDefConStruct)):
+                if isinstance(resolved_arg, (ResolvedStructVar, ResolvedRefDefConStruct, ResolvedStructFunApp)):
                     arg_ref_struct = resolved_arg.ref_struct
                 elif isinstance(resolved_arg, ResolvedStructMemberField) and resolved_arg.ref_struct is not None:
                     arg_ref_struct = resolved_arg.ref_struct
@@ -551,7 +619,7 @@ class NameResolver:
                 if arg_ref_struct != field.ref_struct:
                     raise ResolveError(arg, f"Struct {field.ref_struct.name} is expected for field {field.name}, got {arg_ref_struct.name}")
             else:
-                if isinstance(resolved_arg, (ResolvedStructVar, ResolvedRefDefConStruct)) or (isinstance(resolved_arg, ResolvedStructMemberField) and resolved_arg.ref_struct is not None):
+                if isinstance(resolved_arg, (ResolvedStructVar, ResolvedRefDefConStruct, ResolvedStructFunApp)) or (isinstance(resolved_arg, ResolvedStructMemberField) and resolved_arg.ref_struct is not None):
                     raise ResolveError(arg, f"Non-struct term is expected for field {field.name}")
             resolved_args.append(resolved_arg)
         local_ctx = context.add_ctrl((item,))
@@ -644,9 +712,9 @@ class NameResolver:
         self.add_node_to_token(resolved, node)
         return resolved
 
-    def resolve_refs_indexes(self, node: ParsedExpand | ParsedFold, context: ResolvedContext) -> tuple[tuple[ResolvedRefDefConTerm | ResolvedRefDefConStruct | ResolvedRefDefFunTerm | ResolvedRefDefPred, ...], Map[ResolvedRefDefConTerm | ResolvedRefDefConStruct | ResolvedRefDefFunTerm | ResolvedRefDefPred, tuple[int, ...]]]:
-        resolved_refs: list[ResolvedRefDefConTerm | ResolvedRefDefConStruct | ResolvedRefDefFunTerm | ResolvedRefDefPred] = []
-        indexes: dict[ResolvedRefDefConTerm | ResolvedRefDefConStruct | ResolvedRefDefFunTerm | ResolvedRefDefPred, tuple[int, ...]] = {}
+    def resolve_refs_indexes(self, node: ParsedExpand | ParsedFold, context: ResolvedContext) -> tuple[tuple[ResolvedRefDefConTerm | ResolvedRefDefConStruct | ResolvedRefDefFunTerm | ResolvedRefDefFunStruct | ResolvedRefDefPred, ...], Map[ResolvedRefDefConTerm | ResolvedRefDefConStruct | ResolvedRefDefFunTerm | ResolvedRefDefFunStruct | ResolvedRefDefPred, tuple[int, ...]]]:
+        resolved_refs: list[ResolvedRefDefConTerm | ResolvedRefDefConStruct | ResolvedRefDefFunTerm | ResolvedRefDefFunStruct | ResolvedRefDefPred] = []
+        indexes: dict[ResolvedRefDefConTerm | ResolvedRefDefConStruct | ResolvedRefDefFunTerm | ResolvedRefDefFunStruct | ResolvedRefDefPred, tuple[int, ...]] = {}
         for ref in node.refs:
             if self.decl.has_resolved_ast(ResolvedDefConTerm, ref.name):
                 resolved_ref = ResolvedRefDefConTerm(ref.name)
@@ -663,6 +731,12 @@ class NameResolver:
                     indexes[resolved_ref] = node.indexes[ref]
             elif self.decl.has_resolved_ast(ResolvedDefFunTerm, ref.name):
                 resolved_ref = ResolvedRefDefFunTerm(ref.name)
+                self.add_node_to_token(resolved_ref, ref)
+                resolved_refs.append(resolved_ref)
+                if ref in node.indexes:
+                    indexes[resolved_ref] = node.indexes[ref]
+            elif self.decl.has_resolved_ast(ResolvedDefFunStruct, ref.name):
+                resolved_ref = ResolvedRefDefFunStruct(ref.name)
                 self.add_node_to_token(resolved_ref, ref)
                 resolved_refs.append(resolved_ref)
                 if ref in node.indexes:
@@ -684,6 +758,8 @@ class NameResolver:
                 indexes[ResolvedRefDefConStruct(k.name, def_con_struct.ref_struct, def_con_struct.type_args)] = v
             elif self.decl.has_resolved_ast(ResolvedDefFunTerm, k.name):
                 indexes[ResolvedRefDefFunTerm(k.name)] = v
+            elif self.decl.has_resolved_ast(ResolvedDefFunStruct, k.name):
+                indexes[ResolvedRefDefFunStruct(k.name)] = v
             elif self.decl.has_resolved_ast(ResolvedDefPred, k.name):
                 indexes[ResolvedRefDefPred(k.name)] = v
             else:
@@ -843,8 +919,8 @@ class NameResolver:
                     access = ResolvedRefStructMemberConUniq("", parent)
                 else:
                     raise ResolveError(node.child, f"existence or uniqueness is expected after struct constant {parent.struct_con.name}")
-            elif isinstance(parent, (ResolvedStructVar, ResolvedStructMemberField, ResolvedRefDefConStruct)):
-                if isinstance(parent, (ResolvedStructVar, ResolvedRefDefConStruct)):
+            elif isinstance(parent, (ResolvedStructVar, ResolvedStructMemberField, ResolvedRefDefConStruct, ResolvedStructFunApp)):
+                if isinstance(parent, (ResolvedStructVar, ResolvedRefDefConStruct, ResolvedStructFunApp)):
                     ref_struct = parent.ref_struct
                 else:
                     ref_struct = parent.ref_struct
@@ -936,7 +1012,7 @@ class NameResolver:
             callee = self.resolve_term(node.callee, context)
             if not isinstance(callee, ResolvedStructMemberPred):
                 raise ResolveError(node.callee, f"Unexpected type {type(callee)}")
-            if isinstance(callee.parent, (ResolvedStructVar, ResolvedRefDefConStruct)):
+            if isinstance(callee.parent, (ResolvedStructVar, ResolvedRefDefConStruct, ResolvedStructFunApp)):
                 ref_struct = callee.parent.ref_struct
             elif isinstance(callee.parent, ResolvedStructMemberField):
                 ref_struct = callee.parent.ref_struct
@@ -1085,6 +1161,35 @@ class NameResolver:
                     term = ResolvedCompound(fun, subargs)
                     self.add_node_to_token(term, node.name)
                     return term
+            elif self.decl.has_resolved_ast(ResolvedDefFunStruct, name):
+                deffunstruct = self.decl.get_resolved_ast(ResolvedDefFunStruct, name)
+                fun = ResolvedRefDefFunStruct(name)
+                self.add_node_to_token(fun, node.name)
+                if len(node.args) != len(deffunstruct.params):
+                    raise ResolveError(node, f"{name} expects {len(deffunstruct.params)} argument(s), got {len(node.args)}")
+                fun_subargs: list[ResolvedVarTerm] = []
+                for param, arg in zip(deffunstruct.params, node.args):
+                    resolved_arg = self.resolve_term(arg, context)
+                    if not isinstance(resolved_arg, ResolvedVarTerm):
+                        raise ResolveError(arg, f"ResolvedVarTerm is expected for parameter {param.name}, got {type(resolved_arg)}")
+                    if isinstance(param, ResolvedStructVar):
+                        if isinstance(resolved_arg, (ResolvedStructVar, ResolvedRefDefConStruct, ResolvedStructFunApp)):
+                            arg_ref_struct = resolved_arg.ref_struct
+                        elif isinstance(resolved_arg, ResolvedStructMemberField) and resolved_arg.ref_struct is not None:
+                            arg_ref_struct = resolved_arg.ref_struct
+                        else:
+                            raise ResolveError(arg, f"Struct {param.ref_struct.name} is expected for parameter {param.name}")
+                        if arg_ref_struct != param.ref_struct:
+                            raise ResolveError(arg, f"Struct {param.ref_struct.name} is expected for parameter {param.name}, got {arg_ref_struct.name}")
+                    else:
+                        if isinstance(resolved_arg, (ResolvedStructVar, ResolvedRefDefConStruct, ResolvedStructFunApp)) or (isinstance(resolved_arg, ResolvedStructMemberField) and resolved_arg.ref_struct is not None):
+                            raise ResolveError(arg, f"Non-struct term is expected for parameter {param.name}")
+                    fun_subargs.append(resolved_arg)
+                mapping: dict[ResolvedVar | ResolvedStructVar, ResolvedVarTerm] = dict(zip(deffunstruct.params, fun_subargs))
+                inst_type_args = tuple(self._substitute_resolved_var_term(t, mapping) for t in deffunstruct.type_args)
+                term = ResolvedStructFunApp(fun, tuple(fun_subargs), deffunstruct.ref_struct, inst_type_args)
+                self.add_node_to_token(term, node)
+                return term
             elif self.decl.has_resolved_ast(ResolvedPrimPred, name):
                 ref = ResolvedRefPrimPred(name)
                 self.add_node_to_token(ref, node.name)
@@ -1112,7 +1217,7 @@ class NameResolver:
             return resolved
         elif isinstance(node, ParsedAccess):
             parent = self.resolve_term(node.parent, context)
-            if isinstance(parent, (ResolvedStructVar, ResolvedRefDefConStruct)):
+            if isinstance(parent, (ResolvedStructVar, ResolvedRefDefConStruct, ResolvedStructFunApp)):
                 ref_struct = parent.ref_struct
             elif isinstance(parent, ResolvedStructMemberField):
                 ref_struct = parent.ref_struct
@@ -1180,15 +1285,19 @@ class NameResolver:
                 return mapping[term]
             new_type_args = tuple(self._substitute_resolved_var_term(arg, mapping) for arg in term.type_args)
             return ResolvedStructVar(term.name, term.ref_struct, new_type_args)
+        elif isinstance(term, ResolvedStructFunApp):
+            new_fun_args = tuple(self._substitute_resolved_var_term(arg, mapping) for arg in term.args)
+            new_type_args = tuple(self._substitute_resolved_var_term(arg, mapping) for arg in term.type_args)
+            return ResolvedStructFunApp(term.fun, new_fun_args, term.ref_struct, new_type_args)
         elif isinstance(term, ResolvedStructMemberField):
             new_parent = self._substitute_resolved_var_term(term.parent, mapping)
-            if not isinstance(new_parent, (ResolvedStructVar, ResolvedStructMemberField, ResolvedRefDefConStruct)):
+            if not isinstance(new_parent, (ResolvedStructVar, ResolvedStructMemberField, ResolvedRefDefConStruct, ResolvedStructFunApp)):
                 return term
             new_type_args = tuple(self._substitute_resolved_var_term(arg, mapping) for arg in term.type_args)
             return ResolvedStructMemberField(new_parent, term.struct_field, term.ref_struct, new_type_args)
         elif isinstance(term, ResolvedStructMemberCon):
             new_parent = self._substitute_resolved_var_term(term.parent, mapping)
-            if not isinstance(new_parent, (ResolvedStructVar, ResolvedStructMemberField, ResolvedRefDefConStruct, ResolvedStructSelf)):
+            if not isinstance(new_parent, (ResolvedStructVar, ResolvedStructMemberField, ResolvedRefDefConStruct, ResolvedStructFunApp, ResolvedStructSelf)):
                 return term
             return ResolvedStructMemberCon(new_parent, term.struct_con)
         elif isinstance(term, ResolvedCompound):
@@ -1301,7 +1410,7 @@ class NameResolver:
             if not isinstance(resolved_arg, ResolvedVarTerm):
                 raise ResolveError(arg, f"ResolvedVarTerm is expected for parameter {param.name}, got {type(resolved_arg)}")
             if isinstance(param, ResolvedStructVar):
-                if isinstance(resolved_arg, (ResolvedStructVar, ResolvedRefDefConStruct)):
+                if isinstance(resolved_arg, (ResolvedStructVar, ResolvedRefDefConStruct, ResolvedStructFunApp)):
                     arg_ref_struct = resolved_arg.ref_struct
                 elif isinstance(resolved_arg, ResolvedStructMemberField) and resolved_arg.ref_struct is not None:
                     arg_ref_struct = resolved_arg.ref_struct
@@ -1310,7 +1419,7 @@ class NameResolver:
                 if arg_ref_struct != param.ref_struct:
                     raise ResolveError(arg, f"Struct {param.ref_struct.name} is expected for parameter {param.name}, got {arg_ref_struct.name}")
             else:
-                if isinstance(resolved_arg, (ResolvedStructVar, ResolvedRefDefConStruct)) or (isinstance(resolved_arg, ResolvedStructMemberField) and resolved_arg.ref_struct is not None):
+                if isinstance(resolved_arg, (ResolvedStructVar, ResolvedRefDefConStruct, ResolvedStructFunApp)) or (isinstance(resolved_arg, ResolvedStructMemberField) and resolved_arg.ref_struct is not None):
                     raise ResolveError(arg, f"Non-struct term is expected for parameter {param.name}")
             type_args.append(resolved_arg)
         ref = ResolvedRefStruct(node.type.name)

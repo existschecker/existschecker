@@ -1,6 +1,6 @@
 from immutables import Map
 from lexer import Token
-from ast_types import Context, Theorem, Any, Assume, Divide, Case, Some, Construct, Deny, Contradict, Explode, Apply, Lift, AtomicFormula, And, Or, Implies, Forall, Exists, Not, Bottom, Iff, Axiom, Invoke, Expand, PrimPred, DefPred, DefCon, DefConTerm, DefConStruct, Pad, Split, Connect, ExistsUniq, DefFun, DefFunTerm, Equality, Var, Substitute, Characterize, Show, Control, Formula, Declaration, Term, Assert, Fold, VarTerm, RefDefPred, InvalidDeclaration, InvalidControl, LexedUnit, RefFact, RefEquality, CheckError, ContextError, LogicError, FormatError, DeclarationContextNameSpace, Struct, StructPred, ElaboratedUnit, CheckedUnit, StructCon, ProofInfo, ProofStatus, StructVar, RefDefConStruct, RefStructField, StructMemberField, StructMemberPred, RefStruct, PredLambda, Compound, FunLambda
+from ast_types import Context, Theorem, Any, Assume, Divide, Case, Some, Construct, Deny, Contradict, Explode, Apply, Lift, AtomicFormula, And, Or, Implies, Forall, Exists, Not, Bottom, Iff, Axiom, Invoke, Expand, PrimPred, DefPred, DefCon, DefConTerm, DefConStruct, Pad, Split, Connect, ExistsUniq, DefFun, DefFunTerm, DefFunStruct, Equality, Var, Substitute, Characterize, Show, Control, Formula, Declaration, Term, Assert, Fold, VarTerm, RefDefPred, InvalidDeclaration, InvalidControl, LexedUnit, RefFact, RefEquality, CheckError, ContextError, LogicError, FormatError, DeclarationContextNameSpace, Struct, StructPred, ElaboratedUnit, CheckedUnit, StructCon, ProofInfo, ProofStatus, StructVar, RefDefConStruct, StructFunApp, RefStructField, StructMemberField, StructMemberPred, StructMemberCon, RefStructMemberCondition, RefStructMemberConExist, RefStructMemberConUniq, RefStruct, PredLambda, Compound, FunLambda
 from logic_utils import AlphaEquiv, Substitutor, DefExpander, ExpansionCache, strip_forall_vars, strip_exists_vars, make_forall_vars, make_exists_vars, collect_vars, flatten_op, fresh_var, alpha_equiv_with_defs, expand_default_formula, alpha_safe_formula, beta_reduction_formula, beta_reduction_var_term, mapping_adapter, expand_struct_member_pred_once
 from formatter import ExprFormatter
 from lsprotocol import types as lsp
@@ -17,11 +17,6 @@ def expr_in_context(expr: Bottom | Formula, context: Context, decl: DeclarationC
         if AlphaEquiv().alpha_equiv(expr_exp, expand_default_formula(f, decl, cache)):
             return True
     return False
-
-def has_struct_const_root(term: StructVar | StructMemberField | RefDefConStruct) -> bool:
-    while isinstance(term, StructMemberField):
-        term = term.parent
-    return isinstance(term, RefDefConStruct)
 
 def goal_in_context(goal: Bottom | Formula, context: Context, decl: DeclarationContextNameSpace, cache: ExpansionCache | None = None) -> bool:
     if isinstance(goal, AtomicFormula) and decl.get_equality() is not None and isinstance(goal.pred, RefEquality):
@@ -119,6 +114,8 @@ class Checker:
                 self.check_deffun(node)
             elif isinstance(node, DefFunTerm):
                 self.check_deffunterm(node)
+            elif isinstance(node, DefFunStruct):
+                self.check_deffunstruct(node)
             elif isinstance(node, Equality):
                 self.check_equality(node)
             elif isinstance(node, Struct):
@@ -153,8 +150,9 @@ class Checker:
             raise CheckError(node, f"{ref_struct.name} expects {len(struct.params)} type argument(s), got {len(type_args)}")
         mapping: dict[Term, Term] = {}
         for param, arg in zip(struct.params, type_args):
+            self.validate_term_struct_vars(arg, node)
             if isinstance(param, StructVar):
-                if not isinstance(arg, (StructVar, StructMemberField, RefDefConStruct)) or arg.ref_struct is None or arg.ref_struct != param.ref_struct:
+                if not isinstance(arg, (StructVar, StructMemberField, RefDefConStruct, StructFunApp)) or arg.ref_struct is None or arg.ref_struct != param.ref_struct:
                     raise CheckError(node, f"Struct type mismatch for parameter {param.name}: expected {param.ref_struct.name}, got {arg}")
                 expected_type_args = tuple(
                     beta_reduction_var_term(Substitutor(mapping_adapter(mapping)).substitute_var_term(a))
@@ -169,9 +167,37 @@ class Checker:
                     actual_str = ", ".join(fmt.pretty_term(a) for a in arg.type_args)
                     raise CheckError(node, f"Struct type argument mismatch for parameter {param.name}: expected {param.ref_struct.name}({expected_str}), got {arg.ref_struct.name}({actual_str})")
             else:
-                if isinstance(arg, (StructVar, RefDefConStruct)) or (isinstance(arg, StructMemberField) and arg.ref_struct is not None):
+                if isinstance(arg, (StructVar, RefDefConStruct, StructFunApp)) or (isinstance(arg, StructMemberField) and arg.ref_struct is not None):
                     raise CheckError(node, f"Non-struct term is expected for parameter {param.name}, got {arg}")
             mapping[param] = arg
+
+    def check_struct_fun_app_args(self, term: StructFunApp, node: Declaration | Control) -> None:
+        deffunstruct = self.decl.get_ast(DefFunStruct, term.fun.name)
+        if len(term.args) != len(deffunstruct.params):
+            raise CheckError(node, f"{term.fun.name} expects {len(deffunstruct.params)} argument(s), got {len(term.args)}")
+        mapping: dict[Term, Term] = {}
+        for param, arg in zip(deffunstruct.params, term.args):
+            self.validate_term_struct_vars(arg, node)
+            if isinstance(param, StructVar):
+                if not isinstance(arg, (StructVar, StructMemberField, RefDefConStruct, StructFunApp)) or arg.ref_struct is None or arg.ref_struct != param.ref_struct:
+                    raise CheckError(node, f"Struct type mismatch for parameter {param.name}: expected {param.ref_struct.name}, got {arg}")
+                expected_type_args = tuple(
+                    beta_reduction_var_term(Substitutor(mapping_adapter(mapping)).substitute_var_term(a))
+                    for a in param.type_args
+                )
+                if len(arg.type_args) != len(expected_type_args) or not all(
+                    self._var_term_equiv(actual_a, expected_a)
+                    for actual_a, expected_a in zip(arg.type_args, expected_type_args)
+                ):
+                    fmt = ExprFormatter(self.decl)
+                    expected_str = ", ".join(fmt.pretty_term(a) for a in expected_type_args)
+                    actual_str = ", ".join(fmt.pretty_term(a) for a in arg.type_args)
+                    raise CheckError(node, f"Struct type argument mismatch for parameter {param.name}: expected {param.ref_struct.name}({expected_str}), got {arg.ref_struct.name}({actual_str})")
+            else:
+                if isinstance(arg, (StructVar, RefDefConStruct, StructFunApp)) or (isinstance(arg, StructMemberField) and arg.ref_struct is not None):
+                    raise CheckError(node, f"Non-struct term is expected for parameter {param.name}, got {arg}")
+            mapping[param] = arg
+        self.check_struct_type_args(term.ref_struct, term.type_args, node)
 
     def build_struct_field_mapping(
         self,
@@ -188,8 +214,9 @@ class Checker:
         for param, type_arg in zip(struct.params, type_args):
             mapping[param] = type_arg
         for f, arg in zip(struct.fields, args):
+            self.validate_term_struct_vars(arg, node)
             if isinstance(f, StructVar):
-                if not isinstance(arg, (StructVar, StructMemberField, RefDefConStruct)) or arg.ref_struct is None or arg.ref_struct != f.ref_struct:
+                if not isinstance(arg, (StructVar, StructMemberField, RefDefConStruct, StructFunApp)) or arg.ref_struct is None or arg.ref_struct != f.ref_struct:
                     raise CheckError(node, f"Struct type mismatch for field {f.name}: expected {f.ref_struct.name}, got {arg}")
                 expected_type_args = tuple(
                     beta_reduction_var_term(Substitutor(mapping_adapter(mapping)).substitute_var_term(a))
@@ -204,7 +231,7 @@ class Checker:
                     actual_str = ", ".join(fmt.pretty_term(a) for a in arg.type_args)
                     raise CheckError(node, f"Struct type argument mismatch for field {f.name}: expected {f.ref_struct.name}({expected_str}), got {arg.ref_struct.name}({actual_str})")
             else:
-                if isinstance(arg, (StructVar, RefDefConStruct)) or (isinstance(arg, StructMemberField) and arg.ref_struct is not None):
+                if isinstance(arg, (StructVar, RefDefConStruct, StructFunApp)) or (isinstance(arg, StructMemberField) and arg.ref_struct is not None):
                     raise CheckError(node, f"Non-struct term is expected for field {f.name}, got {arg}")
             mapping[f] = arg
         return mapping
@@ -218,6 +245,25 @@ class Checker:
             self.validate_term_struct_vars(term.fun, node)
             for arg in term.args:
                 self.validate_term_struct_vars(arg, node)
+        elif isinstance(term, StructVar):
+            for arg in term.type_args:
+                self.validate_term_struct_vars(arg, node)
+        elif isinstance(term, StructFunApp):
+            self.check_struct_fun_app_args(term, node)
+        elif isinstance(term, StructMemberField):
+            self.validate_term_struct_vars(term.parent, node)
+            for arg in term.type_args:
+                self.validate_term_struct_vars(arg, node)
+        elif isinstance(term, (StructMemberCon, StructMemberPred)):
+            self.validate_term_struct_vars(term.parent, node)
+
+    def validate_fact_struct_vars(self, fact: RefFact | Bottom | Formula, node: Declaration | Control) -> None:
+        if isinstance(fact, RefStructMemberCondition):
+            self.validate_term_struct_vars(fact.parent, node)
+        elif isinstance(fact, (RefStructMemberConExist, RefStructMemberConUniq)):
+            self.validate_term_struct_vars(fact.parent, node)
+        elif isinstance(fact, Formula):
+            self.validate_formula_struct_vars(fact, node)
 
     def validate_formula_struct_vars(self, formula: Bottom | Formula, node: Declaration | Control) -> None:
         if isinstance(formula, Bottom):
@@ -306,6 +352,35 @@ class Checker:
             self.add_lsp_error(node, f"args are not matched with free vars: {set(fv) | set(fpt) | set(fft)}")
             self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED))
             return
+        self.add_proofinfo(node, ProofInfo(ProofStatus.PASSED))
+
+    def check_deffunstruct(self, node: DefFunStruct) -> None:
+        param_set: set[Var | StructVar] = set(node.params)
+        for p in node.params:
+            if isinstance(p, StructVar):
+                self.check_struct_type_args(p.ref_struct, p.type_args, node)
+        for term in node.type_args + node.args:
+            fv, _, fpt, _, fft, _ = collect_vars(term)
+            if not set(fv).issubset(param_set) or fpt or fft:
+                self.add_lsp_error(node, f"free vars not in params: {(set(fv) - param_set) | set(fpt) | set(fft)}")
+                self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED))
+                return
+        mapping = self.build_struct_field_mapping(node.ref_struct, node.type_args, node.args, node)
+        struct = self.decl.get_ast(Struct, node.ref_struct.name)
+        premises: list[Formula] = []
+        for p in node.params:
+            if isinstance(p, StructVar):
+                premises.extend(collect_struct_conditions(p, self.decl).values())
+        local_ctx = Context.init().add_ctrl(tuple(premises), node.params)
+        for stmt in node.proof:
+            local_ctx = self.check_control(stmt, local_ctx)
+        for ref_cond, cond_formula in struct.conditions.items():
+            renamed = alpha_safe_formula(cond_formula, mapping)
+            expected_cond = beta_reduction_formula(Substitutor(mapping_adapter(mapping)).substitute_formula(renamed))
+            if not self.goal_in_context(expected_cond, local_ctx):
+                self.add_lsp_error(node, f"Condition {ref_cond.name} is not proved: {ExprFormatter(self.decl).pretty_expr(expected_cond)}")
+                self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED))
+                return
         self.add_proofinfo(node, ProofInfo(ProofStatus.PASSED))
 
     def check_equality(self, node: Equality) -> None:
@@ -436,6 +511,7 @@ class Checker:
         return context.add_ctrl((implication,), ())
 
     def check_divide(self, node: Divide, context: Context) -> Context:
+        self.validate_fact_struct_vars(node.fact, node)
         if isinstance(node.fact, (Bottom, Formula)):
             if not self.goal_in_context(node.fact, context):
                 self.add_lsp_error(node, f"Not fact: {ExprFormatter(self.decl).pretty_expr(node.fact)}")
@@ -482,6 +558,7 @@ class Checker:
         return context.add_ctrl((goal,), ())
 
     def check_some(self, node: Some, context: Context) -> Context:
+        self.validate_fact_struct_vars(node.fact, node)
         if isinstance(node.fact, (Bottom, Formula)):
             if not self.goal_in_context(node.fact, context):
                 self.add_lsp_error(node, f"not derivable: {ExprFormatter(self.decl).pretty_expr(node.fact)}")
@@ -543,7 +620,7 @@ class Checker:
     def collect_struct_pair_equalities(
         self,
         lhs: StructVar | StructMemberField,
-        rhs: StructVar | StructMemberField | RefDefConStruct,
+        rhs: StructVar | StructMemberField | RefDefConStruct | StructFunApp,
         equality: Equality,
     ) -> list[Formula]:
         if lhs.ref_struct is None:
@@ -596,7 +673,7 @@ class Checker:
                 )
                 member = StructMemberField(target, RefStructField(f.name), f.ref_struct, inst_type_args)
                 target_mapping[f] = member
-                if isinstance(arg, (StructVar, StructMemberField, RefDefConStruct)):
+                if isinstance(arg, (StructVar, StructMemberField, RefDefConStruct, StructFunApp)):
                     eqs.extend(self.collect_struct_pair_equalities(member, arg, equality))
         return eqs
 
@@ -679,7 +756,38 @@ class Checker:
             self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
             return context
 
+    def check_struct_term_conditions_derivable(
+        self,
+        term: StructVar | StructMemberField | RefDefConStruct | StructFunApp,
+        context: Context,
+        node: Control,
+    ) -> bool:
+        if isinstance(term, RefDefConStruct):
+            return True
+        if isinstance(term, StructFunApp):
+            for arg in term.args:
+                if isinstance(arg, (StructVar, RefDefConStruct, StructFunApp)) or (isinstance(arg, StructMemberField) and arg.ref_struct is not None):
+                    if not self.check_struct_term_conditions_derivable(arg, context, node):
+                        return False
+            return True
+        if isinstance(term, StructMemberField):
+            root: StructVar | StructMemberField | RefDefConStruct | StructFunApp = term
+            while isinstance(root, StructMemberField):
+                root = root.parent
+            if isinstance(root, (RefDefConStruct, StructFunApp)):
+                return self.check_struct_term_conditions_derivable(root, context, node)
+        for cond in collect_struct_conditions(term, self.decl).values():
+            if not self.goal_in_context(cond, context):
+                self.add_lsp_error(node, f"Struct condition is not derivable: {ExprFormatter(self.decl).pretty_expr(cond)}")
+                self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
+                return False
+        return True
+
     def check_apply(self, node: Apply, context: Context) -> Context:
+        self.validate_fact_struct_vars(node.fact, node)
+        for t in node.terms:
+            if t is not None:
+                self.validate_term_struct_vars(t, node)
         if isinstance(node.fact, (Bottom, Formula)):
             if not self.goal_in_context(node.fact, context):
                 self.add_lsp_error(node, f"Cannot derive fact: {ExprFormatter(self.decl).pretty_expr(node.fact)}")
@@ -700,7 +808,7 @@ class Checker:
                     skipped_items.add(item)
                 continue
             if isinstance(item, StructVar):
-                if not isinstance(term, (StructVar, StructMemberField, RefDefConStruct)) or term.ref_struct is None or term.ref_struct != item.ref_struct:
+                if not isinstance(term, (StructVar, StructMemberField, RefDefConStruct, StructFunApp)) or term.ref_struct is None or term.ref_struct != item.ref_struct:
                     self.add_lsp_error(node, f"Struct type mismatch: expected {item.ref_struct.name}, got {term}")
                     self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
                     return context
@@ -724,12 +832,8 @@ class Checker:
                     self.add_lsp_error(node, f"Struct type argument mismatch for {item.name}: expected {item.ref_struct.name}({expected_str}), got {term.ref_struct.name}({actual_str})")
                     self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
                     return context
-                if not has_struct_const_root(term):
-                    for cond in collect_struct_conditions(term, self.decl).values():
-                        if not self.goal_in_context(cond, context):
-                            self.add_lsp_error(node, f"Struct condition is not derivable: {ExprFormatter(self.decl).pretty_expr(cond)}")
-                            self.add_proofinfo(node, ProofInfo(ProofStatus.FAILED, context.ctrl))
-                            return context
+                if not self.check_struct_term_conditions_derivable(term, context, node):
+                    return context
             mapping[item] = term
         renamed_body = alpha_safe_formula(body, mapping)
         instantiation = beta_reduction_formula(Substitutor(mapping_adapter(mapping)).substitute_formula(renamed_body))
@@ -776,6 +880,9 @@ class Checker:
 
     def check_lift(self, node: Lift, context: Context) -> Context:
         self.validate_formula_struct_vars(node.conclusion, node)
+        for t in node.varterms:
+            if t is not None:
+                self.validate_term_struct_vars(t, node)
         conclusion = expand_if_atomic(node.conclusion, node, self.decl)
         if not isinstance(conclusion, Exists):
             self.add_lsp_error(node, f"Expected Exists, got {type(conclusion)}")
@@ -799,6 +906,7 @@ class Checker:
 
     def check_characterize(self, node: Characterize, context: Context) -> Context:
         self.validate_formula_struct_vars(node.conclusion, node)
+        self.validate_term_struct_vars(node.varterm, node)
         used_free_vars, used_bound_vars, used_free_pred_tmpls, used_bound_pred_tmpls, used_free_fun_tmpls, used_bound_fun_tmpls = collect_vars(node.conclusion.body)
         fv, bv, fpt, bpt, fft, bft = collect_vars(node.varterm)
         vardash = fresh_var(Var(node.conclusion.var.name + "'"), used_free_vars | used_bound_vars | used_free_pred_tmpls | used_bound_pred_tmpls | used_free_fun_tmpls | used_bound_fun_tmpls | fv | bv | fpt | bpt | fft | bft)
@@ -866,6 +974,7 @@ class Checker:
             return context
 
     def check_expand(self, node: Expand, context: Context) -> Context:
+        self.validate_fact_struct_vars(node.fact, node)
         if isinstance(node.fact, (Bottom, Formula)):
             if not self.goal_in_context(node.fact, context):
                 self.add_lsp_error(node, f"Not fact: {ExprFormatter(self.decl).pretty_expr(node.fact)}")
@@ -888,6 +997,7 @@ class Checker:
 
     def check_pad(self, node: Pad, context: Context) -> Context:
         self.validate_formula_struct_vars(node.conclusion, node)
+        self.validate_fact_struct_vars(node.fact, node)
         if isinstance(node.fact, (Bottom, Formula)):
             if not self.goal_in_context(node.fact, context):
                 self.add_lsp_error(node, f"Not derivable: {ExprFormatter(self.decl).pretty_expr(node.fact)}")
@@ -909,6 +1019,7 @@ class Checker:
         return context.add_ctrl((node.conclusion,), ())
 
     def check_split(self, node: Split, context: Context) -> Context:
+        self.validate_fact_struct_vars(node.fact, node)
         if isinstance(node.fact, (Bottom, Formula)):
             if not self.goal_in_context(node.fact, context):
                 self.add_lsp_error(node, f"Not derivable: {ExprFormatter(self.decl).pretty_expr(node.fact)}")
@@ -969,6 +1080,10 @@ class Checker:
             return context
 
     def check_substitute(self, node: Substitute, context: Context) -> Context:
+        self.validate_fact_struct_vars(node.fact, node)
+        for k, v in node.env.items():
+            self.validate_term_struct_vars(k, node)
+            self.validate_term_struct_vars(v, node)
         if isinstance(node.fact, (Bottom, Formula)):
             if not self.goal_in_context(node.fact, context):
                 self.add_lsp_error(node, f"Not fact: {ExprFormatter(self.decl).pretty_expr(node.fact)}")
@@ -1019,6 +1134,7 @@ class Checker:
         return context.add_ctrl((goal,), ())
 
     def check_assert(self, node: Assert, context: Context) -> Context:
+        self.validate_fact_struct_vars(node.reference, node)
         if isinstance(node.reference, (Bottom, Formula)):
             if not self.goal_in_context(node.reference, context):
                 self.add_lsp_error(node, f"Not fact: {ExprFormatter(self.decl).pretty_expr(node.reference)}")
