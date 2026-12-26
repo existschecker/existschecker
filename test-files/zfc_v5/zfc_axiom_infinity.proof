@@ -1,4 +1,4 @@
-include "zfc_axiom_powerset.proof"
+include "zfc_cumulative.proof"
 
 definition predicate omegalike(x) as in(emptyset, x) \wedge \forall y (in(y, x) \to in(suc(y), x))
 

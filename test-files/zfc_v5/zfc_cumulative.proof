@@ -1,0 +1,793 @@
+include "zfc_axiom_powerset.proof"
+
+definition predicate V(\alpha, X) as hier(powerset, \alpha, X)
+
+theorem V_implies_ordinal \forall \alpha \forall X (V(\alpha, X) \to ordinal(\alpha)) {
+  any \alpha, X {
+    assume V(\alpha, X) {
+      expand V(\alpha, X) for V
+      expand hier(powerset, \alpha, X) for hier
+      expand ordrec(\lambda^P p, q. hierstep(powerset, p, q), \alpha, X) for ordrec
+      split 1 ordinal(\alpha) \wedge \exists h (in(op(\alpha, X), h) \wedge approx(in, \lambda^P p, q. hierstep(powerset, p, q), \alpha, h))
+    }
+  }
+}
+
+theorem V_exists_uniquely \forall \alpha (ordinal(\alpha) \to \exists! X (V(\alpha, X))) {
+  assert powerset_is_functional
+  apply invoke hier_exists_uniquely for powerset
+  fold for V conclude \forall \alpha (ordinal(\alpha) \to \exists! X (V(\alpha, X)))
+}
+
+theorem V_is_unique \forall \alpha \forall X \forall Y (V(\alpha, X) \wedge V(\alpha, Y) \to equal(X, Y)) {
+  any \alpha, X, Y {
+    assume V(\alpha, X) \wedge V(\alpha, Y) {
+      split V(\alpha, X) \wedge V(\alpha, Y)
+      apply invoke V_implies_ordinal for \alpha, X
+      apply invoke V_exists_uniquely for \alpha
+      some Z such \exists! Z (V(\alpha, Z)) {
+        apply invoke \forall Z' (V(\alpha, Z') \to equal(Z', Z)) for X
+        apply invoke \forall Z' (V(\alpha, Z') \to equal(Z', Z)) for Y
+        substitute equal(X, Z) for Z: Y
+      }
+    }
+  }
+}
+
+theorem V_recurrence \forall \alpha \forall X \forall z (V(\alpha, X) \to (in(z, X) \leftrightarrow \exists \beta \exists Y (in(\beta, \alpha) \wedge V(\beta, Y) \wedge subset(z, Y)))) {
+  any \alpha, X, z {
+    assume V(\alpha, X) {
+      assert powerset_is_functional
+      expand V(\alpha, X) for V
+      connect functional(powerset) \wedge hier(powerset, \alpha, X)
+      apply invoke hier_recurrence for powerset, \alpha, X, z
+      assume in(z, X) {
+        invoke rightward in(z, X) \leftrightarrow \exists \beta \exists w \exists y (in(\beta, \alpha) \wedge hier(powerset, \beta, w) \wedge powerset(w, y) \wedge in(z, y))
+        some \beta, w, y such \exists \beta \exists w \exists y (in(\beta, \alpha) \wedge hier(powerset, \beta, w) \wedge powerset(w, y) \wedge in(z, y)) {
+          split in(\beta, \alpha) \wedge hier(powerset, \beta, w) \wedge powerset(w, y) \wedge in(z, y)
+          fold for V conclude V(\beta, w)
+          apply invoke rightward powerset(w, y) for z
+          connect in(\beta, \alpha) \wedge V(\beta, w) \wedge subset(z, w)
+          lift for \beta, w conclude \exists \beta \exists Y (in(\beta, \alpha) \wedge V(\beta, Y) \wedge subset(z, Y))
+        }
+      }
+      assume \exists \beta \exists Y (in(\beta, \alpha) \wedge V(\beta, Y) \wedge subset(z, Y)) {
+        some \beta, Y such \exists \beta \exists Y (in(\beta, \alpha) \wedge V(\beta, Y) \wedge subset(z, Y)) {
+          split in(\beta, \alpha) \wedge V(\beta, Y) \wedge subset(z, Y)
+          expand V(\beta, Y) for V
+          apply fpowerset.existence for Y
+          apply invoke leftward powerset(Y, fpowerset(Y)) for z
+          connect in(\beta, \alpha) \wedge hier(powerset, \beta, Y) \wedge powerset(Y, fpowerset(Y)) \wedge in(z, fpowerset(Y))
+          lift for \beta, Y, fpowerset(Y) conclude \exists \beta \exists w \exists y (in(\beta, \alpha) \wedge hier(powerset, \beta, w) \wedge powerset(w, y) \wedge in(z, y))
+          invoke leftward in(z, X) \leftrightarrow \exists \beta \exists w \exists y (in(\beta, \alpha) \wedge hier(powerset, \beta, w) \wedge powerset(w, y) \wedge in(z, y))
+        }
+      }
+      connect in(z, X) \leftrightarrow \exists \beta \exists Y (in(\beta, \alpha) \wedge V(\beta, Y) \wedge subset(z, Y))
+    }
+  }
+}
+
+theorem V_emptyset V(emptyset, emptyset) {
+  assert emptyset_is_ordinal
+  apply invoke V_exists_uniquely for emptyset
+  some X such \exists! X (V(emptyset, X)) {
+    any z {
+      assume in(z, X) {
+        apply invoke V_recurrence for emptyset, X, z
+        invoke rightward in(z, X) \leftrightarrow \exists \beta \exists Y (in(\beta, emptyset) \wedge V(\beta, Y) \wedge subset(z, Y))
+        some \beta, Y such \exists \beta \exists Y (in(\beta, emptyset) \wedge V(\beta, Y) \wedge subset(z, Y)) {
+          split 1 in(\beta, emptyset) \wedge V(\beta, Y) \wedge subset(z, Y)
+          apply emptyset.existence for \beta
+          contradict in(\beta, emptyset)
+          explode in(z, emptyset)
+        }
+      }
+      assume in(z, emptyset) {
+        apply emptyset.existence for z
+        contradict in(z, emptyset)
+        explode in(z, X)
+      }
+      connect in(z, X) \leftrightarrow in(z, emptyset)
+    }
+    apply invoke axiom_of_extensionality for X, emptyset
+    substitute V(emptyset, X) for X: emptyset
+  }
+}
+
+theorem V_monotone_subset \forall \alpha \forall \beta \forall X \forall Y (subset(\alpha, \beta) \wedge V(\alpha, X) \wedge V(\beta, Y) \to subset(X, Y)) {
+  any \alpha, \beta, X, Y {
+    assume subset(\alpha, \beta) \wedge V(\alpha, X) \wedge V(\beta, Y) {
+      split subset(\alpha, \beta) \wedge V(\alpha, X) \wedge V(\beta, Y)
+      any z {
+        assume in(z, X) {
+          apply invoke V_recurrence for \alpha, X, z
+          invoke rightward in(z, X) \leftrightarrow \exists \gamma \exists W (in(\gamma, \alpha) \wedge V(\gamma, W) \wedge subset(z, W))
+          some \gamma, W such \exists \gamma \exists W (in(\gamma, \alpha) \wedge V(\gamma, W) \wedge subset(z, W)) {
+            split in(\gamma, \alpha) \wedge V(\gamma, W) \wedge subset(z, W)
+            apply invoke subset(\alpha, \beta) for \gamma
+            connect in(\gamma, \beta) \wedge V(\gamma, W) \wedge subset(z, W)
+            lift for \gamma, W conclude \exists \gamma \exists W (in(\gamma, \beta) \wedge V(\gamma, W) \wedge subset(z, W))
+            apply invoke V_recurrence for \beta, Y, z
+            invoke leftward in(z, Y) \leftrightarrow \exists \gamma \exists W (in(\gamma, \beta) \wedge V(\gamma, W) \wedge subset(z, W))
+          }
+        }
+      }
+      fold for subset conclude subset(X, Y)
+    }
+  }
+}
+
+theorem V_monotone_in \forall \alpha \forall \beta \forall X \forall Y (in(\alpha, \beta) \wedge V(\alpha, X) \wedge V(\beta, Y) \to subset(X, Y)) {
+  any \alpha, \beta, X, Y {
+    assume in(\alpha, \beta) \wedge V(\alpha, X) \wedge V(\beta, Y) {
+      split in(\alpha, \beta) \wedge V(\alpha, X) \wedge V(\beta, Y)
+      apply invoke V_implies_ordinal for \beta, Y
+      split 1 ordinal(\beta)
+      apply invoke rightward closed_in_iff_element_is_subset for \beta
+      apply invoke \forall y (in(y, \beta) \to subset(y, \beta)) for \alpha
+      connect subset(\alpha, \beta) \wedge V(\alpha, X) \wedge V(\beta, Y)
+      apply invoke V_monotone_subset for \alpha, \beta, X, Y
+    }
+  }
+}
+
+theorem V_is_closed \forall \alpha \forall X (V(\alpha, X) \to closed(X, in)) {
+  any \alpha, X {
+    assume V(\alpha, X) {
+      any x, y {
+        assume in(x, X) \wedge in(y, x) {
+          split in(x, X) \wedge in(y, x)
+          apply invoke V_recurrence for \alpha, X, x
+          invoke rightward in(x, X) \leftrightarrow \exists \beta \exists Y (in(\beta, \alpha) \wedge V(\beta, Y) \wedge subset(x, Y))
+          some \beta, Y such \exists \beta \exists Y (in(\beta, \alpha) \wedge V(\beta, Y) \wedge subset(x, Y)) {
+            split in(\beta, \alpha) \wedge V(\beta, Y) \wedge subset(x, Y)
+            apply invoke subset(x, Y) for y
+            connect in(\beta, \alpha) \wedge V(\beta, Y) \wedge V(\alpha, X)
+            apply invoke V_monotone_in for \beta, \alpha, Y, X
+            apply invoke subset(Y, X) for y
+          }
+        }
+      }
+      fold for closed conclude closed(X, in)
+    }
+  }
+}
+
+theorem V_suc \forall \alpha \forall X (V(\alpha, X) \to V(suc(\alpha), fpowerset(X))) {
+  any \alpha, X {
+    assume V(\alpha, X) {
+      apply invoke V_implies_ordinal for \alpha, X
+      apply invoke suc_of_ordinal_is_ordinal for \alpha
+      apply invoke V_exists_uniquely for suc(\alpha)
+      some W such \exists! W (V(suc(\alpha), W)) {
+        any z {
+          assume in(z, W) {
+            apply invoke V_recurrence for suc(\alpha), W, z
+            invoke rightward in(z, W) \leftrightarrow \exists \beta \exists Y (in(\beta, suc(\alpha)) \wedge V(\beta, Y) \wedge subset(z, Y))
+            some \beta, Y such \exists \beta \exists Y (in(\beta, suc(\alpha)) \wedge V(\beta, Y) \wedge subset(z, Y)) {
+              split in(\beta, suc(\alpha)) \wedge V(\beta, Y) \wedge subset(z, Y)
+              apply invoke rightward suc_characterization for \alpha, \beta
+              divide in(\beta, \alpha) \vee equal(\beta, \alpha)
+                case in(\beta, \alpha) {
+                  connect in(\beta, \alpha) \wedge V(\beta, Y) \wedge V(\alpha, X)
+                  apply invoke V_monotone_in for \beta, \alpha, Y, X
+                  connect subset(z, Y) \wedge subset(Y, X)
+                  apply invoke subset_transivity for z, Y, X
+                }
+                case equal(\beta, \alpha) {
+                  substitute V(\beta, Y) for \beta: \alpha
+                  connect V(\alpha, Y) \wedge V(\alpha, X)
+                  apply invoke V_is_unique for \alpha, Y, X
+                  substitute subset(z, Y) for Y: X
+                }
+              apply invoke leftward fpowerset_characterization for X, z
+            }
+          }
+          assume in(z, fpowerset(X)) {
+            apply invoke rightward fpowerset_characterization for X, z
+            apply in_suc for \alpha
+            connect in(\alpha, suc(\alpha)) \wedge V(\alpha, X) \wedge subset(z, X)
+            lift for \alpha, X conclude \exists \beta \exists Y (in(\beta, suc(\alpha)) \wedge V(\beta, Y) \wedge subset(z, Y))
+            apply invoke V_recurrence for suc(\alpha), W, z
+            invoke leftward in(z, W) \leftrightarrow \exists \beta \exists Y (in(\beta, suc(\alpha)) \wedge V(\beta, Y) \wedge subset(z, Y))
+          }
+          connect in(z, W) \leftrightarrow in(z, fpowerset(X))
+        }
+        apply invoke axiom_of_extensionality for W, fpowerset(X)
+        substitute V(suc(\alpha), W) for W: fpowerset(X)
+      }
+    }
+  }
+}
+
+theorem V_in_V_suc \forall \alpha \forall X \forall Y (V(\alpha, X) \wedge V(suc(\alpha), Y) \to in(X, Y)) {
+  any \alpha, X, Y {
+    assume V(\alpha, X) \wedge V(suc(\alpha), Y) {
+      split V(\alpha, X) \wedge V(suc(\alpha), Y)
+      apply invoke V_suc for \alpha, X
+      connect V(suc(\alpha), Y) \wedge V(suc(\alpha), fpowerset(X))
+      apply invoke V_is_unique for suc(\alpha), Y, fpowerset(X)
+      apply subset_reflexivity for X
+      apply invoke leftward fpowerset_characterization for X, X
+      substitute in(X, fpowerset(X)) for fpowerset(X): Y
+    }
+  }
+}
+
+theorem V_in_monotone \forall \alpha \forall \beta \forall X \forall Y (in(\alpha, \beta) \wedge V(\alpha, X) \wedge V(\beta, Y) \to in(X, Y)) {
+  any \alpha, \beta, X, Y {
+    assume in(\alpha, \beta) \wedge V(\alpha, X) \wedge V(\beta, Y) {
+      split in(\alpha, \beta) \wedge V(\alpha, X) \wedge V(\beta, Y)
+      apply invoke V_implies_ordinal for \beta, Y
+      split 1 ordinal(\beta)
+      any \gamma {
+        assume in(\gamma, suc(\alpha)) {
+          apply invoke rightward suc_characterization for \alpha, \gamma
+          divide in(\gamma, \alpha) \vee equal(\gamma, \alpha)
+            case in(\gamma, \alpha) {
+              connect in(\alpha, \beta) \wedge in(\gamma, \alpha)
+              apply invoke closed(\beta, in) for \alpha, \gamma
+            }
+            case equal(\gamma, \alpha) {
+              substitute in(\alpha, \beta) for \alpha: \gamma
+            }
+        }
+      }
+      fold for subset conclude subset(suc(\alpha), \beta)
+      apply invoke V_suc for \alpha, X
+      connect subset(suc(\alpha), \beta) \wedge V(suc(\alpha), fpowerset(X)) \wedge V(\beta, Y)
+      apply invoke V_monotone_subset for suc(\alpha), \beta, fpowerset(X), Y
+      apply subset_reflexivity for X
+      apply invoke leftward fpowerset_characterization for X, X
+      apply invoke subset(fpowerset(X), Y) for X
+    }
+  }
+}
+
+definition predicate limit_ordinal(\lambda) as ordinal(\lambda) \wedge neq(\lambda, emptyset) \wedge \forall \beta (in(\beta, \lambda) \to in(suc(\beta), \lambda))
+
+theorem V_limit \forall \lambda \forall X (limit_ordinal(\lambda) \wedge V(\lambda, X) \to \forall z (in(z, X) \leftrightarrow \exists \beta \exists Y (in(\beta, \lambda) \wedge V(\beta, Y) \wedge in(z, Y)))) {
+  any \lambda, X {
+    assume limit_ordinal(\lambda) \wedge V(\lambda, X) {
+      split limit_ordinal(\lambda) \wedge V(\lambda, X)
+      split limit_ordinal(\lambda)
+      any z {
+        assume in(z, X) {
+          apply invoke V_recurrence for \lambda, X, z
+          invoke rightward in(z, X) \leftrightarrow \exists \beta \exists Y (in(\beta, \lambda) \wedge V(\beta, Y) \wedge subset(z, Y))
+          some \beta, Y such \exists \beta \exists Y (in(\beta, \lambda) \wedge V(\beta, Y) \wedge subset(z, Y)) {
+            split in(\beta, \lambda) \wedge V(\beta, Y) \wedge subset(z, Y)
+            apply invoke \forall \beta (in(\beta, \lambda) \to in(suc(\beta), \lambda)) for \beta
+            apply invoke V_suc for \beta, Y
+            apply invoke leftward fpowerset_characterization for Y, z
+            connect in(suc(\beta), \lambda) \wedge V(suc(\beta), fpowerset(Y)) \wedge in(z, fpowerset(Y))
+            lift for suc(\beta), fpowerset(Y) conclude \exists \beta \exists Y (in(\beta, \lambda) \wedge V(\beta, Y) \wedge in(z, Y))
+          }
+        }
+        assume \exists \beta \exists Y (in(\beta, \lambda) \wedge V(\beta, Y) \wedge in(z, Y)) {
+          some \beta, Y such \exists \beta \exists Y (in(\beta, \lambda) \wedge V(\beta, Y) \wedge in(z, Y)) {
+            split in(\beta, \lambda) \wedge V(\beta, Y) \wedge in(z, Y)
+            connect in(\beta, \lambda) \wedge V(\beta, Y) \wedge V(\lambda, X)
+            apply invoke V_monotone_in for \beta, \lambda, Y, X
+            apply invoke subset(Y, X) for z
+          }
+        }
+        connect in(z, X) \leftrightarrow \exists \beta \exists Y (in(\beta, \lambda) \wedge V(\beta, Y) \wedge in(z, Y))
+      }
+    }
+  }
+}
+
+theorem ordinal_subset_V \forall \alpha \forall X (V(\alpha, X) \to subset(\alpha, X)) {
+  any \alpha {
+    assume ordinal(\alpha) \wedge \forall \beta (in(\beta, \alpha) \to \forall Y (V(\beta, Y) \to subset(\beta, Y))) {
+      split ordinal(\alpha) \wedge \forall \beta (in(\beta, \alpha) \to \forall Y (V(\beta, Y) \to subset(\beta, Y)))
+      any X {
+        assume V(\alpha, X) {
+          any \beta {
+            assume in(\beta, \alpha) {
+              connect ordinal(\alpha) \wedge in(\beta, \alpha)
+              apply invoke element_of_ordinal_is_ordinal for \alpha, \beta
+              apply invoke V_exists_uniquely for \beta
+              some Y such \exists! Y (V(\beta, Y)) {
+                apply invoke \forall \beta (in(\beta, \alpha) \to \forall Y (V(\beta, Y) \to subset(\beta, Y))) for \beta
+                apply invoke \forall Y (V(\beta, Y) \to subset(\beta, Y)) for Y
+                connect in(\beta, \alpha) \wedge V(\beta, Y) \wedge subset(\beta, Y)
+                lift for \beta, Y conclude \exists \gamma \exists W (in(\gamma, \alpha) \wedge V(\gamma, W) \wedge subset(\beta, W))
+                apply invoke V_recurrence for \alpha, X, \beta
+                invoke leftward in(\beta, X) \leftrightarrow \exists \gamma \exists W (in(\gamma, \alpha) \wedge V(\gamma, W) \wedge subset(\beta, W))
+              }
+            }
+          }
+          fold for subset conclude subset(\alpha, X)
+        }
+      }
+    }
+  }
+  apply invoke ordinal_induction for \lambda^P \alpha. \forall X (V(\alpha, X) \to subset(\alpha, X))
+  any \alpha, X {
+    assume V(\alpha, X) {
+      apply invoke V_implies_ordinal for \alpha, X
+      apply invoke \forall \alpha (ordinal(\alpha) \to \forall X (V(\alpha, X) \to subset(\alpha, X))) for \alpha
+      apply invoke \forall X (V(\alpha, X) \to subset(\alpha, X)) for X
+    }
+  }
+}
+
+theorem ordinal_in_V_suc \forall \alpha \forall X (V(suc(\alpha), X) \to in(\alpha, X)) {
+  any \alpha, X {
+    assume V(suc(\alpha), X) {
+      apply invoke V_implies_ordinal for suc(\alpha), X
+      apply in_suc for \alpha
+      connect ordinal(suc(\alpha)) \wedge in(\alpha, suc(\alpha))
+      apply invoke element_of_ordinal_is_ordinal for suc(\alpha), \alpha
+      apply invoke V_exists_uniquely for \alpha
+      some Y such \exists! Y (V(\alpha, Y)) {
+        apply invoke ordinal_subset_V for \alpha, Y
+        apply invoke V_suc for \alpha, Y
+        connect V(suc(\alpha), X) \wedge V(suc(\alpha), fpowerset(Y))
+        apply invoke V_is_unique for suc(\alpha), X, fpowerset(Y)
+        apply invoke leftward fpowerset_characterization for Y, \alpha
+        substitute in(\alpha, fpowerset(Y)) for fpowerset(Y): X
+      }
+    }
+  }
+}
+
+theorem V_is_irrefrel \forall \alpha \forall X (V(\alpha, X) \to irrefrel(X, in)) {
+  any \alpha {
+    assume ordinal(\alpha) \wedge \forall \beta (in(\beta, \alpha) \to \forall Y (V(\beta, Y) \to irrefrel(Y, in))) {
+      split ordinal(\alpha) \wedge \forall \beta (in(\beta, \alpha) \to \forall Y (V(\beta, Y) \to irrefrel(Y, in)))
+      any X {
+        assume V(\alpha, X) {
+          any x {
+            assume in(x, X) {
+              deny in(x, x) {
+                apply invoke V_recurrence for \alpha, X, x
+                invoke rightward in(x, X) \leftrightarrow \exists \beta \exists Y (in(\beta, \alpha) \wedge V(\beta, Y) \wedge subset(x, Y))
+                some \beta, Y such \exists \beta \exists Y (in(\beta, \alpha) \wedge V(\beta, Y) \wedge subset(x, Y)) {
+                  split in(\beta, \alpha) \wedge V(\beta, Y) \wedge subset(x, Y)
+                  apply invoke subset(x, Y) for x
+                  apply invoke \forall \beta (in(\beta, \alpha) \to \forall Y (V(\beta, Y) \to irrefrel(Y, in))) for \beta
+                  apply invoke \forall Y (V(\beta, Y) \to irrefrel(Y, in)) for Y
+                  apply invoke irrefrel(Y, in) for x
+                  contradict in(x, x)
+                }
+              }
+            }
+          }
+          fold for irrefrel conclude irrefrel(X, in)
+        }
+      }
+    }
+  }
+  apply invoke ordinal_induction for \lambda^P \alpha. \forall X (V(\alpha, X) \to irrefrel(X, in))
+  any \alpha, X {
+    assume V(\alpha, X) {
+      apply invoke V_implies_ordinal for \alpha, X
+      apply invoke \forall \alpha (ordinal(\alpha) \to \forall X (V(\alpha, X) \to irrefrel(X, in))) for \alpha
+      apply invoke \forall X (V(\alpha, X) \to irrefrel(X, in)) for X
+    }
+  }
+}
+
+theorem V_is_wellfounded \forall \alpha \forall X (V(\alpha, X) \to wellfounded(X, in)) {
+  any \alpha, X {
+    assume V(\alpha, X) {
+      apply invoke V_implies_ordinal for \alpha, X
+      split ordinal(\alpha)
+      split wellorder(\alpha, in)
+      any A {
+        assume subset(A, X) \wedge neq(A, emptyset) {
+          split subset(A, X) \wedge neq(A, emptyset)
+          apply axiom_of_separation for \alpha, \lambda^P \beta. \exists Y (V(\beta, Y) \wedge \exists a (in(a, A) \wedge subset(a, Y)))
+          some B such \exists B (sep(\alpha, \lambda^P \beta. \exists Y (V(\beta, Y) \wedge \exists a (in(a, A) \wedge subset(a, Y))), B)) {
+            apply invoke sep_is_subset for \alpha, \lambda^P \beta. \exists Y (V(\beta, Y) \wedge \exists a (in(a, A) \wedge subset(a, Y))), B
+            apply invoke not_emptyset_has_a_member for A
+            some a0 such \exists a0 (in(a0, A)) {
+              apply invoke subset(A, X) for a0
+              apply invoke V_recurrence for \alpha, X, a0
+              invoke rightward in(a0, X) \leftrightarrow \exists \beta \exists Y (in(\beta, \alpha) \wedge V(\beta, Y) \wedge subset(a0, Y))
+              some \beta0, Y0 such \exists \beta \exists Y (in(\beta, \alpha) \wedge V(\beta, Y) \wedge subset(a0, Y)) {
+                split in(\beta0, \alpha) \wedge V(\beta0, Y0) \wedge subset(a0, Y0)
+                connect in(a0, A) \wedge subset(a0, Y0)
+                lift for a0 conclude \exists a (in(a, A) \wedge subset(a, Y0))
+                connect V(\beta0, Y0) \wedge \exists a (in(a, A) \wedge subset(a, Y0))
+                lift for Y0 conclude \exists Y (V(\beta0, Y) \wedge \exists a (in(a, A) \wedge subset(a, Y)))
+                connect in(\beta0, \alpha) \wedge \exists Y (V(\beta0, Y) \wedge \exists a (in(a, A) \wedge subset(a, Y)))
+                apply invoke leftward sep(\alpha, \lambda^P \beta. \exists Y (V(\beta, Y) \wedge \exists a (in(a, A) \wedge subset(a, Y))), B) for \beta0
+                lift for \beta0 conclude \exists \beta (in(\beta, B))
+                apply invoke has_a_member_not_emptyset for B
+              }
+            }
+            connect subset(B, \alpha) \wedge neq(B, emptyset)
+            apply invoke wellfounded(\alpha, in) for B
+            some \beta such \exists \beta (minimal(in, B, \beta)) {
+              split minimal(in, B, \beta)
+              apply invoke rightward sep(\alpha, \lambda^P \beta_1. \exists Y (V(\beta_1, Y) \wedge \exists a (in(a, A) \wedge subset(a, Y))), B) for \beta
+              split in(\beta, \alpha) \wedge \exists Y (V(\beta, Y) \wedge \exists a (in(a, A) \wedge subset(a, Y)))
+              some Y such \exists Y (V(\beta, Y) \wedge \exists a (in(a, A) \wedge subset(a, Y))) {
+                split V(\beta, Y) \wedge \exists a (in(a, A) \wedge subset(a, Y))
+                some a such \exists a (in(a, A) \wedge subset(a, Y)) {
+                  split in(a, A) \wedge subset(a, Y)
+                  any b {
+                    assume in(b, A) \wedge neq(b, a) {
+                      split in(b, A) \wedge neq(b, a)
+                      deny in(b, a) {
+                        apply invoke subset(a, Y) for b
+                        apply invoke V_recurrence for \beta, Y, b
+                        invoke rightward in(b, Y) \leftrightarrow \exists \gamma \exists Z (in(\gamma, \beta) \wedge V(\gamma, Z) \wedge subset(b, Z))
+                        some \gamma, Z such \exists \gamma \exists Z (in(\gamma, \beta) \wedge V(\gamma, Z) \wedge subset(b, Z)) {
+                          split in(\gamma, \beta) \wedge V(\gamma, Z) \wedge subset(b, Z)
+                          connect in(\beta, \alpha) \wedge in(\gamma, \beta)
+                          apply invoke closed(\alpha, in) for \beta, \gamma
+                          connect in(b, A) \wedge subset(b, Z)
+                          lift for b conclude \exists a' (in(a', A) \wedge subset(a', Z))
+                          connect V(\gamma, Z) \wedge \exists a' (in(a', A) \wedge subset(a', Z))
+                          lift for Z conclude \exists Y' (V(\gamma, Y') \wedge \exists a' (in(a', A) \wedge subset(a', Y')))
+                          connect in(\gamma, \alpha) \wedge \exists Y' (V(\gamma, Y') \wedge \exists a' (in(a', A) \wedge subset(a', Y')))
+                          apply invoke leftward sep(\alpha, \lambda^P \beta_1. \exists Y' (V(\beta_1, Y') \wedge \exists a' (in(a', A) \wedge subset(a', Y'))), B) for \gamma
+                          deny equal(\gamma, \beta) {
+                            substitute in(\gamma, \beta) for \gamma: \beta
+                            apply invoke irrefrel(\alpha, in) for \beta
+                            contradict in(\beta, \beta)
+                          }
+                          connect in(\gamma, B) \wedge neq(\gamma, \beta)
+                          apply invoke minimal_core(in, B, \beta) for \gamma
+                          contradict in(\gamma, \beta)
+                        }
+                      }
+                    }
+                  }
+                  fold for minimal_core conclude minimal_core(in, A, a)
+                  connect minimal(in, A, a)
+                  lift for a conclude \exists a (minimal(in, A, a))
+                }
+              }
+            }
+          }
+        }
+      }
+      fold for wellfounded conclude wellfounded(X, in)
+    }
+  }
+}
+
+theorem V_is_regular \forall \alpha \forall X (V(\alpha, X) \to regular(X, in)) {
+  any \alpha, X {
+    assume V(\alpha, X) {
+      apply invoke V_is_closed for \alpha, X
+      apply invoke V_is_irrefrel for \alpha, X
+      apply invoke V_is_wellfounded for \alpha, X
+      apply invoke closed_in_implies_suc_is_rtcset for X
+      apply invoke suc_of_irrefrel_is_irrefrel for X
+      connect closed(X, in) \wedge wellfounded(X, in)
+      apply invoke suc_of_closed_wellfounded_is_wellfounded for X
+      connect irrefrel(suc(X), in) \wedge wellfounded(suc(X), in) \wedge rtcset(X, in, suc(X))
+      lift for suc(X) conclude \exists r (irrefrel(r, in) \wedge wellfounded(r, in) \wedge rtcset(X, in, r))
+      apply invoke leftward regular_iff_existence_of_irrefrel_wellfounded_rtcset for X, in
+    }
+  }
+}
+
+definition predicate inV(x) as \exists \alpha \exists X (V(\alpha, X) \wedge in(x, X))
+
+theorem ordinal_inV \forall \alpha (ordinal(\alpha) \to inV(\alpha)) {
+  any \alpha {
+    assume ordinal(\alpha) {
+      apply invoke suc_of_ordinal_is_ordinal for \alpha
+      apply invoke V_exists_uniquely for suc(\alpha)
+      some X such \exists! X (V(suc(\alpha), X)) {
+        apply invoke ordinal_in_V_suc for \alpha, X
+        connect V(suc(\alpha), X) \wedge in(\alpha, X)
+        lift for suc(\alpha), X conclude \exists \beta \exists Y (V(\beta, Y) \wedge in(\alpha, Y))
+        fold for inV conclude inV(\alpha)
+      }
+    }
+  }
+}
+
+theorem inV_is_pclosed pclosed(inV, in) {
+  any x, y {
+    assume inV(x) \wedge in(y, x) {
+      split inV(x) \wedge in(y, x)
+      expand inV(x) for inV
+      some \alpha, X such \exists \alpha \exists X (V(\alpha, X) \wedge in(x, X)) {
+        split V(\alpha, X) \wedge in(x, X)
+        apply invoke V_is_closed for \alpha, X
+        connect in(x, X) \wedge in(y, x)
+        apply invoke closed(X, in) for x, y
+        connect V(\alpha, X) \wedge in(y, X)
+        lift for \alpha, X conclude \exists \alpha \exists X (V(\alpha, X) \wedge in(y, X))
+        fold for inV conclude inV(y)
+      }
+    }
+  }
+  fold for pclosed conclude pclosed(inV, in)
+}
+
+theorem inV_implies_regular \forall x (inV(x) \to regular(x, in)) {
+  any x {
+    assume inV(x) {
+      expand inV(x) for inV
+      some \alpha, X such \exists \alpha \exists X (V(\alpha, X) \wedge in(x, X)) {
+        split V(\alpha, X) \wedge in(x, X)
+        apply invoke V_is_regular for \alpha, X
+        connect regular(X, in) \wedge in(x, X)
+        apply invoke element_of_regular_is_regular for X, in, x
+      }
+    }
+  }
+}
+
+theorem bigcup_of_ordinals_is_ordinal \forall A (\forall \alpha (in(\alpha, A) \to ordinal(\alpha)) \to ordinal(fbigcup(A))) {
+  any A {
+    assume \forall \alpha (in(\alpha, A) \to ordinal(\alpha)) {
+      any x, y {
+        assume in(x, fbigcup(A)) \wedge in(y, x) {
+          split in(x, fbigcup(A)) \wedge in(y, x)
+          apply invoke rightward fbigcup_characterization for A, x
+          some \alpha such \exists \alpha (in(x, \alpha) \wedge in(\alpha, A)) {
+            split in(x, \alpha) \wedge in(\alpha, A)
+            apply invoke \forall \alpha (in(\alpha, A) \to ordinal(\alpha)) for \alpha
+            split 1 ordinal(\alpha)
+            connect in(x, \alpha) \wedge in(y, x)
+            apply invoke closed(\alpha, in) for x, y
+            connect in(y, \alpha) \wedge in(\alpha, A)
+            lift for \alpha conclude \exists \alpha (in(y, \alpha) \wedge in(\alpha, A))
+            apply invoke leftward fbigcup_characterization for A, y
+          }
+        }
+      }
+      fold for closed conclude closed(fbigcup(A), in)
+      any x {
+        assume in(x, fbigcup(A)) {
+          apply invoke rightward fbigcup_characterization for A, x
+          some \alpha such \exists \alpha (in(x, \alpha) \wedge in(\alpha, A)) {
+            split in(x, \alpha) \wedge in(\alpha, A)
+            apply invoke \forall \alpha (in(\alpha, A) \to ordinal(\alpha)) for \alpha
+            connect ordinal(\alpha) \wedge in(x, \alpha)
+            apply invoke element_of_ordinal_is_ordinal for \alpha, x
+          }
+        }
+      }
+      any x {
+        assume in(x, fbigcup(A)) {
+          apply invoke \forall x (in(x, fbigcup(A)) \to ordinal(x)) for x
+          apply invoke ordinal_not_contain_itself for x
+        }
+      }
+      fold for irrefrel conclude irrefrel(fbigcup(A), in)
+      any B {
+        assume subset(B, fbigcup(A)) \wedge neq(B, emptyset) {
+          split subset(B, fbigcup(A)) \wedge neq(B, emptyset)
+          any x {
+            assume in(x, B) {
+              apply invoke subset(B, fbigcup(A)) for x
+              apply invoke \forall x (in(x, fbigcup(A)) \to ordinal(x)) for x
+            }
+          }
+          assert ordinal_is_pwellfounded
+          connect \forall x (in(x, B) \to ordinal(x)) \wedge neq(B, emptyset)
+          apply invoke pwellfounded(ordinal, in) for B
+        }
+      }
+      fold for wellfounded conclude wellfounded(fbigcup(A), in)
+      any x, y, z {
+        assume in(x, fbigcup(A)) \wedge in(y, fbigcup(A)) \wedge in(z, fbigcup(A)) \wedge in(x, y) \wedge in(y, z) {
+          split in(x, fbigcup(A)) \wedge in(y, fbigcup(A)) \wedge in(z, fbigcup(A)) \wedge in(x, y) \wedge in(y, z)
+          apply invoke \forall x (in(x, fbigcup(A)) \to ordinal(x)) for z
+          split 1 ordinal(z)
+          connect in(y, z) \wedge in(x, y)
+          apply invoke closed(z, in) for y, x
+        }
+      }
+      fold for transrel conclude transrel(fbigcup(A), in)
+      connect irrefrel(fbigcup(A), in) \wedge transrel(fbigcup(A), in)
+      apply invoke irrefrel_and_transrel_implies_order for fbigcup(A), in
+      any x, y {
+        assume in(x, fbigcup(A)) \wedge in(y, fbigcup(A)) {
+          split in(x, fbigcup(A)) \wedge in(y, fbigcup(A))
+          apply invoke \forall x (in(x, fbigcup(A)) \to ordinal(x)) for x
+          apply invoke \forall x (in(x, fbigcup(A)) \to ordinal(x)) for y
+          connect ordinal(x) \wedge ordinal(y)
+          apply invoke ordinals_trichotomy_in for x, y
+        }
+      }
+      fold for linorder_core conclude linorder_core(fbigcup(A), in)
+      connect linorder(fbigcup(A), in)
+      connect wellorder(fbigcup(A), in)
+      connect ordinal(fbigcup(A))
+    }
+  }
+}
+
+definition predicate rank(x, \alpha) as \exists X (V(\alpha, X) \wedge subset(x, X)) \wedge \forall \beta (in(\beta, \alpha) \to \forall Y (V(\beta, Y) \to \neg(subset(x, Y))))
+
+theorem rank_is_functional functional(rank) {
+  any x, \alpha, \beta {
+    assume rank(x, \alpha) \wedge rank(x, \beta) {
+      split rank(x, \alpha) \wedge rank(x, \beta)
+      split rank(x, \alpha)
+      split rank(x, \beta)
+      some X such \exists X (V(\alpha, X) \wedge subset(x, X)) {
+        split V(\alpha, X) \wedge subset(x, X)
+        apply invoke V_implies_ordinal for \alpha, X
+        some Y such \exists Y (V(\beta, Y) \wedge subset(x, Y)) {
+          split V(\beta, Y) \wedge subset(x, Y)
+          apply invoke V_implies_ordinal for \beta, Y
+          connect ordinal(\alpha) \wedge ordinal(\beta)
+          apply invoke ordinals_trichotomy_in for \alpha, \beta
+          divide in(\alpha, \beta) \vee equal(\alpha, \beta) \vee in(\beta, \alpha)
+            case in(\alpha, \beta) {
+              apply invoke \forall \gamma (in(\gamma, \beta) \to \forall Z (V(\gamma, Z) \to \neg(subset(x, Z)))) for \alpha
+              apply invoke \forall Z (V(\alpha, Z) \to \neg(subset(x, Z))) for X
+              contradict subset(x, X)
+              explode equal(\alpha, \beta)
+            }
+            case equal(\alpha, \beta) {}
+            case in(\beta, \alpha) {
+              apply invoke \forall \gamma (in(\gamma, \alpha) \to \forall Z (V(\gamma, Z) \to \neg(subset(x, Z)))) for \beta
+              apply invoke \forall Z (V(\beta, Z) \to \neg(subset(x, Z))) for Y
+              contradict subset(x, Y)
+              explode equal(\alpha, \beta)
+            }
+        }
+      }
+    }
+  }
+  fold for functional conclude functional(rank)
+}
+
+theorem inV_implies_rank_exists_uniquely \forall x (inV(x) \to \exists! \alpha (rank(x, \alpha))) {
+  any x {
+    assume inV(x) {
+      expand inV(x) for inV
+      some \alpha0, X0 such \exists \alpha \exists X (V(\alpha, X) \wedge in(x, X)) {
+        split V(\alpha0, X0) \wedge in(x, X0)
+        apply invoke V_recurrence for \alpha0, X0, x
+        invoke rightward in(x, X0) \leftrightarrow \exists \beta \exists Y (in(\beta, \alpha0) \wedge V(\beta, Y) \wedge subset(x, Y))
+        some \beta0, Y0 such \exists \beta \exists Y (in(\beta, \alpha0) \wedge V(\beta, Y) \wedge subset(x, Y)) {
+          split in(\beta0, \alpha0) \wedge V(\beta0, Y0) \wedge subset(x, Y0)
+          apply invoke V_implies_ordinal for \beta0, Y0
+          apply invoke suc_of_ordinal_is_ordinal for \beta0
+          split ordinal(suc(\beta0))
+          split wellorder(suc(\beta0), in)
+          apply axiom_of_separation for suc(\beta0), \lambda^P \beta. \exists Y (V(\beta, Y) \wedge subset(x, Y))
+          some S such \exists S (sep(suc(\beta0), \lambda^P \beta. \exists Y (V(\beta, Y) \wedge subset(x, Y)), S)) {
+            apply invoke sep_is_subset for suc(\beta0), \lambda^P \beta. \exists Y (V(\beta, Y) \wedge subset(x, Y)), S
+            apply in_suc for \beta0
+            connect V(\beta0, Y0) \wedge subset(x, Y0)
+            lift for Y0 conclude \exists Y (V(\beta0, Y) \wedge subset(x, Y))
+            connect in(\beta0, suc(\beta0)) \wedge \exists Y (V(\beta0, Y) \wedge subset(x, Y))
+            apply invoke leftward sep(suc(\beta0), \lambda^P \beta. \exists Y (V(\beta, Y) \wedge subset(x, Y)), S) for \beta0
+            lift for \beta0 conclude \exists \beta (in(\beta, S))
+            apply invoke has_a_member_not_emptyset for S
+            connect subset(S, suc(\beta0)) \wedge neq(S, emptyset)
+            apply invoke wellfounded(suc(\beta0), in) for S
+            some \alpha such \exists \alpha (minimal(in, S, \alpha)) {
+              split minimal(in, S, \alpha)
+              apply invoke rightward sep(suc(\beta0), \lambda^P \beta. \exists Y (V(\beta, Y) \wedge subset(x, Y)), S) for \alpha
+              split in(\alpha, suc(\beta0)) \wedge \exists Y (V(\alpha, Y) \wedge subset(x, Y))
+              any \beta {
+                assume in(\beta, \alpha) {
+                  any Y {
+                    assume V(\beta, Y) {
+                      deny subset(x, Y) {
+                        connect in(\alpha, suc(\beta0)) \wedge in(\beta, \alpha)
+                        apply invoke closed(suc(\beta0), in) for \alpha, \beta
+                        connect V(\beta, Y) \wedge subset(x, Y)
+                        lift for Y conclude \exists Y (V(\beta, Y) \wedge subset(x, Y))
+                        connect in(\beta, suc(\beta0)) \wedge \exists Y (V(\beta, Y) \wedge subset(x, Y))
+                        apply invoke leftward sep(suc(\beta0), \lambda^P \beta_1. \exists Y (V(\beta_1, Y) \wedge subset(x, Y)), S) for \beta
+                        deny equal(\beta, \alpha) {
+                          substitute in(\beta, \alpha) for \beta: \alpha
+                          apply invoke irrefrel(suc(\beta0), in) for \alpha
+                          contradict in(\alpha, \alpha)
+                        }
+                        connect in(\beta, S) \wedge neq(\beta, \alpha)
+                        apply invoke minimal_core(in, S, \alpha) for \beta
+                        contradict in(\beta, \alpha)
+                      }
+                    }
+                  }
+                }
+              }
+              connect rank(x, \alpha)
+              any \alpha_1 {
+                assume rank(x, \alpha_1) {
+                  assert rank_is_functional
+                  connect rank(x, \alpha_1) \wedge rank(x, \alpha)
+                  apply invoke functional(rank) for x, \alpha_1, \alpha
+                }
+              }
+              connect rank(x, \alpha) \wedge \forall \alpha_1 (rank(x, \alpha_1) \to equal(\alpha_1, \alpha))
+              characterize for \alpha conclude \exists! \alpha (rank(x, \alpha))
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+theorem regular_implies_inV \forall x (regular(x, in) \to inV(x)) {
+  any x {
+    assume regular(x, in) \wedge \forall y (in(y, x) \to inV(y)) {
+      split regular(x, in) \wedge \forall y (in(y, x) \to inV(y))
+      assert rank_is_functional
+      apply invoke axiom_of_replacement for x, rank
+      some A such \exists A (replacement(x, rank, A)) {
+        any \alpha {
+          assume in(\alpha, A) {
+            apply invoke rightward replacement(x, rank, A) for \alpha
+            some y such \exists y (in(y, x) \wedge rank(y, \alpha)) {
+              split 2 in(y, x) \wedge rank(y, \alpha)
+              split 1 rank(y, \alpha)
+              some X such \exists X (V(\alpha, X) \wedge subset(y, X)) {
+                split 1 V(\alpha, X) \wedge subset(y, X)
+                apply invoke V_implies_ordinal for \alpha, X
+              }
+            }
+          }
+        }
+        apply invoke bigcup_of_ordinals_is_ordinal for A
+        apply invoke suc_of_ordinal_is_ordinal for fbigcup(A)
+        apply invoke V_exists_uniquely for suc(fbigcup(A))
+        some W such \exists! W (V(suc(fbigcup(A)), W)) {
+          any y {
+            assume in(y, x) {
+              apply invoke \forall y (in(y, x) \to inV(y)) for y
+              apply invoke inV_implies_rank_exists_uniquely for y
+              some \alpha such \exists! \alpha (rank(y, \alpha)) {
+                connect in(y, x) \wedge rank(y, \alpha)
+                lift for y conclude \exists y (in(y, x) \wedge rank(y, \alpha))
+                apply invoke leftward replacement(x, rank, A) for \alpha
+                split 1 rank(y, \alpha)
+                some Y such \exists Y (V(\alpha, Y) \wedge subset(y, Y)) {
+                  split V(\alpha, Y) \wedge subset(y, Y)
+                  apply invoke V_implies_ordinal for \alpha, Y
+                  any \delta {
+                    assume in(\delta, \alpha) {
+                      connect in(\delta, \alpha) \wedge in(\alpha, A)
+                      lift for \alpha conclude \exists \alpha_1 (in(\delta, \alpha_1) \wedge in(\alpha_1, A))
+                      apply invoke leftward fbigcup_characterization for A, \delta
+                    }
+                  }
+                  fold for subset conclude subset(\alpha, fbigcup(A))
+                  connect ordinal(\alpha) \wedge ordinal(fbigcup(A))
+                  apply invoke ordinal_subset_iff_in_or_equal for \alpha, fbigcup(A)
+                  invoke rightward subset(\alpha, fbigcup(A)) \leftrightarrow in(\alpha, fbigcup(A)) \vee equal(\alpha, fbigcup(A))
+                  apply invoke leftward suc_characterization for fbigcup(A), \alpha
+                  connect in(\alpha, suc(fbigcup(A))) \wedge V(\alpha, Y) \wedge subset(y, Y)
+                  lift for \alpha, Y conclude \exists \beta \exists Z (in(\beta, suc(fbigcup(A))) \wedge V(\beta, Z) \wedge subset(y, Z))
+                  apply invoke V_recurrence for suc(fbigcup(A)), W, y
+                  invoke leftward in(y, W) \leftrightarrow \exists \beta \exists Z (in(\beta, suc(fbigcup(A))) \wedge V(\beta, Z) \wedge subset(y, Z))
+                }
+              }
+            }
+          }
+          fold for subset conclude subset(x, W)
+          apply invoke V_suc for suc(fbigcup(A)), W
+          apply invoke leftward fpowerset_characterization for W, x
+          connect V(suc(suc(fbigcup(A))), fpowerset(W)) \wedge in(x, fpowerset(W))
+          lift for suc(suc(fbigcup(A))), fpowerset(W) conclude \exists \gamma \exists Z (V(\gamma, Z) \wedge in(x, Z))
+          fold for inV conclude inV(x)
+        }
+      }
+    }
+  }
+  apply invoke regular_induction for in, inV
+}
+
+theorem inV_iff_regular \forall x (inV(x) \leftrightarrow regular(x, in)) {
+  any x {
+    assume inV(x) {
+      apply invoke inV_implies_regular for x
+    }
+    assume regular(x, in) {
+      apply invoke regular_implies_inV for x
+    }
+    connect inV(x) \leftrightarrow regular(x, in)
+  }
+}
