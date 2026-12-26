@@ -10,13 +10,6 @@ definition constant six as suc(five) tex "6"
 
 definition constant seven as suc(six) tex "7"
 
-theorem ftimes_characterization \forall X \forall Y \forall z (in(z, ftimes(X, Y)) \leftrightarrow \exists x \exists y (in(x, X) \wedge in(y, Y) \wedge equal(z, op(x, y)))) {
-  any X, Y, z {
-    apply ftimes.existence for X, Y
-    apply times(X, Y, ftimes(X, Y)) for z
-  }
-}
-
 theorem natural_in_implies_neq \forall m \forall n (natural(m) \wedge in(m, n) \to neq(m, n)) {
   any m, n {
     assume natural(m) \wedge in(m, n) {

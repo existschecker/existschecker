@@ -1,0 +1,105 @@
+include "zfc_axiom_powerset.proof"
+
+definition predicate omegalike(x) as in(emptyset, x) \wedge \forall y (in(y, x) \to in(suc(y), x))
+
+theorem omegalike_has_natural \forall x \forall n (omegalike(x) \wedge natural(n) \to in(n, x)) {
+  any x {
+    assume omegalike(x) {
+      split omegalike(x)
+      any n {
+        assume natural(n) {
+          assume in(n, x) {
+            apply invoke \forall y (in(y, x) \to in(suc(y), x)) for n
+          }
+        }
+      }
+      connect in(emptyset, x) \wedge \forall n (natural(n) \to (in(n, x) \to in(suc(n), x)))
+      apply invoke natural_induction for \lambda^P n. in(n, x)
+    }
+  }
+  any x, n {
+    assume omegalike(x) \wedge natural(n) {
+      split omegalike(x) \wedge natural(n)
+      apply invoke \forall x (omegalike(x) \to \forall n (natural(n) \to in(n, x))) for x
+      apply invoke \forall n (natural(n) \to in(n, x)) for n
+    }
+  }
+}
+
+axiom axiom_of_infinity \exists x (omegalike(x))
+
+theorem set_of_natural_exists_uniquely \exists! x \forall n (in(n, x) \leftrightarrow natural(n)) {
+  some x such axiom_of_infinity {
+    apply axiom_of_separation for x, natural
+    some y such \exists y (sep(x, natural, y)) {
+      split omegalike(x)
+      assert emptyset_is_natural
+      connect in(emptyset, x) \wedge natural(emptyset)
+      apply invoke leftward sep(x, natural, y) for emptyset
+      any n {
+        assume in(n, y) {
+          apply invoke rightward sep(x, natural, y) for n
+          split 2 in(n, x) \wedge natural(n)
+        }
+        assume natural(n) {
+          connect omegalike(x) \wedge natural(n)
+          apply invoke omegalike_has_natural for x, n
+          connect in(n, x) \wedge natural(n)
+          apply invoke leftward sep(x, natural, y) for n
+        }
+        connect in(n, y) \leftrightarrow natural(n)
+      }
+      lift for y conclude \exists y \forall n (in(n, y) \leftrightarrow natural(n))
+    }
+    apply invoke set_exists_implies_set_exists_uniquely for natural
+  }
+}
+
+definition constant omega by set_of_natural_exists_uniquely
+
+theorem functional_implies_piterate_functional \forall^P \phi[2] \forall c (functional(\phi) \to functional(\lambda^P n, x. natural(n) \wedge piterate(\phi, n, c, x))) {
+  any predicate \phi[2], c {
+    assume functional(\phi) {
+      any n, x, x' {
+        assume natural(n) \wedge piterate(\phi, n, c, x) \wedge natural(n) \wedge piterate(\phi, n, c, x') {
+          split natural(n) \wedge piterate(\phi, n, c, x) \wedge natural(n) \wedge piterate(\phi, n, c, x')
+          connect natural(n) \wedge functional(\phi) \wedge piterate(\phi, n, c, x) \wedge piterate(\phi, n, c, x')
+          apply invoke piterate_is_unique for \phi, n, c, x, x'
+        }
+      }
+      fold for functional conclude functional(\lambda^P n, x. natural(n) \wedge piterate(\phi, n, c, x))
+    }
+  }
+}
+
+theorem set_of_piterate_exists \forall^P \phi[2] \forall c (functional(\phi) \to \exists X \forall x (in(x, X) \leftrightarrow \exists n (natural(n) \wedge piterate(\phi, n, c, x)))) {
+  any predicate \phi[2], c {
+    assume functional(\phi) {
+      apply invoke functional_implies_piterate_functional for \phi, c
+      apply invoke axiom_of_replacement for omega, \lambda^P n, x. natural(n) \wedge piterate(\phi, n, c, x)
+      some X such \exists X (replacement(omega, \lambda^P n, x. natural(n) \wedge piterate(\phi, n, c, x), X)) {
+        any x {
+          assume in(x, X) {
+            apply invoke rightward replacement(omega, \lambda^P n, x. natural(n) \wedge piterate(\phi, n, c, x), X) for x
+            some n such \exists n (in(n, omega) \wedge natural(n) \wedge piterate(\phi, n, c, x)) {
+              split in(n, omega) \wedge natural(n) \wedge piterate(\phi, n, c, x)
+              connect natural(n) \wedge piterate(\phi, n, c, x)
+              lift for n conclude \exists n (natural(n) \wedge piterate(\phi, n, c, x))
+            }
+          }
+          assume \exists n (natural(n) \wedge piterate(\phi, n, c, x)) {
+            some n such \exists n (natural(n) \wedge piterate(\phi, n, c, x)) {
+              split natural(n) \wedge piterate(\phi, n, c, x)
+              apply invoke leftward omega.existence for n
+              connect in(n, omega) \wedge natural(n) \wedge piterate(\phi, n, c, x)
+              lift for n conclude \exists n (in(n, omega) \wedge natural(n) \wedge piterate(\phi, n, c, x))
+              apply invoke leftward replacement(omega, \lambda^P n, x. natural(n) \wedge piterate(\phi, n, c, x), X) for x
+            }
+          }
+          connect in(x, X) \leftrightarrow \exists n (natural(n) \wedge piterate(\phi, n, c, x))
+        }
+        lift for X conclude \exists X \forall x (in(x, X) \leftrightarrow \exists n (natural(n) \wedge piterate(\phi, n, c, x)))
+      }
+    }
+  }
+}

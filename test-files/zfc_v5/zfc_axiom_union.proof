@@ -1,0 +1,70 @@
+include "zfc_naturalgenbase.proof"
+
+axiom axiom_of_union \forall x \exists y (bigcup(x, y))
+
+theorem bigcup_exists_uniquely \forall x \exists! y (bigcup(x, y)) {
+  any x {
+    apply axiom_of_union for x
+    some y such \exists y (bigcup(x, y)) {
+      any y' {
+        assume bigcup(x, y') {
+          connect bigcup(x, y) \wedge bigcup(x, y')
+          apply invoke bigcup_is_unique for x, y, y'
+        }
+      }
+      connect bigcup(x, y) \wedge \forall y' (bigcup(x, y') \to equal(y', y))
+      characterize for y conclude \exists! y (bigcup(x, y))
+    }
+  }
+}
+
+definition function fbigcup by bigcup_exists_uniquely tex "\bigcup", ""
+
+theorem fbigcup_characterization \forall x \forall y (in(y, fbigcup(x)) \leftrightarrow \exists z (in(y, z) \wedge in(z, x))) {
+  any x, y {
+    apply fbigcup.existence for x
+    apply bigcup(x, fbigcup(x)) for y
+  }
+}
+
+definition function fcup(x, y) as fbigcup(pair(x, y)) tex infix "\cup"
+
+theorem fcup_characterization \forall x \forall y \forall z (in(z, fcup(x, y)) \leftrightarrow in(z, x) \vee in(z, y)) {
+  any x, y {
+    any z {
+      assume in(z, fcup(x, y)) {
+        expand in(z, fcup(x, y)) for fcup
+        apply invoke rightward fbigcup_characterization for pair(x, y), z
+        some w such \exists w (in(z, w) \wedge in(w, pair(x, y))) {
+          split in(z, w) \wedge in(w, pair(x, y))
+          apply invoke rightward pair_characterization for x, y, w
+          divide equal(w, x) \vee equal(w, y)
+            case equal(w, x) {
+              substitute in(z, w) for w: x
+              pad in(z, x) conclude in(z, x) \vee in(z, y)
+            }
+            case equal(w, y) {
+              substitute in(z, w) for w: y
+              pad in(z, y) conclude in(z, x) \vee in(z, y)
+            }
+        }
+      }
+      assume in(z, x) \vee in(z, y) {
+        divide in(z, x) \vee in(z, y)
+          case in(z, x) {
+            apply pair_cor1 for x, y
+            connect in(z, x) \wedge in(x, pair(x, y))
+            lift for x conclude \exists w (in(z, w) \wedge in(w, pair(x, y)))
+          }
+          case in(z, y) {
+            apply pair_cor2 for x, y
+            connect in(z, y) \wedge in(y, pair(x, y))
+            lift for y conclude \exists w (in(z, w) \wedge in(w, pair(x, y)))
+          }
+        apply invoke leftward fbigcup_characterization for pair(x, y), z
+        fold for fcup conclude in(z, fcup(x, y))
+      }
+      connect in(z, fcup(x, y)) \leftrightarrow in(z, x) \vee in(z, y)
+    }
+  }
+}

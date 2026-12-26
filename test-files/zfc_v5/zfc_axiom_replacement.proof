@@ -1,0 +1,364 @@
+include "zfc_axiom_union.proof"
+
+axiom axiom_of_replacement \forall x \forall^P \phi[2] (functional(\phi) \to \exists y (replacement(x, \phi, y)))
+
+theorem times_exists_uniqely \forall X \forall Y \exists! Z (times(X, Y, Z)) {
+  any X, Y {
+    any y, W, W' {
+      assume replacement(X, \lambda^P x, w. equal(w, op(x, y)), W) \wedge replacement(X, \lambda^P x, w. equal(w, op(x, y)), W') {
+        apply invoke replacement_is_unique for X, \lambda^P x, w. equal(w, op(x, y)), W, W'
+      }
+    }
+    fold for functional conclude functional(\lambda^P y, W. replacement(X, \lambda^P x, w. equal(w, op(x, y)), W))
+    apply invoke axiom_of_replacement for Y, \lambda^P y, W. replacement(X, \lambda^P x, w. equal(w, op(x, y)), W)
+    some V such \exists V (replacement(Y, \lambda^P y, W. replacement(X, \lambda^P x, w. equal(w, op(x, y)), W), V)) {
+      any z {
+        assume in(z, fbigcup(V)) {
+          apply invoke rightward fbigcup_characterization for V, z
+          some W such \exists W (in(z, W) \wedge in(W, V)) {
+            split in(z, W) \wedge in(W, V)
+            apply invoke rightward replacement(Y, \lambda^P y, W. replacement(X, \lambda^P x, w. equal(w, op(x, y)), W), V) for W
+            some y such \exists y (in(y, Y) \wedge replacement(X, \lambda^P x, w. equal(w, op(x, y)), W)) {
+              split in(y, Y) \wedge replacement(X, \lambda^P x, w. equal(w, op(x, y)), W)
+              apply invoke rightward replacement(X, \lambda^P x, w. equal(w, op(x, y)), W) for z
+              some x such \exists x (in(x, X) \wedge equal(z, op(x, y))) {
+                split in(x, X) \wedge equal(z, op(x, y))
+                connect in(x, X) \wedge in(y, Y) \wedge equal(z, op(x, y))
+                lift for x, y conclude \exists x \exists y (in(x, X) \wedge in(y, Y) \wedge equal(z, op(x, y)))
+              }
+            }
+          }
+        }
+        assume \exists x \exists y (in(x, X) \wedge in(y, Y) \wedge equal(z, op(x, y))) {
+          some x, y such \exists x \exists y (in(x, X) \wedge in(y, Y) \wedge equal(z, op(x, y))) {
+            split in(x, X) \wedge in(y, Y) \wedge equal(z, op(x, y))
+            connect in(x, X) \wedge equal(z, op(x, y))
+            lift for x conclude \exists x (in(x, X) \wedge equal(z, op(x, y)))
+            any x', w, w' {
+              assume equal(w, op(x', y)) \wedge equal(w', op(x', y)) {
+                split equal(w, op(x', y)) \wedge equal(w', op(x', y))
+                substitute equal(w, op(x', y)) for op(x', y): w'
+              }
+            }
+            fold for functional conclude functional(\lambda^P x, w. equal(w, op(x, y)))
+            apply invoke axiom_of_replacement for X, \lambda^P x, w. equal(w, op(x, y))
+            some W such \exists W (replacement(X, \lambda^P x, w. equal(w, op(x, y)), W)) {
+              apply invoke leftward replacement(X, \lambda^P x, w. equal(w, op(x, y)), W) for z
+              connect in(y, Y) \wedge replacement(X, \lambda^P x, w. equal(w, op(x, y)), W)
+              lift for y conclude \exists y (in(y, Y) \wedge replacement(X, \lambda^P x, w. equal(w, op(x, y)), W))
+              apply invoke leftward replacement(Y, \lambda^P y, W. replacement(X, \lambda^P x, w. equal(w, op(x, y)), W), V) for W
+              connect in(z, W) \wedge in(W, V)
+              lift for W conclude \exists W (in(z, W) \wedge in(W, V))
+              apply invoke leftward fbigcup_characterization for V, z
+            }
+          }
+        }
+        connect in(z, fbigcup(V)) \leftrightarrow \exists x \exists y (in(x, X) \wedge in(y, Y) \wedge equal(z, op(x, y)))
+      }
+      lift for fbigcup(V) conclude \exists Z \forall z (in(z, Z) \leftrightarrow \exists x \exists y (in(x, X) \wedge in(y, Y) \wedge equal(z, op(x, y)))) 
+    }
+    apply invoke set_exists_implies_set_exists_uniquely for \lambda^P z. \exists x \exists y (in(x, X) \wedge in(y, Y) \wedge equal(z, op(x, y)))
+    fold for times conclude \exists! Z (times(X, Y, Z))
+  }
+}
+
+definition function ftimes by times_exists_uniqely tex infix "\times"
+
+theorem ftimes_characterization \forall X \forall Y \forall z (in(z, ftimes(X, Y)) \leftrightarrow \exists x \exists y (in(x, X) \wedge in(y, Y) \wedge equal(z, op(x, y)))) {
+  any X, Y, z {
+    apply ftimes.existence for X, Y
+    apply times(X, Y, ftimes(X, Y)) for z
+  }
+}
+
+theorem dom_exists_uniquely \forall R \exists! X (dom(R, X)) {
+  any R {
+    any z, x, x' {
+      assume \exists y (equal(z, op(x, y))) \wedge \exists y (equal(z, op(x', y))) {
+        split \exists y (equal(z, op(x, y))) \wedge \exists y (equal(z, op(x', y)))
+        some y such \exists y (equal(z, op(x, y))) {
+          some y' such \exists y (equal(z, op(x', y))) {
+            substitute equal(z, op(x', y')) for z: op(x, y)
+            apply invoke op_characterization for x, y, x', y'
+            split 1 equal(x, x') \wedge equal(y, y')
+          }
+        }
+      }
+    }
+    fold for functional conclude functional(\lambda^P z, x. \exists y (equal(z, op(x, y))))
+    apply invoke axiom_of_replacement for R, \lambda^P z, x. \exists y (equal(z, op(x, y)))
+    some X such \exists X (replacement(R, \lambda^P z, x. \exists y (equal(z, op(x, y))), X)) {
+      any x {
+        assume in(x, X) {
+          apply invoke rightward replacement(R, \lambda^P z, x. \exists y (equal(z, op(x, y))), X) for x
+          some z such \exists z (in(z, R) \wedge \exists y (equal(z, op(x, y)))) {
+            split in(z, R) \wedge \exists y (equal(z, op(x, y)))
+            some y such \exists y (equal(z, op(x, y))) {
+              substitute in(z, R) for z: op(x, y)
+              lift for y conclude \exists y (in(op(x, y), R))
+            }
+          }
+        }
+        assume \exists y (in(op(x, y), R)) {
+          some y such \exists y (in(op(x, y), R)) {
+            lift for y conclude \exists y' (equal(op(x, y), op(x, y')))
+            connect in(op(x, y), R) \wedge \exists y' (equal(op(x, y), op(x, y'))) 
+            lift for op(x, y) conclude \exists z (in(z, R) \wedge \exists y (equal(z, op(x, y))))
+            apply invoke leftward replacement(R, \lambda^P z, x. \exists y (equal(z, op(x, y))), X) for x
+          }
+        }
+        connect in(x, X) \leftrightarrow \exists y (in(op(x, y), R))
+      }
+      lift for X conclude \exists X \forall x (in(x, X) \leftrightarrow \exists y (in(op(x, y), R)))
+    }
+    apply invoke set_exists_implies_set_exists_uniquely for \lambda^P x. \exists y (in(op(x, y), R))
+    fold for dom conclude \exists! X (dom(R, X))
+  }
+}
+
+definition function fdom by dom_exists_uniquely
+
+theorem ran_exists_uniquely \forall R \exists! Y (ran(R, Y)) {
+  any R {
+    any z, y, y' {
+      assume \exists x (equal(z, op(x, y))) \wedge \exists x (equal(z, op(x, y'))) {
+        split \exists x (equal(z, op(x, y))) \wedge \exists x (equal(z, op(x, y')))
+        some x such \exists x (equal(z, op(x, y))) {
+          some x' such \exists x (equal(z, op(x, y'))) {
+            substitute equal(z, op(x', y')) for z: op(x, y)
+            apply invoke op_characterization for x, y, x', y'
+            split 2 equal(x, x') \wedge equal(y, y')
+          }
+        }
+      }
+    }
+    fold for functional conclude functional(\lambda^P z, y. \exists x (equal(z, op(x, y))))
+    apply invoke axiom_of_replacement for R, \lambda^P z, y. \exists x (equal(z, op(x, y)))
+    some Y such \exists Y (replacement(R, \lambda^P z, y. \exists x (equal(z, op(x, y))), Y)) {
+      any y {
+        assume in(y, Y) {
+          apply invoke rightward replacement(R, \lambda^P z, y. \exists x (equal(z, op(x, y))), Y) for y
+          some z such \exists z (in(z, R) \wedge \exists x (equal(z, op(x, y)))) {
+            split in(z, R) \wedge \exists x (equal(z, op(x, y)))
+            some x such \exists x (equal(z, op(x, y))) {
+              substitute in(z, R) for z: op(x, y)
+              lift for x conclude \exists x (in(op(x, y), R))
+            }
+          }
+        }
+        assume \exists x (in(op(x, y), R)) {
+          some x such \exists x (in(op(x, y), R)) {
+            lift for x conclude \exists x' (equal(op(x, y), op(x', y)))
+            connect in(op(x, y), R) \wedge \exists x' (equal(op(x, y), op(x', y))) 
+            lift for op(x, y) conclude \exists z (in(z, R) \wedge \exists x (equal(z, op(x, y))))
+            apply invoke leftward replacement(R, \lambda^P z, y. \exists x (equal(z, op(x, y))), Y) for y
+          }
+        }
+        connect in(y, Y) \leftrightarrow \exists x (in(op(x, y), R))
+      }
+      lift for Y conclude \exists Y \forall y (in(y, Y) \leftrightarrow \exists x (in(op(x, y), R)))
+    }
+    apply invoke set_exists_implies_set_exists_uniquely for \lambda^P y. \exists x (in(op(x, y), R))
+    fold for ran conclude \exists! Y (ran(R, Y))
+  }
+}
+
+definition function fran by ran_exists_uniquely
+
+definition predicate map(f, X, Y) as fun(f) \wedge equal(fdom(f), X) \wedge subset(fran(f), Y)
+
+theorem dom_is_unique \forall R \forall X \forall X' (dom(R, X) \wedge dom(R, X') \to equal(X, X')) {
+  any R, X, X' {
+    assume dom(R, X) \wedge dom(R, X') {
+      expand dom(R, X) \wedge dom(R, X') for dom
+      apply invoke set_is_unique_for_predicate for \lambda^P x. \exists y (in(op(x, y), R)), X, X'
+    }
+  }
+}
+
+definition predicate mapset(X, Y, F) as \forall f (in(f, F) \leftrightarrow map(f, X, Y))
+
+theorem mapset_from_natural_exists \forall X \forall n (natural(n) \to \exists F (mapset(n, X, F))) {
+  any X {
+    any f {
+      assume in(f, singleton(emptyset)) {
+        apply invoke rightward singleton_characterization for emptyset, f
+        assert emptyset_is_fun
+        assert dom_of_emptyset_is_emptyset
+        apply invoke fdom.uniqueness for emptyset, emptyset
+        assert ran_of_emptyset_is_emptyset
+        apply invoke fran.uniqueness for emptyset, emptyset
+        apply emptyset_is_subset_of_any_set for X
+        substitute subset(emptyset, X) for emptyset: fran(emptyset)
+        connect map(emptyset, emptyset, X)
+        substitute map(emptyset, emptyset, X) for emptyset[1]: f
+      }
+      assume map(f, emptyset, X) {
+        split map(f, emptyset, X)
+        split fun(f)
+        apply fdom.existence for f
+        substitute dom(f, fdom(f)) for fdom(f): emptyset
+        connect rel(f) \wedge dom(f, emptyset)
+        apply invoke rel_with_dom_emptyset_is_emptyset for f
+        apply invoke leftward singleton_characterization for emptyset, f
+      }
+      connect in(f, singleton(emptyset)) \leftrightarrow map(f, emptyset, X)
+    }
+    fold for mapset conclude mapset(emptyset, X, singleton(emptyset))
+    lift for singleton(emptyset) conclude \exists F (mapset(emptyset, X, F))
+    any n {
+      assume natural(n) {
+        assume \exists F (mapset(n, X, F)) {
+          some F such \exists F (mapset(n, X, F)) {
+            any x, G, G' {
+              assume replacement(F, \lambda^P f, g. equal(g, adj(f, op(n, x))), G) \wedge replacement(F, \lambda^P f, g. equal(g, adj(f, op(n, x))), G') {
+                apply invoke replacement_is_unique for F, \lambda^P f, g. equal(g, adj(f, op(n, x))), G, G'
+              }
+            }
+            fold for functional conclude functional(\lambda^P x, G. replacement(F, \lambda^P f, g. equal(g, adj(f, op(n, x))), G))
+            apply invoke axiom_of_replacement for X, \lambda^P x, G. replacement(F, \lambda^P f, g. equal(g, adj(f, op(n, x))), G)
+            some H such \exists H (replacement(X, \lambda^P x, G. replacement(F, \lambda^P f, g. equal(g, adj(f, op(n, x))), G), H)) {
+              any g {
+                assume in(g, fbigcup(H)) {
+                  apply invoke rightward fbigcup_characterization for H, g
+                  some G such \exists G (in(g, G) \wedge in(G, H)) {
+                    split in(g, G) \wedge in(G, H)
+                    apply invoke rightward replacement(X, \lambda^P x, G. replacement(F, \lambda^P f, g. equal(g, adj(f, op(n, x))), G), H) for G
+                    some x such \exists x (in(x, X) \wedge replacement(F, \lambda^P f, g. equal(g, adj(f, op(n, x))), G)) {
+                      split in(x, X) \wedge replacement(F, \lambda^P f, g. equal(g, adj(f, op(n, x))), G)
+                      apply invoke rightward replacement(F, \lambda^P f, g. equal(g, adj(f, op(n, x))), G) for g
+                      some f such \exists f (in(f, F) \wedge equal(g, adj(f, op(n, x)))) {
+                        split in(f, F) \wedge equal(g, adj(f, op(n, x)))
+                        apply invoke rightward mapset(n, X, F) for f
+                        split map(f, n, X)
+                        apply fdom.existence for f
+                        substitute dom(f, fdom(f)) for fdom(f): n
+                        deny \exists q (in(op(n, q), f)) {
+                          apply invoke leftward dom(f, n) for n
+                          apply invoke natural_is_pirrefrel for n
+                          contradict in(n, n)
+                        }
+                        connect fun(f) \wedge \neg(\exists q (in(op(n, q), f)))
+                        apply invoke adding_op_fun for f, n, x
+                        substitute fun(adj(f, op(n, x))) for adj(f, op(n, x)): g
+                        apply invoke adding_op_dom for f, n, n, x
+                        fold for suc conclude dom(adj(f, op(n, x)), suc(n))
+                        apply fdom.existence for adj(f, op(n, x))
+                        connect dom(adj(f, op(n, x)), fdom(adj(f, op(n, x)))) \wedge dom(adj(f, op(n, x)), suc(n))
+                        apply invoke dom_is_unique for adj(f, op(n, x)), fdom(adj(f, op(n, x))), suc(n)
+                        substitute equal(fdom(adj(f, op(n, x))), suc(n)) for adj(f, op(n, x)): g
+                        any x' {
+                          assume in(x', fran(g)) {
+                            apply fran.existence for g
+                            apply invoke rightward ran(g, fran(g)) for x'
+                            some m such \exists m (in(op(m, x'), g)) {
+                              substitute in(op(m, x'), g) for g: adj(f, op(n, x))
+                              apply invoke rightward adj.existence for f, op(n, x), op(m, x')
+                              divide in(op(m, x'), f) \vee equal(op(m, x'), op(n, x))
+                                case in(op(m, x'), f) {
+                                  lift for m conclude \exists m (in(op(m, x'), f))
+                                  apply fran.existence for f
+                                  apply invoke leftward ran(f, fran(f)) for x'
+                                  apply invoke subset(fran(f), X) for x'
+                                }
+                                case equal(op(m, x'), op(n, x)) {
+                                  apply invoke op_characterization for m, x', n, x
+                                  split 2 equal(m, n) \wedge equal(x', x)
+                                  substitute in(x, X) for x: x'
+                                }
+                            }
+                          }
+                        }
+                        fold for subset conclude subset(fran(g), X)
+                        connect map(g, suc(n), X)
+                      }
+                    }
+                  }
+                }
+                assume map(g, suc(n), X) {
+                  split map(g, suc(n), X)
+                  apply fdom.existence for g
+                  substitute dom(g, fdom(g)) for fdom(g): suc(n)
+                  apply in_suc for n
+                  apply invoke rightward dom(g, suc(n)) for n
+                  some x such \exists x (in(op(n, x), g)) {
+                    apply invoke removing_op_fun for g, n, x
+                    connect fun(g) \wedge dom(g, suc(n)) \wedge in(op(n, x), g)
+                    apply invoke removing_op_dom for g, suc(n), n, x
+                    apply invoke natural_is_pirrefrel for n
+                    apply invoke rem_suc for n
+                    substitute dom(rem(g, op(n, x)), rem(suc(n), n)) for rem(suc(n), n): n
+                    apply invoke fdom.uniqueness for rem(g, op(n, x)), n
+                    any x' {
+                      assume in(x', fran(rem(g, op(n, x)))) {
+                        apply fran.existence for rem(g, op(n, x))
+                        apply invoke rightward ran(rem(g, op(n, x)), fran(rem(g, op(n, x)))) for x'
+                        some m such \exists m (in(op(m, x'), rem(g, op(n, x)))) {
+                          apply invoke rightward rem.existence for g, op(n, x), op(m, x')
+                          split 1 in(op(m, x'), g) \wedge neq(op(m, x'), op(n, x))
+                          lift for m conclude \exists m (in(op(m, x'), g))
+                          apply fran.existence for g
+                          apply invoke leftward ran(g, fran(g)) for x'
+                          apply invoke subset(fran(g), X) for x'
+                        }
+                      }
+                    }
+                    fold for subset conclude subset(fran(rem(g, op(n, x))), X)
+                    connect map(rem(g, op(n, x)), n, X)
+                    apply invoke leftward mapset(n, X, F) for rem(g, op(n, x))
+                    apply invoke equal_adj_rem for g, op(n, x)
+                    connect in(rem(g, op(n, x)), F) \wedge equal(g, adj(rem(g, op(n, x)), op(n, x)))
+                    lift for rem(g, op(n, x)) conclude \exists f (in(f, F) \wedge equal(g, adj(f, op(n, x))))
+                    any f', g', g'' {
+                      assume equal(g', adj(f', op(n, x))) \wedge equal(g'', adj(f', op(n, x))) {
+                        split equal(g', adj(f', op(n, x))) \wedge equal(g'', adj(f', op(n, x)))
+                        substitute equal(g', adj(f', op(n, x))) for adj(f', op(n, x)): g''
+                      }
+                    }
+                    fold for functional conclude functional(\lambda^P f, g. equal(g, adj(f, op(n, x))))
+                    apply invoke axiom_of_replacement for F, \lambda^P f, g. equal(g, adj(f, op(n, x)))
+                    some G such \exists G (replacement(F, \lambda^P f, g. equal(g, adj(f, op(n, x))), G)) {
+                      apply invoke leftward replacement(F, \lambda^P f, g. equal(g, adj(f, op(n, x))), G) for g
+                      lift for n conclude \exists n (in(op(n, x), g))
+                      apply fran.existence for g
+                      apply invoke leftward ran(g, fran(g)) for x
+                      apply invoke subset(fran(g), X) for x
+                      connect in(x, X) \wedge replacement(F, \lambda^P f, g. equal(g, adj(f, op(n, x))), G)
+                      lift for x conclude \exists x (in(x, X) \wedge replacement(F, \lambda^P f, g. equal(g, adj(f, op(n, x))), G))
+                      apply invoke leftward replacement(X, \lambda^P x, G. replacement(F, \lambda^P f, g. equal(g, adj(f, op(n, x))), G), H) for G
+                      connect in(g, G) \wedge in(G, H)
+                      lift for G conclude \exists G (in(g, G) \wedge in(G, H))
+                      apply invoke leftward fbigcup_characterization for H, g
+                    }
+                  }
+                }
+                connect in(g, fbigcup(H)) \leftrightarrow map(g, suc(n), X)
+              }
+              fold for mapset conclude mapset(suc(n), X, fbigcup(H))
+              lift for fbigcup(H) conclude \exists G (mapset(suc(n), X, G))
+            }
+          }
+        }
+      }
+    }
+    connect \exists F (mapset(emptyset, X, F)) \wedge \forall n (natural(n) \to (\exists F (mapset(n, X, F)) \to \exists F (mapset(suc(n), X, F))))
+    apply invoke natural_induction for \lambda^P n. \exists F (mapset(n, X, F))
+  }
+}
+
+theorem tagged_exists_uniquely \forall k \forall X \exists! Y \forall z (in(z, Y) \leftrightarrow \exists x (in(x, X) \wedge equal(z, op(k, x)))) {
+  any k, X {
+    any x, z, z' {
+      assume equal(z, op(k, x)) \wedge equal(z', op(k, x)) {
+        split equal(z, op(k, x)) \wedge equal(z', op(k, x))
+        substitute equal(z, op(k, x)) for op(k, x): z'
+      }
+    }
+    fold for functional conclude functional(\lambda^P x, z. equal(z, op(k, x)))
+    apply invoke axiom_of_replacement for X, \lambda^P x, z. equal(z, op(k, x))
+    expand \exists Y (replacement(X, \lambda^P x, z. equal(z, op(k, x)), Y)) for replacement
+    apply invoke set_exists_implies_set_exists_uniquely for \lambda^P z. \exists x (in(x, X) \wedge equal(z, op(k, x)))
+  }
+}
+
+definition function tagged by tagged_exists_uniquely

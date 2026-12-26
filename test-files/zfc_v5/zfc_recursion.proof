@@ -1,0 +1,82 @@
+include "zfc_axiom_replacement.proof"
+
+theorem approx_exists \forall X \forall^P \psi[2] \forall^P \phi[2] (closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge functional(\phi) \wedge \forall p \exists q (\phi(p, q)) \to \forall x (in(x, X) \to \exists h (approx(\psi, \phi, x, h)))) {
+  any X, predicate \psi[2], predicate \phi[2] {
+    assume closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge functional(\phi) \wedge \forall p \exists q (\phi(p, q)) {
+      split closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge functional(\phi) \wedge \forall p \exists q (\phi(p, q))
+      any x {
+        assume in(x, X) {
+          assume \forall y (\psi(y, x) \to \exists h (approx(\psi, \phi, y, h))) {
+            connect closed(X, \psi) \wedge in(x, X)
+            apply invoke closed_implies_seg_exists for X, \psi, x
+            some S such \exists S (seg(x, \psi, S) \wedge sep(X, \lambda^P y. \psi(y, x), S)) {
+              split seg(x, \psi, S) \wedge sep(X, \lambda^P y. \psi(y, x), S)
+              connect closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge functional(\phi)
+              apply invoke approx_is_functional for X, \psi, \phi
+              apply invoke axiom_of_replacement for S, \lambda^P y, h. in(y, X) \wedge approx(\psi, \phi, y, h)
+              some Y such \exists Y (replacement(S, \lambda^P y, h. in(y, X) \wedge approx(\psi, \phi, y, h), Y)) {
+                apply axiom_of_union for Y
+                some Z such \exists Z (bigcup(Y, Z)) {
+                  apply \forall p \exists q (\phi(p, q)) for op(x, res(Z, S))
+                  some q such \exists q (\phi(op(x, res(Z, S)), q)) {
+                    connect closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge functional(\phi) \wedge in(x, X) \wedge \forall y (\psi(y, x) \to \exists h (approx(\psi, \phi, y, h))) \wedge seg(x, \psi, S) \wedge replacement(S, \lambda^P y, h. in(y, X) \wedge approx(\psi, \phi, y, h), Y) \wedge bigcup(Y, Z) \wedge \phi(op(x, res(Z, S)), q)
+                    apply invoke approx_step for X, \psi, \phi, x, S, Y, Z, q
+                    lift for adj(Z, op(x, q)) conclude \exists h (approx(\psi, \phi, x, h))
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+      connect closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge \forall x_0 (in(x_0, X) \to (\forall y (\psi(y, x_0) \to \exists h (approx(\psi, \phi, y, h))) \to \exists h (approx(\psi, \phi, x_0, h))))
+      apply invoke wellfounded_induction for \psi, \lambda^P x. \exists h (approx(\psi, \phi, x, h)), X
+    }
+  }
+}
+
+theorem wellfounded_recursion_exists \forall X \forall^P \psi[2] \forall^P \phi[2] (closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge functional(\phi) \wedge \forall p \exists q (\phi(p, q)) \to \exists F (fun(F) \wedge dom(F, X) \wedge \forall u \forall v (in(op(u, v), F) \leftrightarrow in(u, X) \wedge \exists s (seg(u, \psi, s) \wedge \phi(op(u, res(F, s)), v))))) {
+  any X, predicate \psi[2], predicate \phi[2] {
+    assume closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge functional(\phi) \wedge \forall p \exists q (\phi(p, q)) {
+      split closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge functional(\phi) \wedge \forall p \exists q (\phi(p, q))
+      apply invoke approx_exists for X, \psi, \phi
+      connect closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge functional(\phi)
+      apply invoke approx_is_functional for X, \psi, \phi
+      apply invoke axiom_of_replacement for X, \lambda^P x, h. in(x, X) \wedge approx(\psi, \phi, x, h)
+      some H such \exists H (replacement(X, \lambda^P x, h. in(x, X) \wedge approx(\psi, \phi, x, h), H)) {
+        apply axiom_of_union for H
+        some F such \exists F (bigcup(H, F)) {
+          connect closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge functional(\phi) \wedge \forall x (in(x, X) \to \exists h (approx(\psi, \phi, x, h))) \wedge replacement(X, \lambda^P x, h. in(x, X) \wedge approx(\psi, \phi, x, h), H) \wedge bigcup(H, F)
+          apply invoke approx_bigcup_recursion for X, \psi, \phi, H, F
+          lift for F conclude \exists F (fun(F) \wedge dom(F, X) \wedge \forall u \forall v (in(op(u, v), F) \leftrightarrow in(u, X) \wedge \exists s (seg(u, \psi, s) \wedge \phi(op(u, res(F, s)), v))))
+        }
+      }
+    }
+  }
+}
+
+theorem rtcsetlike_approx_exists \forall^P \chi[1] \forall^P \psi[2] \forall^P \phi[2] (pclosed(\chi, \psi) \wedge pirrefrel(\chi, \psi) \wedge pwellfounded(\chi, \psi) \wedge rtcsetlike(\chi, \psi) \wedge functional(\phi) \wedge \forall p \exists q (\phi(p, q)) \to \forall x (\chi(x) \to \exists! y \exists h (in(op(x, y), h) \wedge approx(\psi, \phi, x, h)))) {
+  any predicate \chi[1], predicate \psi[2], predicate \phi[2] {
+    assume pclosed(\chi, \psi) \wedge pirrefrel(\chi, \psi) \wedge pwellfounded(\chi, \psi) \wedge rtcsetlike(\chi, \psi) \wedge functional(\phi) \wedge \forall p \exists q (\phi(p, q)) {
+      split pclosed(\chi, \psi) \wedge pirrefrel(\chi, \psi) \wedge pwellfounded(\chi, \psi) \wedge rtcsetlike(\chi, \psi) \wedge functional(\phi) \wedge \forall p \exists q (\phi(p, q))
+      any x {
+        assume \chi(x) {
+          apply invoke rtcsetlike(\chi, \psi) for x
+          some r such \exists r (rtcset(x, \psi, r)) {
+            connect pclosed(\chi, \psi) \wedge pirrefrel(\chi, \psi) \wedge pwellfounded(\chi, \psi) \wedge rtcsetlike(\chi, \psi) \wedge \chi(x) \wedge rtcset(x, \psi, r)
+            apply invoke rtcset_inherits_wellfounded for \chi, \psi, x, r
+            split closed(r, \psi) \wedge irrefrel(r, \psi) \wedge wellfounded(r, \psi)
+            connect closed(r, \psi) \wedge irrefrel(r, \psi) \wedge wellfounded(r, \psi) \wedge functional(\phi) \wedge \forall p \exists q (\phi(p, q))
+            apply invoke approx_exists for r, \psi, \phi
+            split rtcset(x, \psi, r)
+            apply invoke \forall x (in(x, r) \to \exists h (approx(\psi, \phi, x, h))) for x
+            some h such \exists h (approx(\psi, \phi, x, h)) {
+              connect closed(r, \psi) \wedge irrefrel(r, \psi) \wedge wellfounded(r, \psi) \wedge functional(\phi) \wedge rtcset(x, \psi, r) \wedge approx(\psi, \phi, x, h)
+              apply invoke approx_value_exists_uniquely for \psi, \phi, x, r, h
+            }
+          }
+        }
+      }
+    }
+  }
+}
