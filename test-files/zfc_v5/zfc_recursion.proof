@@ -1,9 +1,9 @@
 include "zfc_axiom_replacement.proof"
 
-theorem approx_exists \forall X \forall^P \psi[2] \forall^P \phi[2] (closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge functional(\phi) \wedge \forall p \exists q (\phi(p, q)) \to \forall x (in(x, X) \to \exists h (approx(\psi, \phi, x, h)))) {
+theorem approx_exists \forall X \forall^P \psi[2] \forall^P \phi[2] (closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge functional(\phi) \wedge \forall u \forall f \exists q (\phi(op(u, f), q)) \to \forall x (in(x, X) \to \exists h (approx(\psi, \phi, x, h)))) {
   any X, predicate \psi[2], predicate \phi[2] {
-    assume closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge functional(\phi) \wedge \forall p \exists q (\phi(p, q)) {
-      split closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge functional(\phi) \wedge \forall p \exists q (\phi(p, q))
+    assume closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge functional(\phi) \wedge \forall u \forall f \exists q (\phi(op(u, f), q)) {
+      split closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge functional(\phi) \wedge \forall u \forall f \exists q (\phi(op(u, f), q))
       any x {
         assume in(x, X) {
           assume \forall y (\psi(y, x) \to \exists h (approx(\psi, \phi, y, h))) {
@@ -17,7 +17,7 @@ theorem approx_exists \forall X \forall^P \psi[2] \forall^P \phi[2] (closed(X, \
               some Y such \exists Y (replacement(S, \lambda^P y, h. in(y, X) \wedge approx(\psi, \phi, y, h), Y)) {
                 apply axiom_of_union for Y
                 some Z such \exists Z (bigcup(Y, Z)) {
-                  apply \forall p \exists q (\phi(p, q)) for op(x, res(Z, S))
+                  apply \forall u \forall f \exists q (\phi(op(u, f), q)) for x, res(Z, S)
                   some q such \exists q (\phi(op(x, res(Z, S)), q)) {
                     connect closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge functional(\phi) \wedge in(x, X) \wedge \forall y (\psi(y, x) \to \exists h (approx(\psi, \phi, y, h))) \wedge seg(x, \psi, S) \wedge replacement(S, \lambda^P y, h. in(y, X) \wedge approx(\psi, \phi, y, h), Y) \wedge bigcup(Y, Z) \wedge \phi(op(x, res(Z, S)), q)
                     apply invoke approx_step for X, \psi, \phi, x, S, Y, Z, q
@@ -35,10 +35,10 @@ theorem approx_exists \forall X \forall^P \psi[2] \forall^P \phi[2] (closed(X, \
   }
 }
 
-theorem wellfounded_recursion_exists \forall X \forall^P \psi[2] \forall^P \phi[2] (closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge functional(\phi) \wedge \forall p \exists q (\phi(p, q)) \to \exists F (fun(F) \wedge dom(F, X) \wedge \forall u \forall v (in(op(u, v), F) \leftrightarrow in(u, X) \wedge \exists s (seg(u, \psi, s) \wedge \phi(op(u, res(F, s)), v))))) {
+theorem wellfounded_recursion_exists \forall X \forall^P \psi[2] \forall^P \phi[2] (closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge functional(\phi) \wedge \forall u \forall f \exists q (\phi(op(u, f), q)) \to \exists F (fun(F) \wedge dom(F, X) \wedge \forall u \forall v (in(op(u, v), F) \leftrightarrow in(u, X) \wedge \exists s (seg(u, \psi, s) \wedge \phi(op(u, res(F, s)), v))))) {
   any X, predicate \psi[2], predicate \phi[2] {
-    assume closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge functional(\phi) \wedge \forall p \exists q (\phi(p, q)) {
-      split closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge functional(\phi) \wedge \forall p \exists q (\phi(p, q))
+    assume closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge functional(\phi) \wedge \forall u \forall f \exists q (\phi(op(u, f), q)) {
+      split closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge functional(\phi) \wedge \forall u \forall f \exists q (\phi(op(u, f), q))
       apply invoke approx_exists for X, \psi, \phi
       connect closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge functional(\phi)
       apply invoke approx_is_functional for X, \psi, \phi
@@ -55,10 +55,10 @@ theorem wellfounded_recursion_exists \forall X \forall^P \psi[2] \forall^P \phi[
   }
 }
 
-theorem rtcsetlike_approx_exists \forall^P \chi[1] \forall^P \psi[2] \forall^P \phi[2] (pclosed(\chi, \psi) \wedge pirrefrel(\chi, \psi) \wedge pwellfounded(\chi, \psi) \wedge rtcsetlike(\chi, \psi) \wedge functional(\phi) \wedge \forall p \exists q (\phi(p, q)) \to \forall x (\chi(x) \to \exists! y \exists h (in(op(x, y), h) \wedge approx(\psi, \phi, x, h)))) {
+theorem rtcsetlike_approx_exists \forall^P \chi[1] \forall^P \psi[2] \forall^P \phi[2] (pclosed(\chi, \psi) \wedge pirrefrel(\chi, \psi) \wedge pwellfounded(\chi, \psi) \wedge rtcsetlike(\chi, \psi) \wedge functional(\phi) \wedge \forall u \forall f \exists q (\phi(op(u, f), q)) \to \forall x (\chi(x) \to \exists! y \exists h (in(op(x, y), h) \wedge approx(\psi, \phi, x, h)))) {
   any predicate \chi[1], predicate \psi[2], predicate \phi[2] {
-    assume pclosed(\chi, \psi) \wedge pirrefrel(\chi, \psi) \wedge pwellfounded(\chi, \psi) \wedge rtcsetlike(\chi, \psi) \wedge functional(\phi) \wedge \forall p \exists q (\phi(p, q)) {
-      split pclosed(\chi, \psi) \wedge pirrefrel(\chi, \psi) \wedge pwellfounded(\chi, \psi) \wedge rtcsetlike(\chi, \psi) \wedge functional(\phi) \wedge \forall p \exists q (\phi(p, q))
+    assume pclosed(\chi, \psi) \wedge pirrefrel(\chi, \psi) \wedge pwellfounded(\chi, \psi) \wedge rtcsetlike(\chi, \psi) \wedge functional(\phi) \wedge \forall u \forall f \exists q (\phi(op(u, f), q)) {
+      split pclosed(\chi, \psi) \wedge pirrefrel(\chi, \psi) \wedge pwellfounded(\chi, \psi) \wedge rtcsetlike(\chi, \psi) \wedge functional(\phi) \wedge \forall u \forall f \exists q (\phi(op(u, f), q))
       any x {
         assume \chi(x) {
           apply invoke rtcsetlike(\chi, \psi) for x
@@ -66,7 +66,7 @@ theorem rtcsetlike_approx_exists \forall^P \chi[1] \forall^P \psi[2] \forall^P \
             connect pclosed(\chi, \psi) \wedge pirrefrel(\chi, \psi) \wedge pwellfounded(\chi, \psi) \wedge rtcsetlike(\chi, \psi) \wedge \chi(x) \wedge rtcset(x, \psi, r)
             apply invoke rtcset_inherits_wellfounded for \chi, \psi, x, r
             split closed(r, \psi) \wedge irrefrel(r, \psi) \wedge wellfounded(r, \psi)
-            connect closed(r, \psi) \wedge irrefrel(r, \psi) \wedge wellfounded(r, \psi) \wedge functional(\phi) \wedge \forall p \exists q (\phi(p, q))
+            connect closed(r, \psi) \wedge irrefrel(r, \psi) \wedge wellfounded(r, \psi) \wedge functional(\phi) \wedge \forall u \forall f \exists q (\phi(op(u, f), q))
             apply invoke approx_exists for r, \psi, \phi
             split rtcset(x, \psi, r)
             apply invoke \forall x (in(x, r) \to \exists h (approx(\psi, \phi, x, h))) for x
@@ -75,6 +75,319 @@ theorem rtcsetlike_approx_exists \forall^P \chi[1] \forall^P \psi[2] \forall^P \
               apply invoke approx_value_exists_uniquely for \psi, \phi, x, r, h
             }
           }
+        }
+      }
+    }
+  }
+}
+
+definition predicate ordrec(predicate \phi[2], \alpha, y) as ordinal(\alpha) \wedge \exists h (in(op(\alpha, y), h) \wedge approx(in, \phi, \alpha, h))
+
+theorem ordrec_exists_uniquely \forall^P \phi[2] (functional(\phi) \wedge \forall u \forall f \exists q (\phi(op(u, f), q)) \to \forall \alpha (ordinal(\alpha) \to \exists! y (ordrec(\phi, \alpha, y)))) {
+  any predicate \phi[2] {
+    assume functional(\phi) \wedge \forall u \forall f \exists q (\phi(op(u, f), q)) {
+      split functional(\phi) \wedge \forall u \forall f \exists q (\phi(op(u, f), q))
+      assert ordinal_is_closed_under_in
+      assert ordinal_is_pirrefrel
+      assert ordinal_is_pwellfounded
+      assert ordinal_is_tcsetlike
+      apply invoke tcsetlike_implies_rtcsetlike for ordinal, in
+      connect pclosed(ordinal, in) \wedge pirrefrel(ordinal, in) \wedge pwellfounded(ordinal, in) \wedge rtcsetlike(ordinal, in) \wedge functional(\phi) \wedge \forall u \forall f \exists q (\phi(op(u, f), q))
+      apply invoke rtcsetlike_approx_exists for ordinal, in, \phi
+      any \alpha {
+        assume ordinal(\alpha) {
+          apply invoke \forall x (ordinal(x) \to \exists! y \exists h (in(op(x, y), h) \wedge approx(in, \phi, x, h))) for \alpha
+          some y such \exists! y \exists h (in(op(\alpha, y), h) \wedge approx(in, \phi, \alpha, h)) {
+            connect ordinal(\alpha) \wedge \exists h (in(op(\alpha, y), h) \wedge approx(in, \phi, \alpha, h))
+            fold for ordrec conclude ordrec(\phi, \alpha, y)
+            any y' {
+              assume ordrec(\phi, \alpha, y') {
+                expand ordrec(\phi, \alpha, y') for ordrec
+                split 2 ordinal(\alpha) \wedge \exists h (in(op(\alpha, y'), h) \wedge approx(in, \phi, \alpha, h))
+                apply invoke \forall y' (\exists h (in(op(\alpha, y'), h) \wedge approx(in, \phi, \alpha, h)) \to equal(y', y)) for y'
+              }
+            }
+            connect ordrec(\phi, \alpha, y) \wedge \forall y' (ordrec(\phi, \alpha, y') \to equal(y', y))
+            characterize for y conclude \exists! y (ordrec(\phi, \alpha, y))
+          }
+        }
+      }
+    }
+  }
+}
+
+theorem ordrec_recurrence \forall^P \phi[2] \forall \alpha \forall v (functional(\phi) \wedge \forall u \forall f \exists q (\phi(op(u, f), q)) \wedge ordrec(\phi, \alpha, v) \to \exists f (fun(f) \wedge dom(f, \alpha) \wedge \forall \beta \forall w (in(op(\beta, w), f) \leftrightarrow in(\beta, \alpha) \wedge ordrec(\phi, \beta, w)) \wedge \phi(op(\alpha, f), v))) {
+  any predicate \phi[2], \alpha, v {
+    assume functional(\phi) \wedge \forall u \forall f \exists q (\phi(op(u, f), q)) \wedge ordrec(\phi, \alpha, v) {
+      split functional(\phi) \wedge \forall u \forall f \exists q (\phi(op(u, f), q)) \wedge ordrec(\phi, \alpha, v)
+      assert ordinal_is_closed_under_in
+      assert ordinal_is_pirrefrel
+      assert ordinal_is_pwellfounded
+      assert ordinal_is_tcsetlike
+      apply invoke tcsetlike_implies_rtcsetlike for ordinal, in
+      expand ordrec(\phi, \alpha, v) for ordrec
+      split ordinal(\alpha) \wedge \exists h (in(op(\alpha, v), h) \wedge approx(in, \phi, \alpha, h))
+      some h such \exists h (in(op(\alpha, v), h) \wedge approx(in, \phi, \alpha, h)) {
+        split in(op(\alpha, v), h) \wedge approx(in, \phi, \alpha, h)
+        split approx(in, \phi, \alpha, h)
+        split fun(h)
+        some r such \exists r (dom(h, r) \wedge rtcset(\alpha, in, r) \wedge \forall u \forall v' (in(op(u, v'), h) \leftrightarrow in(u, r) \wedge \exists s (seg(u, in, s) \wedge \phi(op(u, res(h, s)), v')))) {
+          split dom(h, r) \wedge rtcset(\alpha, in, r) \wedge \forall u \forall v' (in(op(u, v'), h) \leftrightarrow in(u, r) \wedge \exists s (seg(u, in, s) \wedge \phi(op(u, res(h, s)), v')))
+          split rtcset(\alpha, in, r)
+          connect pclosed(ordinal, in) \wedge pirrefrel(ordinal, in) \wedge pwellfounded(ordinal, in) \wedge rtcsetlike(ordinal, in) \wedge ordinal(\alpha) \wedge rtcset(\alpha, in, r)
+          apply invoke rtcset_inherits_wellfounded for ordinal, in, \alpha, r
+          split closed(r, in) \wedge irrefrel(r, in) \wedge wellfounded(r, in)
+          connect closed(r, in) \wedge irrefrel(r, in) \wedge wellfounded(r, in) \wedge functional(\phi)
+          apply invoke approx_is_unique for r, in, \phi
+          connect closed(r, in) \wedge irrefrel(r, in) \wedge wellfounded(r, in) \wedge functional(\phi) \wedge \forall u \forall f \exists q (\phi(op(u, f), q))
+          apply invoke approx_exists for r, in, \phi
+          apply invoke rightward \forall u \forall v' (in(op(u, v'), h) \leftrightarrow in(u, r) \wedge \exists s (seg(u, in, s) \wedge \phi(op(u, res(h, s)), v'))) for \alpha, v
+          split 2 in(\alpha, r) \wedge \exists s (seg(\alpha, in, s) \wedge \phi(op(\alpha, res(h, s)), v))
+          some s such \exists s (seg(\alpha, in, s) \wedge \phi(op(\alpha, res(h, s)), v)) {
+            split seg(\alpha, in, s) \wedge \phi(op(\alpha, res(h, s)), v)
+            expand seg(\alpha, in, s) for seg
+            apply invoke axiom_of_extensionality for s, \alpha
+            substitute \phi(op(\alpha, res(h, s)), v) for s: \alpha
+          }
+          any z {
+            assume in(z, res(h, \alpha)) {
+              apply invoke rightward res.existence for h, \alpha, z
+              split 2 in(z, h) \wedge \exists x \exists y (in(x, \alpha) \wedge equal(z, op(x, y)))
+              some x, y such \exists x \exists y (in(x, \alpha) \wedge equal(z, op(x, y))) {
+                split 2 in(x, \alpha) \wedge equal(z, op(x, y))
+                lift for x, y conclude \exists x \exists y (equal(z, op(x, y)))
+              }
+            }
+          }
+          fold for rel conclude rel(res(h, \alpha))
+          any u, v1, v2 {
+            assume in(op(u, v1), res(h, \alpha)) \wedge in(op(u, v2), res(h, \alpha)) {
+              split in(op(u, v1), res(h, \alpha)) \wedge in(op(u, v2), res(h, \alpha))
+              apply invoke rightward res.existence for h, \alpha, op(u, v1)
+              split 1 in(op(u, v1), h) \wedge \exists x \exists y (in(x, \alpha) \wedge equal(op(u, v1), op(x, y)))
+              apply invoke rightward res.existence for h, \alpha, op(u, v2)
+              split 1 in(op(u, v2), h) \wedge \exists x \exists y (in(x, \alpha) \wedge equal(op(u, v2), op(x, y)))
+              connect in(op(u, v1), h) \wedge in(op(u, v2), h)
+              apply invoke \forall x \forall y \forall y' (in(op(x, y), h) \wedge in(op(x, y'), h) \to equal(y, y')) for u, v1, v2
+            }
+          }
+          connect fun(res(h, \alpha))
+          any \beta {
+            assume in(\beta, \alpha) {
+              connect in(\alpha, r) \wedge in(\beta, \alpha)
+              apply invoke closed(r, in) for \alpha, \beta
+              apply invoke rightward dom(h, r) for \beta
+              some w such \exists w (in(op(\beta, w), h)) {
+                connect in(\beta, \alpha) \wedge equal(op(\beta, w), op(\beta, w))
+                lift for \beta, w conclude \exists x \exists y (in(x, \alpha) \wedge equal(op(\beta, w), op(x, y)))
+                connect in(op(\beta, w), h) \wedge \exists x \exists y (in(x, \alpha) \wedge equal(op(\beta, w), op(x, y)))
+                apply invoke leftward res.existence for h, \alpha, op(\beta, w)
+                lift for w conclude \exists w (in(op(\beta, w), res(h, \alpha)))
+              }
+            }
+            assume \exists w (in(op(\beta, w), res(h, \alpha))) {
+              some w such \exists w (in(op(\beta, w), res(h, \alpha))) {
+                apply invoke rightward res.existence for h, \alpha, op(\beta, w)
+                split 2 in(op(\beta, w), h) \wedge \exists x \exists y (in(x, \alpha) \wedge equal(op(\beta, w), op(x, y)))
+                some x, y such \exists x \exists y (in(x, \alpha) \wedge equal(op(\beta, w), op(x, y))) {
+                  split in(x, \alpha) \wedge equal(op(\beta, w), op(x, y))
+                  apply invoke op_characterization for \beta, w, x, y
+                  split 1 equal(\beta, x) \wedge equal(w, y)
+                  substitute in(x, \alpha) for x: \beta
+                }
+              }
+            }
+            connect in(\beta, \alpha) \leftrightarrow \exists w (in(op(\beta, w), res(h, \alpha)))
+          }
+          fold for dom conclude dom(res(h, \alpha), \alpha)
+          any \beta, w {
+            assume in(op(\beta, w), res(h, \alpha)) {
+              apply invoke rightward res.existence for h, \alpha, op(\beta, w)
+              split in(op(\beta, w), h) \wedge \exists x \exists y (in(x, \alpha) \wedge equal(op(\beta, w), op(x, y)))
+              some x, y such \exists x \exists y (in(x, \alpha) \wedge equal(op(\beta, w), op(x, y))) {
+                split in(x, \alpha) \wedge equal(op(\beta, w), op(x, y))
+                apply invoke op_characterization for \beta, w, x, y
+                split 1 equal(\beta, x) \wedge equal(w, y)
+                substitute in(x, \alpha) for x: \beta
+              }
+              connect ordinal(\alpha) \wedge in(\beta, \alpha)
+              apply invoke element_of_ordinal_is_ordinal for \alpha, \beta
+              connect in(\alpha, r) \wedge in(\beta, \alpha)
+              apply invoke closed(r, in) for \alpha, \beta
+              apply invoke \forall x (in(x, r) \to \exists h' (approx(in, \phi, x, h'))) for \beta
+              some h' such \exists h' (approx(in, \phi, \beta, h')) {
+                split approx(in, \phi, \beta, h')
+                some r' such \exists r' (dom(h', r') \wedge rtcset(\beta, in, r') \wedge \forall u' \forall v' (in(op(u', v'), h') \leftrightarrow in(u', r') \wedge \exists s' (seg(u', in, s') \wedge \phi(op(u', res(h', s')), v')))) {
+                  split dom(h', r') \wedge rtcset(\beta, in, r') \wedge \forall u' \forall v' (in(op(u', v'), h') \leftrightarrow in(u', r') \wedge \exists s' (seg(u', in, s') \wedge \phi(op(u', res(h', s')), v')))
+                  split rtcset(\beta, in, r')
+                  apply invoke rightward dom(h', r') for \beta
+                  some w' such \exists w' (in(op(\beta, w'), h')) {
+                    connect in(\alpha, r) \wedge approx(in, \phi, \alpha, h) \wedge in(\beta, r) \wedge approx(in, \phi, \beta, h')
+                    apply invoke \forall x \forall y' \forall g \forall h' (in(x, r) \wedge approx(in, \phi, x, g) \wedge in(y', r) \wedge approx(in, \phi, y', h') \to \forall u' \forall v' \forall v'' (in(op(u', v'), g) \wedge in(op(u', v''), h') \to equal(v', v''))) for \alpha, \beta, h, h'
+                    connect in(op(\beta, w), h) \wedge in(op(\beta, w'), h')
+                    apply invoke \forall u' \forall v' \forall v'' (in(op(u', v'), h) \wedge in(op(u', v''), h') \to equal(v', v'')) for \beta, w, w'
+                    substitute in(op(\beta, w'), h') for w': w
+                  }
+                }
+                connect in(op(\beta, w), h') \wedge approx(in, \phi, \beta, h')
+                lift for h' conclude \exists h' (in(op(\beta, w), h') \wedge approx(in, \phi, \beta, h'))
+                connect ordinal(\beta) \wedge \exists h' (in(op(\beta, w), h') \wedge approx(in, \phi, \beta, h'))
+                fold for ordrec conclude ordrec(\phi, \beta, w)
+                connect in(\beta, \alpha) \wedge ordrec(\phi, \beta, w)
+              }
+            }
+            assume in(\beta, \alpha) \wedge ordrec(\phi, \beta, w) {
+              split in(\beta, \alpha) \wedge ordrec(\phi, \beta, w)
+              connect in(\alpha, r) \wedge in(\beta, \alpha)
+              apply invoke closed(r, in) for \alpha, \beta
+              apply invoke rightward dom(h, r) for \beta
+              some w' such \exists w' (in(op(\beta, w'), h)) {
+                expand ordrec(\phi, \beta, w) for ordrec
+                split 2 ordinal(\beta) \wedge \exists h' (in(op(\beta, w), h') \wedge approx(in, \phi, \beta, h'))
+                some h' such \exists h' (in(op(\beta, w), h') \wedge approx(in, \phi, \beta, h')) {
+                  split in(op(\beta, w), h') \wedge approx(in, \phi, \beta, h')
+                  connect in(\alpha, r) \wedge approx(in, \phi, \alpha, h) \wedge in(\beta, r) \wedge approx(in, \phi, \beta, h')
+                  apply invoke \forall x \forall y' \forall g \forall h' (in(x, r) \wedge approx(in, \phi, x, g) \wedge in(y', r) \wedge approx(in, \phi, y', h') \to \forall u' \forall v' \forall v'' (in(op(u', v'), g) \wedge in(op(u', v''), h') \to equal(v', v''))) for \alpha, \beta, h, h'
+                  connect in(op(\beta, w'), h) \wedge in(op(\beta, w), h')
+                  apply invoke \forall u' \forall v' \forall v'' (in(op(u', v'), h) \wedge in(op(u', v''), h') \to equal(v', v'')) for \beta, w', w
+                  substitute in(op(\beta, w'), h) for w': w
+                  connect in(\beta, \alpha) \wedge equal(op(\beta, w), op(\beta, w))
+                  lift for \beta, w conclude \exists x \exists y' (in(x, \alpha) \wedge equal(op(\beta, w), op(x, y')))
+                  connect in(op(\beta, w), h) \wedge \exists x \exists y' (in(x, \alpha) \wedge equal(op(\beta, w), op(x, y')))
+                  apply invoke leftward res.existence for h, \alpha, op(\beta, w)
+                }
+              }
+            }
+            connect in(op(\beta, w), res(h, \alpha)) \leftrightarrow in(\beta, \alpha) \wedge ordrec(\phi, \beta, w)
+          }
+          connect fun(res(h, \alpha)) \wedge dom(res(h, \alpha), \alpha) \wedge \forall \beta \forall w (in(op(\beta, w), res(h, \alpha)) \leftrightarrow in(\beta, \alpha) \wedge ordrec(\phi, \beta, w)) \wedge \phi(op(\alpha, res(h, \alpha)), v)
+          lift for res(h, \alpha) conclude \exists f (fun(f) \wedge dom(f, \alpha) \wedge \forall \beta \forall w (in(op(\beta, w), f) \leftrightarrow in(\beta, \alpha) \wedge ordrec(\phi, \beta, w)) \wedge \phi(op(\alpha, f), v))
+        }
+      }
+    }
+  }
+}
+
+definition predicate hierstep(predicate \Phi[2], p, q) as \exists u \exists f \exists R \exists Y (equal(p, op(u, f)) \wedge ran(f, R) \wedge replacement(R, \Phi, Y) \wedge bigcup(Y, q))
+
+theorem hierstep_is_functional \forall^P \Phi[2] (functional(\lambda^P p, q. hierstep(\Phi, p, q))) {
+  any predicate \Phi[2] {
+    any p, q, q' {
+      assume hierstep(\Phi, p, q) \wedge hierstep(\Phi, p, q') {
+        split hierstep(\Phi, p, q) \wedge hierstep(\Phi, p, q')
+        expand hierstep(\Phi, p, q) for hierstep
+        expand hierstep(\Phi, p, q') for hierstep
+        some u, f, R, Y such \exists u \exists f \exists R \exists Y (equal(p, op(u, f)) \wedge ran(f, R) \wedge replacement(R, \Phi, Y) \wedge bigcup(Y, q)) {
+          split equal(p, op(u, f)) \wedge ran(f, R) \wedge replacement(R, \Phi, Y) \wedge bigcup(Y, q)
+          some u', f', R', Y' such \exists u \exists f \exists R \exists Y (equal(p, op(u, f)) \wedge ran(f, R) \wedge replacement(R, \Phi, Y) \wedge bigcup(Y, q')) {
+            split equal(p, op(u', f')) \wedge ran(f', R') \wedge replacement(R', \Phi, Y') \wedge bigcup(Y', q')
+            substitute equal(p, op(u', f')) for p: op(u, f)
+            apply invoke op_characterization for u, f, u', f'
+            split 2 equal(u, u') \wedge equal(f, f')
+            substitute ran(f', R') for f': f
+            apply invoke fran.uniqueness for f, R
+            apply invoke fran.uniqueness for f, R'
+            substitute equal(R, fran(f)) for fran(f): R'
+            substitute replacement(R', \Phi, Y') for R': R
+            connect replacement(R, \Phi, Y) \wedge replacement(R, \Phi, Y')
+            apply invoke replacement_is_unique for R, \Phi, Y, Y'
+            substitute bigcup(Y', q') for Y': Y
+            connect bigcup(Y, q) \wedge bigcup(Y, q')
+            apply invoke bigcup_is_unique for Y, q, q'
+          }
+        }
+      }
+    }
+    fold for functional conclude functional(\lambda^P p, q. hierstep(\Phi, p, q))
+  }
+}
+
+theorem hierstep_is_total \forall^P \Phi[2] (functional(\Phi) \to \forall u \forall f \exists q (hierstep(\Phi, op(u, f), q))) {
+  any predicate \Phi[2] {
+    assume functional(\Phi) {
+      any u, f {
+        apply fran.existence for f
+        apply invoke axiom_of_replacement for fran(f), \Phi
+        some Y such \exists Y (replacement(fran(f), \Phi, Y)) {
+          apply axiom_of_union for Y
+          some q such \exists q (bigcup(Y, q)) {
+            connect equal(op(u, f), op(u, f)) \wedge ran(f, fran(f)) \wedge replacement(fran(f), \Phi, Y) \wedge bigcup(Y, q)
+            lift for u, f, fran(f), Y conclude \exists u' \exists f' \exists R \exists Y (equal(op(u, f), op(u', f')) \wedge ran(f', R) \wedge replacement(R, \Phi, Y) \wedge bigcup(Y, q))
+            fold for hierstep conclude hierstep(\Phi, op(u, f), q)
+            lift for q conclude \exists q (hierstep(\Phi, op(u, f), q))
+          }
+        }
+      }
+    }
+  }
+}
+
+definition predicate hier(predicate \Phi[2], \alpha, y) as ordrec(\lambda^P p, q. hierstep(\Phi, p, q), \alpha, y)
+
+theorem hier_exists_uniquely \forall^P \Phi[2] (functional(\Phi) \to \forall \alpha (ordinal(\alpha) \to \exists! y (hier(\Phi, \alpha, y)))) {
+  any predicate \Phi[2] {
+    assume functional(\Phi) {
+      apply hierstep_is_functional for \Phi
+      apply invoke hierstep_is_total for \Phi
+      connect functional(\lambda^P p, q. hierstep(\Phi, p, q)) \wedge \forall u \forall f \exists q (hierstep(\Phi, op(u, f), q))
+      apply invoke ordrec_exists_uniquely for \lambda^P p, q. hierstep(\Phi, p, q)
+      fold for hier conclude \forall \alpha (ordinal(\alpha) \to \exists! y (hier(\Phi, \alpha, y)))
+    }
+  }
+}
+
+theorem hier_recurrence \forall^P \Phi[2] \forall \alpha \forall v \forall z (functional(\Phi) \wedge hier(\Phi, \alpha, v) \to (in(z, v) \leftrightarrow \exists \beta \exists w \exists y (in(\beta, \alpha) \wedge hier(\Phi, \beta, w) \wedge \Phi(w, y) \wedge in(z, y)))) {
+  any predicate \Phi[2], \alpha, v, z {
+    assume functional(\Phi) \wedge hier(\Phi, \alpha, v) {
+      split functional(\Phi) \wedge hier(\Phi, \alpha, v)
+      apply hierstep_is_functional for \Phi
+      apply invoke hierstep_is_total for \Phi
+      expand hier(\Phi, \alpha, v) for hier
+      connect functional(\lambda^P p, q. hierstep(\Phi, p, q)) \wedge \forall u \forall f \exists q (hierstep(\Phi, op(u, f), q)) \wedge ordrec(\lambda^P p, q. hierstep(\Phi, p, q), \alpha, v)
+      apply invoke ordrec_recurrence for \lambda^P p, q. hierstep(\Phi, p, q), \alpha, v
+      some f such \exists f (fun(f) \wedge dom(f, \alpha) \wedge \forall \beta \forall w (in(op(\beta, w), f) \leftrightarrow in(\beta, \alpha) \wedge ordrec(\lambda^P p, q. hierstep(\Phi, p, q), \beta, w)) \wedge hierstep(\Phi, op(\alpha, f), v)) {
+        split fun(f) \wedge dom(f, \alpha) \wedge \forall \beta \forall w (in(op(\beta, w), f) \leftrightarrow in(\beta, \alpha) \wedge ordrec(\lambda^P p, q. hierstep(\Phi, p, q), \beta, w)) \wedge hierstep(\Phi, op(\alpha, f), v)
+        expand hierstep(\Phi, op(\alpha, f), v) for hierstep
+        some u, f', R, Y such \exists u \exists f' \exists R \exists Y (equal(op(\alpha, f), op(u, f')) \wedge ran(f', R) \wedge replacement(R, \Phi, Y) \wedge bigcup(Y, v)) {
+          split equal(op(\alpha, f), op(u, f')) \wedge ran(f', R) \wedge replacement(R, \Phi, Y) \wedge bigcup(Y, v)
+          apply invoke op_characterization for \alpha, f, u, f'
+          split 2 equal(\alpha, u) \wedge equal(f, f')
+          substitute ran(f', R) for f': f
+          assume in(z, v) {
+            apply invoke rightward bigcup(Y, v) for z
+            some y such \exists y (in(z, y) \wedge in(y, Y)) {
+              split in(z, y) \wedge in(y, Y)
+              apply invoke rightward replacement(R, \Phi, Y) for y
+              some w such \exists w (in(w, R) \wedge \Phi(w, y)) {
+                split in(w, R) \wedge \Phi(w, y)
+                apply invoke rightward ran(f, R) for w
+                some \beta such \exists \beta (in(op(\beta, w), f)) {
+                  apply invoke rightward \forall \beta \forall w (in(op(\beta, w), f) \leftrightarrow in(\beta, \alpha) \wedge ordrec(\lambda^P p, q. hierstep(\Phi, p, q), \beta, w)) for \beta, w
+                  split in(\beta, \alpha) \wedge ordrec(\lambda^P p, q. hierstep(\Phi, p, q), \beta, w)
+                  fold for hier conclude hier(\Phi, \beta, w)
+                  connect in(\beta, \alpha) \wedge hier(\Phi, \beta, w) \wedge \Phi(w, y) \wedge in(z, y)
+                  lift for \beta, w, y conclude \exists \beta \exists w \exists y (in(\beta, \alpha) \wedge hier(\Phi, \beta, w) \wedge \Phi(w, y) \wedge in(z, y))
+                }
+              }
+            }
+          }
+          assume \exists \beta \exists w \exists y (in(\beta, \alpha) \wedge hier(\Phi, \beta, w) \wedge \Phi(w, y) \wedge in(z, y)) {
+            some \beta, w, y such \exists \beta \exists w \exists y (in(\beta, \alpha) \wedge hier(\Phi, \beta, w) \wedge \Phi(w, y) \wedge in(z, y)) {
+              split in(\beta, \alpha) \wedge hier(\Phi, \beta, w) \wedge \Phi(w, y) \wedge in(z, y)
+              expand hier(\Phi, \beta, w) for hier
+              connect in(\beta, \alpha) \wedge ordrec(\lambda^P p, q. hierstep(\Phi, p, q), \beta, w)
+              apply invoke leftward \forall \beta \forall w (in(op(\beta, w), f) \leftrightarrow in(\beta, \alpha) \wedge ordrec(\lambda^P p, q. hierstep(\Phi, p, q), \beta, w)) for \beta, w
+              lift for \beta conclude \exists \beta (in(op(\beta, w), f))
+              apply invoke leftward ran(f, R) for w
+              connect in(w, R) \wedge \Phi(w, y)
+              lift for w conclude \exists w (in(w, R) \wedge \Phi(w, y))
+              apply invoke leftward replacement(R, \Phi, Y) for y
+              connect in(z, y) \wedge in(y, Y)
+              lift for y conclude \exists y (in(z, y) \wedge in(y, Y))
+              apply invoke leftward bigcup(Y, v) for z
+            }
+          }
+          connect in(z, v) \leftrightarrow \exists \beta \exists w \exists y (in(\beta, \alpha) \wedge hier(\Phi, \beta, w) \wedge \Phi(w, y) \wedge in(z, y))
         }
       }
     }

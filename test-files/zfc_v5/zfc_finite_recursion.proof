@@ -1,9 +1,9 @@
 include "zfc_finite.proof"
 
-theorem finite_approx_exists \forall X \forall^P \psi[2] \forall^P \phi[2] (closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge finite(X) \wedge functional(\phi) \wedge \forall p \exists q (\phi(p, q)) \to \forall x (in(x, X) \to \exists h (finite(h) \wedge approx(\psi, \phi, x, h)))) {
+theorem finite_approx_exists \forall X \forall^P \psi[2] \forall^P \phi[2] (closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge finite(X) \wedge functional(\phi) \wedge \forall u \forall f \exists q (\phi(op(u, f), q)) \to \forall x (in(x, X) \to \exists h (finite(h) \wedge approx(\psi, \phi, x, h)))) {
   any X, predicate \psi[2], predicate \phi[2] {
-    assume closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge finite(X) \wedge functional(\phi) \wedge \forall p \exists q (\phi(p, q)) {
-      split closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge finite(X) \wedge functional(\phi) \wedge \forall p \exists q (\phi(p, q))
+    assume closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge finite(X) \wedge functional(\phi) \wedge \forall u \forall f \exists q (\phi(op(u, f), q)) {
+      split closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge finite(X) \wedge functional(\phi) \wedge \forall u \forall f \exists q (\phi(op(u, f), q))
       any x {
         assume in(x, X) {
           assume \forall y (\psi(y, x) \to \exists h (finite(h) \wedge approx(\psi, \phi, y, h))) {
@@ -51,7 +51,7 @@ theorem finite_approx_exists \forall X \forall^P \psi[2] \forall^P \phi[2] (clos
                 apply invoke finite_bigcup_exists_uniquely for Y
                 some Z such \exists! Z (finite(Z) \wedge bigcup(Y, Z)) {
                   split finite(Z) \wedge bigcup(Y, Z)
-                  apply \forall p \exists q (\phi(p, q)) for op(x, res(Z, S))
+                  apply \forall u \forall f \exists q (\phi(op(u, f), q)) for x, res(Z, S)
                   some q such \exists q (\phi(op(x, res(Z, S)), q)) {
                     apply invoke finite_adj for Z, op(x, q)
                     connect closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge functional(\phi) \wedge in(x, X) \wedge \forall y (\psi(y, x) \to \exists h (approx(\psi, \phi, y, h))) \wedge seg(x, \psi, S) \wedge replacement(S, \lambda^P y, h. in(y, X) \wedge approx(\psi, \phi, y, h), Y) \wedge bigcup(Y, Z) \wedge \phi(op(x, res(Z, S)), q)
@@ -71,10 +71,10 @@ theorem finite_approx_exists \forall X \forall^P \psi[2] \forall^P \phi[2] (clos
   }
 }
 
-theorem finite_wellfounded_recursion_exists \forall X \forall^P \psi[2] \forall^P \phi[2] (closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge finite(X) \wedge functional(\phi) \wedge \forall p \exists q (\phi(p, q)) \to \exists F (finite(F) \wedge fun(F) \wedge dom(F, X) \wedge \forall u \forall v (in(op(u, v), F) \leftrightarrow in(u, X) \wedge \exists s (seg(u, \psi, s) \wedge \phi(op(u, res(F, s)), v))))) {
+theorem finite_wellfounded_recursion_exists \forall X \forall^P \psi[2] \forall^P \phi[2] (closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge finite(X) \wedge functional(\phi) \wedge \forall u \forall f \exists q (\phi(op(u, f), q)) \to \exists F (finite(F) \wedge fun(F) \wedge dom(F, X) \wedge \forall u \forall v (in(op(u, v), F) \leftrightarrow in(u, X) \wedge \exists s (seg(u, \psi, s) \wedge \phi(op(u, res(F, s)), v))))) {
   any X, predicate \psi[2], predicate \phi[2] {
-    assume closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge finite(X) \wedge functional(\phi) \wedge \forall p \exists q (\phi(p, q)) {
-      split closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge finite(X) \wedge functional(\phi) \wedge \forall p \exists q (\phi(p, q))
+    assume closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge finite(X) \wedge functional(\phi) \wedge \forall u \forall f \exists q (\phi(op(u, f), q)) {
+      split closed(X, \psi) \wedge irrefrel(X, \psi) \wedge wellfounded(X, \psi) \wedge finite(X) \wedge functional(\phi) \wedge \forall u \forall f \exists q (\phi(op(u, f), q))
       apply invoke finite_approx_exists for X, \psi, \phi
       any x {
         assume in(x, X) {
@@ -123,10 +123,10 @@ theorem finite_wellfounded_recursion_exists \forall X \forall^P \psi[2] \forall^
 
 definition predicate finitertcsetlike(predicate \psi[2]) as \forall x \exists r (finite(r) \wedge rtcset(x, \psi, r))
 
-theorem finitertcsetlike_approx_exists \forall^P \chi[1] \forall^P \psi[2] \forall^P \phi[2] (pclosed(\chi, \psi) \wedge pirrefrel(\chi, \psi) \wedge pwellfounded(\chi, \psi) \wedge finitertcsetlike(\psi) \wedge functional(\phi) \wedge \forall p \exists q (\phi(p, q)) \to \forall x (\chi(x) \to \exists! y \exists h (in(op(x, y), h) \wedge approx(\psi, \phi, x, h)))) {
+theorem finitertcsetlike_approx_exists \forall^P \chi[1] \forall^P \psi[2] \forall^P \phi[2] (pclosed(\chi, \psi) \wedge pirrefrel(\chi, \psi) \wedge pwellfounded(\chi, \psi) \wedge finitertcsetlike(\psi) \wedge functional(\phi) \wedge \forall u \forall f \exists q (\phi(op(u, f), q)) \to \forall x (\chi(x) \to \exists! y \exists h (in(op(x, y), h) \wedge approx(\psi, \phi, x, h)))) {
   any predicate \chi[1], predicate \psi[2], predicate \phi[2] {
-    assume pclosed(\chi, \psi) \wedge pirrefrel(\chi, \psi) \wedge pwellfounded(\chi, \psi) \wedge finitertcsetlike(\psi) \wedge functional(\phi) \wedge \forall p \exists q (\phi(p, q)) {
-      split pclosed(\chi, \psi) \wedge pirrefrel(\chi, \psi) \wedge pwellfounded(\chi, \psi) \wedge finitertcsetlike(\psi) \wedge functional(\phi) \wedge \forall p \exists q (\phi(p, q))
+    assume pclosed(\chi, \psi) \wedge pirrefrel(\chi, \psi) \wedge pwellfounded(\chi, \psi) \wedge finitertcsetlike(\psi) \wedge functional(\phi) \wedge \forall u \forall f \exists q (\phi(op(u, f), q)) {
+      split pclosed(\chi, \psi) \wedge pirrefrel(\chi, \psi) \wedge pwellfounded(\chi, \psi) \wedge finitertcsetlike(\psi) \wedge functional(\phi) \wedge \forall u \forall f \exists q (\phi(op(u, f), q))
       any x {
         assume \chi(x) {
           apply finitertcsetlike(\psi) for x
@@ -145,7 +145,7 @@ theorem finitertcsetlike_approx_exists \forall^P \chi[1] \forall^P \psi[2] \fora
             connect pclosed(\chi, \psi) \wedge pirrefrel(\chi, \psi) \wedge pwellfounded(\chi, \psi) \wedge rtcsetlike(\chi, \psi) \wedge \chi(x) \wedge rtcset(x, \psi, r)
             apply invoke rtcset_inherits_wellfounded for \chi, \psi, x, r
             split closed(r, \psi) \wedge irrefrel(r, \psi) \wedge wellfounded(r, \psi)
-            connect closed(r, \psi) \wedge irrefrel(r, \psi) \wedge wellfounded(r, \psi) \wedge finite(r) \wedge functional(\phi) \wedge \forall p \exists q (\phi(p, q))
+            connect closed(r, \psi) \wedge irrefrel(r, \psi) \wedge wellfounded(r, \psi) \wedge finite(r) \wedge functional(\phi) \wedge \forall u \forall f \exists q (\phi(op(u, f), q))
             apply invoke finite_approx_exists for r, \psi, \phi
             split rtcset(x, \psi, r)
             apply invoke \forall x (in(x, r) \to \exists h (finite(h) \wedge approx(\psi, \phi, x, h))) for x
