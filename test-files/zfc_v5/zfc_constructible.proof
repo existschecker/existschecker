@@ -1,0 +1,811 @@
+include "zfc_def.proof"
+
+theorem defset_is_functional functional(defset) {
+  any X, D, D' {
+    assume defset(X, D) \wedge defset(X, D') {
+      split defset(X, D) \wedge defset(X, D')
+      apply defset_exists_uniquely for X
+      some E such \exists! E (defset(X, E)) {
+        apply invoke \forall E' (defset(X, E') \to equal(E', E)) for D
+        apply invoke \forall E' (defset(X, E') \to equal(E', E)) for D'
+        substitute equal(D, E) for E: D'
+      }
+    }
+  }
+  fold for functional conclude functional(defset)
+}
+
+theorem pair_two_is_map \forall X \forall x \forall y (in(x, X) \wedge in(y, X) \to map(pair(op(zero, x), op(one, y)), two, X)) {
+  any X, x, y {
+    assume in(x, X) \wedge in(y, X) {
+      split in(x, X) \wedge in(y, X)
+      any z {
+        assume in(z, pair(op(zero, x), op(one, y))) {
+          apply invoke rightward pair_characterization for op(zero, x), op(one, y), z
+          divide equal(z, op(zero, x)) \vee equal(z, op(one, y))
+            case equal(z, op(zero, x)) {
+              lift for zero, x conclude \exists a \exists b (equal(z, op(a, b)))
+            }
+            case equal(z, op(one, y)) {
+              lift for one, y conclude \exists a \exists b (equal(z, op(a, b)))
+            }
+        }
+      }
+      fold for rel conclude rel(pair(op(zero, x), op(one, y)))
+      any u, v1, v2 {
+        assume in(op(u, v1), pair(op(zero, x), op(one, y))) \wedge in(op(u, v2), pair(op(zero, x), op(one, y))) {
+          split in(op(u, v1), pair(op(zero, x), op(one, y))) \wedge in(op(u, v2), pair(op(zero, x), op(one, y)))
+          apply invoke rightward pair_characterization for op(zero, x), op(one, y), op(u, v1)
+          apply invoke rightward pair_characterization for op(zero, x), op(one, y), op(u, v2)
+          divide equal(op(u, v1), op(zero, x)) \vee equal(op(u, v1), op(one, y))
+            case equal(op(u, v1), op(zero, x)) {
+              apply invoke op_characterization for u, v1, zero, x
+              split equal(u, zero) \wedge equal(v1, x)
+              divide equal(op(u, v2), op(zero, x)) \vee equal(op(u, v2), op(one, y))
+                case equal(op(u, v2), op(zero, x)) {
+                  apply invoke op_characterization for u, v2, zero, x
+                  split 2 equal(u, zero) \wedge equal(v2, x)
+                  substitute equal(v1, x) for x: v2
+                }
+                case equal(op(u, v2), op(one, y)) {
+                  apply invoke op_characterization for u, v2, one, y
+                  split 1 equal(u, one) \wedge equal(v2, y)
+                  substitute equal(u, one) for u: zero
+                  assert zero_neq_one
+                  contradict equal(zero, one)
+                  explode equal(v1, v2)
+                }
+            }
+            case equal(op(u, v1), op(one, y)) {
+              apply invoke op_characterization for u, v1, one, y
+              split equal(u, one) \wedge equal(v1, y)
+              divide equal(op(u, v2), op(zero, x)) \vee equal(op(u, v2), op(one, y))
+                case equal(op(u, v2), op(zero, x)) {
+                  apply invoke op_characterization for u, v2, zero, x
+                  split 1 equal(u, zero) \wedge equal(v2, x)
+                  substitute equal(u, one) for u: zero
+                  assert zero_neq_one
+                  contradict equal(zero, one)
+                  explode equal(v1, v2)
+                }
+                case equal(op(u, v2), op(one, y)) {
+                  apply invoke op_characterization for u, v2, one, y
+                  split 2 equal(u, one) \wedge equal(v2, y)
+                  substitute equal(v1, y) for y: v2
+                }
+            }
+        }
+      }
+      connect fun(pair(op(zero, x), op(one, y)))
+      any u {
+        assume in(u, two) {
+          expand in(u, two) for two
+          apply invoke rightward suc_characterization for one, u
+          divide in(u, one) \vee equal(u, one)
+            case in(u, one) {
+              expand in(u, one) for one
+              apply invoke rightward suc_characterization for zero, u
+              divide in(u, zero) \vee equal(u, zero)
+                case in(u, zero) {
+                  expand in(u, zero) for zero
+                  apply emptyset.existence for u
+                  contradict in(u, emptyset)
+                  explode \exists v (in(op(u, v), pair(op(zero, x), op(one, y))))
+                }
+                case equal(u, zero) {
+                  apply pair_cor1 for op(zero, x), op(one, y)
+                  substitute in(op(zero, x), pair(op(zero, x), op(one, y))) for zero[1]: u
+                  lift for x conclude \exists v (in(op(u, v), pair(op(zero, x), op(one, y))))
+                }
+            }
+            case equal(u, one) {
+              apply pair_cor2 for op(zero, x), op(one, y)
+              substitute in(op(one, y), pair(op(zero, x), op(one, y))) for one[1]: u
+              lift for y conclude \exists v (in(op(u, v), pair(op(zero, x), op(one, y))))
+            }
+        }
+        assume \exists v (in(op(u, v), pair(op(zero, x), op(one, y)))) {
+          some v such \exists v (in(op(u, v), pair(op(zero, x), op(one, y)))) {
+            apply invoke rightward pair_characterization for op(zero, x), op(one, y), op(u, v)
+            divide equal(op(u, v), op(zero, x)) \vee equal(op(u, v), op(one, y))
+              case equal(op(u, v), op(zero, x)) {
+                apply invoke op_characterization for u, v, zero, x
+                split 1 equal(u, zero) \wedge equal(v, x)
+                apply in_suc for zero
+                fold for one conclude in(zero, one)
+                apply invoke in_implies_in_suc for zero, one
+                fold for two conclude in(zero, two)
+                substitute in(zero, two) for zero: u
+              }
+              case equal(op(u, v), op(one, y)) {
+                apply invoke op_characterization for u, v, one, y
+                split 1 equal(u, one) \wedge equal(v, y)
+                apply in_suc for one
+                fold for two conclude in(one, two)
+                substitute in(one, two) for one: u
+              }
+          }
+        }
+        connect in(u, two) \leftrightarrow \exists v (in(op(u, v), pair(op(zero, x), op(one, y))))
+      }
+      fold for dom conclude dom(pair(op(zero, x), op(one, y)), two)
+      apply invoke fdom.uniqueness for pair(op(zero, x), op(one, y)), two
+      any w {
+        assume in(w, fran(pair(op(zero, x), op(one, y)))) {
+          apply fran.existence for pair(op(zero, x), op(one, y))
+          apply invoke rightward ran(pair(op(zero, x), op(one, y)), fran(pair(op(zero, x), op(one, y)))) for w
+          some u such \exists u (in(op(u, w), pair(op(zero, x), op(one, y)))) {
+            apply invoke rightward pair_characterization for op(zero, x), op(one, y), op(u, w)
+            divide equal(op(u, w), op(zero, x)) \vee equal(op(u, w), op(one, y))
+              case equal(op(u, w), op(zero, x)) {
+                apply invoke op_characterization for u, w, zero, x
+                split 2 equal(u, zero) \wedge equal(w, x)
+                substitute in(x, X) for x: w
+              }
+              case equal(op(u, w), op(one, y)) {
+                apply invoke op_characterization for u, w, one, y
+                split 2 equal(u, one) \wedge equal(w, y)
+                substitute in(y, X) for y: w
+              }
+          }
+        }
+      }
+      fold for subset conclude subset(fran(pair(op(zero, x), op(one, y))), X)
+      connect map(pair(op(zero, x), op(one, y)), two, X)
+    }
+  }
+}
+
+theorem ep_atom_in_formula in(op(three, op(emptyset, pair(op(zero, op(zero, zero)), op(one, op(zero, one))))), setlang.formula) {
+  assert zero_is_natural
+  assert one_is_natural
+  apply invoke suc_of_natural_is_natural for one
+  fold for two conclude natural(two)
+  apply invoke leftward omega.existence for zero
+  apply invoke leftward omega.existence for one
+  apply invoke leftward omega.existence for two
+  assert zero_neq_two
+  expand neq(zero, two) for zero
+  deny equal(two, emptyset) {
+    substitute neq(emptyset, two) for two: emptyset
+    contradict equal(emptyset, emptyset)
+  }
+  connect in(two, omega) \wedge neq(two, emptyset)
+  apply invoke leftward rem.existence for omega, emptyset, two
+  assert setlang.term.existence
+  split 1 setlang.termset(setlang.term)
+  split setlang.termclosed(setlang.term)
+  apply invoke \forall v (in(v, omega) \to in(op(zero, v), setlang.term)) for zero
+  apply invoke \forall v (in(v, omega) \to in(op(zero, v), setlang.term)) for one
+  connect in(op(zero, zero), setlang.term) \wedge in(op(zero, one), setlang.term)
+  apply invoke pair_two_is_map for setlang.term, op(zero, zero), op(zero, one)
+  apply invoke leftward singleton_characterization for emptyset, emptyset
+  apply invoke leftward singleton_characterization for op(emptyset, two), op(emptyset, two)
+  assert setlang.formula.existence
+  split 1 setlang.formulaset(setlang.formula)
+  split setlang.formulaclosed(setlang.formula)
+  connect in(two, rem(omega, emptyset)) \wedge in(emptyset, singleton(emptyset)) \wedge map(pair(op(zero, op(zero, zero)), op(one, op(zero, one))), two, setlang.term) \wedge in(op(emptyset, two), singleton(op(emptyset, two)))
+  apply invoke \forall n \forall p \forall t (in(n, rem(omega, emptyset)) \wedge in(p, singleton(emptyset)) \wedge map(t, n, setlang.term) \wedge in(op(p, n), singleton(op(emptyset, two))) \to in(op(three, op(p, t)), setlang.formula)) for two, emptyset, pair(op(zero, op(zero, zero)), op(one, op(zero, one)))
+}
+
+theorem const_assignment_is_map \forall X \forall a (in(a, X) \to map(ftimes(omega, singleton(a)), omega, X)) {
+  any X, a {
+    assume in(a, X) {
+      any z {
+        assume in(z, ftimes(omega, singleton(a))) {
+          apply invoke rightward ftimes_characterization for omega, singleton(a), z
+          some u, w such \exists u \exists w (in(u, omega) \wedge in(w, singleton(a)) \wedge equal(z, op(u, w))) {
+            split 3 in(u, omega) \wedge in(w, singleton(a)) \wedge equal(z, op(u, w))
+            lift for u, w conclude \exists u \exists w (equal(z, op(u, w)))
+          }
+        }
+      }
+      fold for rel conclude rel(ftimes(omega, singleton(a)))
+      any u, v1, v2 {
+        assume in(op(u, v1), ftimes(omega, singleton(a))) \wedge in(op(u, v2), ftimes(omega, singleton(a))) {
+          split in(op(u, v1), ftimes(omega, singleton(a))) \wedge in(op(u, v2), ftimes(omega, singleton(a)))
+          apply invoke rightward ftimes_characterization for omega, singleton(a), op(u, v1)
+          some x1, y1 such \exists x1 \exists y1 (in(x1, omega) \wedge in(y1, singleton(a)) \wedge equal(op(u, v1), op(x1, y1))) {
+            split in(x1, omega) \wedge in(y1, singleton(a)) \wedge equal(op(u, v1), op(x1, y1))
+            apply invoke op_characterization for u, v1, x1, y1
+            split 2 equal(u, x1) \wedge equal(v1, y1)
+            apply invoke rightward singleton_characterization for a, y1
+            substitute equal(v1, y1) for y1: a
+          }
+          apply invoke rightward ftimes_characterization for omega, singleton(a), op(u, v2)
+          some x2, y2 such \exists x2 \exists y2 (in(x2, omega) \wedge in(y2, singleton(a)) \wedge equal(op(u, v2), op(x2, y2))) {
+            split in(x2, omega) \wedge in(y2, singleton(a)) \wedge equal(op(u, v2), op(x2, y2))
+            apply invoke op_characterization for u, v2, x2, y2
+            split 2 equal(u, x2) \wedge equal(v2, y2)
+            apply invoke rightward singleton_characterization for a, y2
+            substitute equal(v2, y2) for y2: a
+          }
+          substitute equal(v1, a) for a: v2
+        }
+      }
+      connect fun(ftimes(omega, singleton(a)))
+      any u {
+        assume in(u, omega) {
+          apply invoke leftward singleton_characterization for a, a
+          connect in(u, omega) \wedge in(a, singleton(a)) \wedge equal(op(u, a), op(u, a))
+          lift for u, a conclude \exists x \exists y (in(x, omega) \wedge in(y, singleton(a)) \wedge equal(op(u, a), op(x, y)))
+          apply invoke leftward ftimes_characterization for omega, singleton(a), op(u, a)
+          lift for a conclude \exists v (in(op(u, v), ftimes(omega, singleton(a))))
+        }
+        assume \exists v (in(op(u, v), ftimes(omega, singleton(a)))) {
+          some v such \exists v (in(op(u, v), ftimes(omega, singleton(a)))) {
+            apply invoke rightward ftimes_characterization for omega, singleton(a), op(u, v)
+            some x, y such \exists x \exists y (in(x, omega) \wedge in(y, singleton(a)) \wedge equal(op(u, v), op(x, y))) {
+              split in(x, omega) \wedge in(y, singleton(a)) \wedge equal(op(u, v), op(x, y))
+              apply invoke op_characterization for u, v, x, y
+              split 1 equal(u, x) \wedge equal(v, y)
+              substitute in(x, omega) for x: u
+            }
+          }
+        }
+        connect in(u, omega) \leftrightarrow \exists v (in(op(u, v), ftimes(omega, singleton(a))))
+      }
+      fold for dom conclude dom(ftimes(omega, singleton(a)), omega)
+      apply invoke fdom.uniqueness for ftimes(omega, singleton(a)), omega
+      any w {
+        assume in(w, fran(ftimes(omega, singleton(a)))) {
+          apply fran.existence for ftimes(omega, singleton(a))
+          apply invoke rightward ran(ftimes(omega, singleton(a)), fran(ftimes(omega, singleton(a)))) for w
+          some u such \exists u (in(op(u, w), ftimes(omega, singleton(a)))) {
+            apply invoke rightward ftimes_characterization for omega, singleton(a), op(u, w)
+            some x, y such \exists x \exists y (in(x, omega) \wedge in(y, singleton(a)) \wedge equal(op(u, w), op(x, y))) {
+              split in(x, omega) \wedge in(y, singleton(a)) \wedge equal(op(u, w), op(x, y))
+              apply invoke op_characterization for u, w, x, y
+              split 2 equal(u, x) \wedge equal(w, y)
+              apply invoke rightward singleton_characterization for a, y
+              substitute equal(w, y) for y: a
+              substitute in(a, X) for a: w
+            }
+          }
+        }
+      }
+      fold for subset conclude subset(fran(ftimes(omega, singleton(a))), X)
+      connect map(ftimes(omega, singleton(a)), omega, X)
+    }
+  }
+}
+
+theorem ep_atom_sat_iff_in \forall X \forall a \forall x (in(a, X) \wedge in(x, X) \to (epstruct(X).sat(fupdate(ftimes(omega, singleton(a)), zero, x), op(three, op(emptyset, pair(op(zero, op(zero, zero)), op(one, op(zero, one)))))) \leftrightarrow in(x, a))) {
+  any X, a, x {
+    assume in(a, X) \wedge in(x, X) {
+      split in(a, X) \wedge in(x, X)
+      assert zero_is_natural
+      assert one_is_natural
+      apply invoke leftward omega.existence for zero
+      apply invoke leftward omega.existence for one
+      apply invoke const_assignment_is_map for X, a
+      apply invoke leftward fmapset_characterization for omega, X, ftimes(omega, singleton(a))
+      connect epstruct(X).assignment(ftimes(omega, singleton(a))) \wedge in(zero, omega) \wedge in(x, X)
+      apply invoke fupdate_preserves_assignment for setlang, epstruct(X), ftimes(omega, singleton(a)), zero, x
+      assert setlang.term.existence
+      split 1 setlang.termset(setlang.term)
+      split setlang.termclosed(setlang.term)
+      apply invoke \forall v (in(v, omega) \to in(op(zero, v), setlang.term)) for zero
+      apply invoke \forall v (in(v, omega) \to in(op(zero, v), setlang.term)) for one
+      connect in(op(zero, zero), setlang.term) \wedge in(op(zero, one), setlang.term)
+      apply invoke pair_two_is_map for setlang.term, op(zero, zero), op(zero, one)
+      apply invoke leftward fmapset_characterization for two, setlang.term, pair(op(zero, op(zero, zero)), op(one, op(zero, one)))
+      apply invoke leftward singleton_characterization for op(emptyset, two), op(emptyset, two)
+      apply invoke leftward singleton_characterization for op(emptyset, fep_rel(X)), op(emptyset, fep_rel(X))
+      connect epstruct(X).assignment(fupdate(ftimes(omega, singleton(a)), zero, x)) \wedge in(op(emptyset, two), singleton(op(emptyset, two))) \wedge in(pair(op(zero, op(zero, zero)), op(one, op(zero, one))), fmapset(two, setlang.term)) \wedge in(op(emptyset, fep_rel(X)), singleton(op(emptyset, fep_rel(X))))
+      apply invoke sat_atom for setlang, epstruct(X), fupdate(ftimes(omega, singleton(a)), zero, x), two, emptyset, pair(op(zero, op(zero, zero)), op(one, op(zero, one))), fep_rel(X)
+      connect equal(zero, zero) \wedge equal(x, x)
+      pad equal(zero, zero) \wedge equal(x, x) conclude (equal(zero, zero) \wedge equal(x, x)) \vee (neq(zero, zero) \wedge in(op(zero, x), ftimes(omega, singleton(a))))
+      apply invoke leftward op_in_fupdate for ftimes(omega, singleton(a)), zero, x, zero, x
+      apply invoke leftward singleton_characterization for a, a
+      connect in(one, omega) \wedge in(a, singleton(a)) \wedge equal(op(one, a), op(one, a))
+      lift for one, a conclude \exists u \exists w (in(u, omega) \wedge in(w, singleton(a)) \wedge equal(op(one, a), op(u, w)))
+      apply invoke leftward ftimes_characterization for omega, singleton(a), op(one, a)
+      assert zero_neq_one
+      deny equal(one, zero) {
+        substitute neq(zero, one) for one: zero
+        contradict equal(zero, zero)
+      }
+      connect neq(one, zero) \wedge in(op(one, a), ftimes(omega, singleton(a)))
+      pad neq(one, zero) \wedge in(op(one, a), ftimes(omega, singleton(a))) conclude (equal(one, zero) \wedge equal(a, x)) \vee (neq(one, zero) \wedge in(op(one, a), ftimes(omega, singleton(a))))
+      apply invoke leftward op_in_fupdate for ftimes(omega, singleton(a)), zero, x, one, a
+      any V0 {
+        assume epstruct(X).termval(fupdate(ftimes(omega, singleton(a)), zero, x), V0) {
+          split epstruct(X).termval(fupdate(ftimes(omega, singleton(a)), zero, x), V0)
+          apply invoke rightward fmapset_characterization for setlang.term, X, V0
+          split 1 map(V0, setlang.term, X)
+          split fun(V0)
+          apply invoke \forall v \forall u (in(op(v, u), fupdate(ftimes(omega, singleton(a)), zero, x)) \to in(op(op(zero, v), u), V0)) for zero, x
+          apply invoke \forall v \forall u (in(op(v, u), fupdate(ftimes(omega, singleton(a)), zero, x)) \to in(op(op(zero, v), u), V0)) for one, a
+          any z {
+            assume in(z, fcomp(V0, pair(op(zero, op(zero, zero)), op(one, op(zero, one))))) {
+              apply invoke rightward fcomp_characterization for V0, pair(op(zero, op(zero, zero)), op(one, op(zero, one))), z
+              some i, u, w such \exists i \exists u \exists w (in(op(i, u), pair(op(zero, op(zero, zero)), op(one, op(zero, one)))) \wedge in(op(u, w), V0) \wedge equal(z, op(i, w))) {
+                split in(op(i, u), pair(op(zero, op(zero, zero)), op(one, op(zero, one)))) \wedge in(op(u, w), V0) \wedge equal(z, op(i, w))
+                apply invoke rightward pair_characterization for op(zero, op(zero, zero)), op(one, op(zero, one)), op(i, u)
+                divide equal(op(i, u), op(zero, op(zero, zero))) \vee equal(op(i, u), op(one, op(zero, one)))
+                  case equal(op(i, u), op(zero, op(zero, zero))) {
+                    apply invoke op_characterization for i, u, zero, op(zero, zero)
+                    split equal(i, zero) \wedge equal(u, op(zero, zero))
+                    substitute in(op(u, w), V0) for u: op(zero, zero)
+                    connect in(op(op(zero, zero), w), V0) \wedge in(op(op(zero, zero), x), V0)
+                    apply invoke \forall u' \forall v1 \forall v2 (in(op(u', v1), V0) \wedge in(op(u', v2), V0) \to equal(v1, v2)) for op(zero, zero), w, x
+                    substitute equal(z, op(i, w)) for i: zero, w: x
+                    pad equal(z, op(zero, x)) conclude equal(z, op(zero, x)) \vee equal(z, op(one, a))
+                    apply invoke leftward pair_characterization for op(zero, x), op(one, a), z
+                  }
+                  case equal(op(i, u), op(one, op(zero, one))) {
+                    apply invoke op_characterization for i, u, one, op(zero, one)
+                    split equal(i, one) \wedge equal(u, op(zero, one))
+                    substitute in(op(u, w), V0) for u: op(zero, one)
+                    connect in(op(op(zero, one), w), V0) \wedge in(op(op(zero, one), a), V0)
+                    apply invoke \forall u' \forall v1 \forall v2 (in(op(u', v1), V0) \wedge in(op(u', v2), V0) \to equal(v1, v2)) for op(zero, one), w, a
+                    substitute equal(z, op(i, w)) for i: one, w: a
+                    pad equal(z, op(one, a)) conclude equal(z, op(zero, x)) \vee equal(z, op(one, a))
+                    apply invoke leftward pair_characterization for op(zero, x), op(one, a), z
+                  }
+              }
+            }
+            assume in(z, pair(op(zero, x), op(one, a))) {
+              apply invoke rightward pair_characterization for op(zero, x), op(one, a), z
+              divide equal(z, op(zero, x)) \vee equal(z, op(one, a))
+                case equal(z, op(zero, x)) {
+                  apply pair_cor1 for op(zero, op(zero, zero)), op(one, op(zero, one))
+                  connect in(op(zero, op(zero, zero)), pair(op(zero, op(zero, zero)), op(one, op(zero, one)))) \wedge in(op(op(zero, zero), x), V0) \wedge equal(z, op(zero, x))
+                  lift for zero, op(zero, zero), x conclude \exists i \exists u \exists w (in(op(i, u), pair(op(zero, op(zero, zero)), op(one, op(zero, one)))) \wedge in(op(u, w), V0) \wedge equal(z, op(i, w)))
+                  apply invoke leftward fcomp_characterization for V0, pair(op(zero, op(zero, zero)), op(one, op(zero, one))), z
+                }
+                case equal(z, op(one, a)) {
+                  apply pair_cor2 for op(zero, op(zero, zero)), op(one, op(zero, one))
+                  connect in(op(one, op(zero, one)), pair(op(zero, op(zero, zero)), op(one, op(zero, one)))) \wedge in(op(op(zero, one), a), V0) \wedge equal(z, op(one, a))
+                  lift for one, op(zero, one), a conclude \exists i \exists u \exists w (in(op(i, u), pair(op(zero, op(zero, zero)), op(one, op(zero, one)))) \wedge in(op(u, w), V0) \wedge equal(z, op(i, w)))
+                  apply invoke leftward fcomp_characterization for V0, pair(op(zero, op(zero, zero)), op(one, op(zero, one))), z
+                }
+            }
+            connect in(z, fcomp(V0, pair(op(zero, op(zero, zero)), op(one, op(zero, one))))) \leftrightarrow in(z, pair(op(zero, x), op(one, a)))
+          }
+          apply invoke axiom_of_extensionality for fcomp(V0, pair(op(zero, op(zero, zero)), op(one, op(zero, one)))), pair(op(zero, x), op(one, a))
+        }
+      }
+      assume epstruct(X).sat(fupdate(ftimes(omega, singleton(a)), zero, x), op(three, op(emptyset, pair(op(zero, op(zero, zero)), op(one, op(zero, one)))))) {
+        invoke rightward epstruct(X).sat(fupdate(ftimes(omega, singleton(a)), zero, x), op(three, op(emptyset, pair(op(zero, op(zero, zero)), op(one, op(zero, one)))))) \leftrightarrow epstruct(X).truthset_atom_cond(pair(op(zero, op(zero, zero)), op(one, op(zero, one))), fep_rel(X), fupdate(ftimes(omega, singleton(a)), zero, x))
+        some V0 such \exists V0 (epstruct(X).termval(fupdate(ftimes(omega, singleton(a)), zero, x), V0) \wedge in(fcomp(V0, pair(op(zero, op(zero, zero)), op(one, op(zero, one)))), fep_rel(X))) {
+          split epstruct(X).termval(fupdate(ftimes(omega, singleton(a)), zero, x), V0) \wedge in(fcomp(V0, pair(op(zero, op(zero, zero)), op(one, op(zero, one)))), fep_rel(X))
+          apply invoke \forall V0 (epstruct(X).termval(fupdate(ftimes(omega, singleton(a)), zero, x), V0) \to equal(fcomp(V0, pair(op(zero, op(zero, zero)), op(one, op(zero, one)))), pair(op(zero, x), op(one, a)))) for V0
+          substitute in(fcomp(V0, pair(op(zero, op(zero, zero)), op(one, op(zero, one)))), fep_rel(X)) for fcomp(V0, pair(op(zero, op(zero, zero)), op(one, op(zero, one)))): pair(op(zero, x), op(one, a))
+          apply invoke rightward fep_rel_characterization for X, pair(op(zero, x), op(one, a))
+          split 2 in(pair(op(zero, x), op(one, a)), fmapset(two, X)) \wedge \exists x1 \exists y1 (equal(pair(op(zero, x), op(one, a)), pair(op(zero, x1), op(one, y1))) \wedge in(x1, y1))
+          some x1, y1 such \exists x1 \exists y1 (equal(pair(op(zero, x), op(one, a)), pair(op(zero, x1), op(one, y1))) \wedge in(x1, y1)) {
+            split equal(pair(op(zero, x), op(one, a)), pair(op(zero, x1), op(one, y1))) \wedge in(x1, y1)
+            apply pair_cor1 for op(zero, x), op(one, a)
+            substitute in(op(zero, x), pair(op(zero, x), op(one, a))) for pair(op(zero, x), op(one, a)): pair(op(zero, x1), op(one, y1))
+            apply invoke rightward pair_characterization for op(zero, x1), op(one, y1), op(zero, x)
+            divide equal(op(zero, x), op(zero, x1)) \vee equal(op(zero, x), op(one, y1))
+              case equal(op(zero, x), op(zero, x1)) {
+                apply invoke op_characterization for zero, x, zero, x1
+                split 2 equal(zero, zero) \wedge equal(x, x1)
+              }
+              case equal(op(zero, x), op(one, y1)) {
+                apply invoke op_characterization for zero, x, one, y1
+                split 1 equal(zero, one) \wedge equal(x, y1)
+                contradict equal(zero, one)
+                explode equal(x, x1)
+              }
+            apply pair_cor2 for op(zero, x), op(one, a)
+            substitute in(op(one, a), pair(op(zero, x), op(one, a))) for pair(op(zero, x), op(one, a)): pair(op(zero, x1), op(one, y1))
+            apply invoke rightward pair_characterization for op(zero, x1), op(one, y1), op(one, a)
+            divide equal(op(one, a), op(zero, x1)) \vee equal(op(one, a), op(one, y1))
+              case equal(op(one, a), op(zero, x1)) {
+                apply invoke op_characterization for one, a, zero, x1
+                split 1 equal(one, zero) \wedge equal(a, x1)
+                contradict equal(one, zero)
+                explode equal(a, y1)
+              }
+              case equal(op(one, a), op(one, y1)) {
+                apply invoke op_characterization for one, a, one, y1
+                split 2 equal(one, one) \wedge equal(a, y1)
+              }
+            substitute in(x1, y1) for x1: x, y1: a
+          }
+        }
+      }
+      assume in(x, a) {
+        apply invoke termval_exists for setlang, epstruct(X), fupdate(ftimes(omega, singleton(a)), zero, x)
+        some V0 such \exists V0 (epstruct(X).termval(fupdate(ftimes(omega, singleton(a)), zero, x), V0)) {
+          apply invoke \forall V0 (epstruct(X).termval(fupdate(ftimes(omega, singleton(a)), zero, x), V0) \to equal(fcomp(V0, pair(op(zero, op(zero, zero)), op(one, op(zero, one)))), pair(op(zero, x), op(one, a)))) for V0
+          connect in(x, X) \wedge in(a, X)
+          apply invoke pair_two_is_map for X, x, a
+          apply invoke leftward fmapset_characterization for two, X, pair(op(zero, x), op(one, a))
+          connect equal(pair(op(zero, x), op(one, a)), pair(op(zero, x), op(one, a))) \wedge in(x, a)
+          lift for x, a conclude \exists x1 \exists y1 (equal(pair(op(zero, x), op(one, a)), pair(op(zero, x1), op(one, y1))) \wedge in(x1, y1))
+          connect in(pair(op(zero, x), op(one, a)), fmapset(two, X)) \wedge \exists x1 \exists y1 (equal(pair(op(zero, x), op(one, a)), pair(op(zero, x1), op(one, y1))) \wedge in(x1, y1))
+          apply invoke leftward fep_rel_characterization for X, pair(op(zero, x), op(one, a))
+          substitute in(pair(op(zero, x), op(one, a)), fep_rel(X)) for pair(op(zero, x), op(one, a)): fcomp(V0, pair(op(zero, op(zero, zero)), op(one, op(zero, one))))
+          connect epstruct(X).termval(fupdate(ftimes(omega, singleton(a)), zero, x), V0) \wedge in(fcomp(V0, pair(op(zero, op(zero, zero)), op(one, op(zero, one)))), fep_rel(X))
+          lift for V0 conclude \exists V0 (epstruct(X).termval(fupdate(ftimes(omega, singleton(a)), zero, x), V0) \wedge in(fcomp(V0, pair(op(zero, op(zero, zero)), op(one, op(zero, one)))), fep_rel(X)))
+          invoke leftward epstruct(X).sat(fupdate(ftimes(omega, singleton(a)), zero, x), op(three, op(emptyset, pair(op(zero, op(zero, zero)), op(one, op(zero, one)))))) \leftrightarrow epstruct(X).truthset_atom_cond(pair(op(zero, op(zero, zero)), op(one, op(zero, one))), fep_rel(X), fupdate(ftimes(omega, singleton(a)), zero, x))
+        }
+      }
+      connect epstruct(X).sat(fupdate(ftimes(omega, singleton(a)), zero, x), op(three, op(emptyset, pair(op(zero, op(zero, zero)), op(one, op(zero, one)))))) \leftrightarrow in(x, a)
+    }
+  }
+}
+
+theorem closed_in_implies_subset_fdef \forall X (closed(X, in) \to subset(X, fdef(X))) {
+  any X {
+    assume closed(X, in) {
+      any a {
+        assume in(a, X) {
+          apply invoke rightward closed_in_iff_element_is_subset for X
+          apply invoke \forall y (in(y, X) \to subset(y, X)) for a
+          apply invoke leftward fpowerset_characterization for X, a
+          apply invoke const_assignment_is_map for X, a
+          apply invoke leftward fmapset_characterization for omega, X, ftimes(omega, singleton(a))
+          assert ep_atom_in_formula
+          assert zero_is_natural
+          apply invoke leftward omega.existence for zero
+          any x {
+            assume in(x, a) {
+              apply invoke subset(a, X) for x
+              connect in(a, X) \wedge in(x, X)
+              apply invoke ep_atom_sat_iff_in for X, a, x
+              invoke leftward epstruct(X).sat(fupdate(ftimes(omega, singleton(a)), zero, x), op(three, op(emptyset, pair(op(zero, op(zero, zero)), op(one, op(zero, one)))))) \leftrightarrow in(x, a)
+              connect in(x, X) \wedge epstruct(X).sat(fupdate(ftimes(omega, singleton(a)), zero, x), op(three, op(emptyset, pair(op(zero, op(zero, zero)), op(one, op(zero, one))))))
+            }
+            assume in(x, X) \wedge epstruct(X).sat(fupdate(ftimes(omega, singleton(a)), zero, x), op(three, op(emptyset, pair(op(zero, op(zero, zero)), op(one, op(zero, one)))))) {
+              split in(x, X) \wedge epstruct(X).sat(fupdate(ftimes(omega, singleton(a)), zero, x), op(three, op(emptyset, pair(op(zero, op(zero, zero)), op(one, op(zero, one))))))
+              connect in(a, X) \wedge in(x, X)
+              apply invoke ep_atom_sat_iff_in for X, a, x
+              invoke rightward epstruct(X).sat(fupdate(ftimes(omega, singleton(a)), zero, x), op(three, op(emptyset, pair(op(zero, op(zero, zero)), op(one, op(zero, one)))))) \leftrightarrow in(x, a)
+            }
+            connect in(x, a) \leftrightarrow in(x, X) \wedge epstruct(X).sat(fupdate(ftimes(omega, singleton(a)), zero, x), op(three, op(emptyset, pair(op(zero, op(zero, zero)), op(one, op(zero, one))))))
+          }
+          fold for sep conclude sep(X, \lambda^P x. epstruct(X).sat(fupdate(ftimes(omega, singleton(a)), zero, x), op(three, op(emptyset, pair(op(zero, op(zero, zero)), op(one, op(zero, one)))))), a)
+          connect in(ftimes(omega, singleton(a)), fmapset(omega, X)) \wedge in(op(three, op(emptyset, pair(op(zero, op(zero, zero)), op(one, op(zero, one))))), setlang.formula) \wedge in(zero, omega) \wedge sep(X, \lambda^P x. epstruct(X).sat(fupdate(ftimes(omega, singleton(a)), zero, x), op(three, op(emptyset, pair(op(zero, op(zero, zero)), op(one, op(zero, one)))))), a)
+          lift for ftimes(omega, singleton(a)), op(three, op(emptyset, pair(op(zero, op(zero, zero)), op(one, op(zero, one))))), zero conclude \exists s \exists \phi \exists v (in(s, fmapset(omega, X)) \wedge in(\phi, setlang.formula) \wedge in(v, omega) \wedge sep(X, \lambda^P x. epstruct(X).sat(fupdate(s, v, x), \phi), a))
+          pad \exists s \exists \phi \exists v (in(s, fmapset(omega, X)) \wedge in(\phi, setlang.formula) \wedge in(v, omega) \wedge sep(X, \lambda^P x. epstruct(X).sat(fupdate(s, v, x), \phi), a)) conclude equal(a, emptyset) \vee \exists s \exists \phi \exists v (in(s, fmapset(omega, X)) \wedge in(\phi, setlang.formula) \wedge in(v, omega) \wedge sep(X, \lambda^P x. epstruct(X).sat(fupdate(s, v, x), \phi), a))
+          fold for def_member conclude def_member(X, a)
+          connect in(a, fpowerset(X)) \wedge def_member(X, a)
+          apply invoke leftward fdef_characterization for X, a
+        }
+      }
+      fold for subset conclude subset(X, fdef(X))
+    }
+  }
+}
+
+definition predicate L(\alpha, X) as hier(defset, \alpha, X)
+
+theorem L_implies_ordinal \forall \alpha \forall X (L(\alpha, X) \to ordinal(\alpha)) {
+  any \alpha, X {
+    assume L(\alpha, X) {
+      expand L(\alpha, X) for L
+      expand hier(defset, \alpha, X) for hier
+      expand ordrec(\lambda^P p, q. hierstep(defset, p, q), \alpha, X) for ordrec
+      split 1 ordinal(\alpha) \wedge \exists h (in(op(\alpha, X), h) \wedge approx(in, \lambda^P p, q. hierstep(defset, p, q), \alpha, h))
+    }
+  }
+}
+
+theorem L_exists_uniquely \forall \alpha (ordinal(\alpha) \to \exists! X (L(\alpha, X))) {
+  assert defset_is_functional
+  apply invoke hier_exists_uniquely for defset
+  fold for L conclude \forall \alpha (ordinal(\alpha) \to \exists! X (L(\alpha, X)))
+}
+
+theorem L_is_unique \forall \alpha \forall X \forall Y (L(\alpha, X) \wedge L(\alpha, Y) \to equal(X, Y)) {
+  any \alpha, X, Y {
+    assume L(\alpha, X) \wedge L(\alpha, Y) {
+      split L(\alpha, X) \wedge L(\alpha, Y)
+      apply invoke L_implies_ordinal for \alpha, X
+      apply invoke L_exists_uniquely for \alpha
+      some Z such \exists! Z (L(\alpha, Z)) {
+        apply invoke \forall Z' (L(\alpha, Z') \to equal(Z', Z)) for X
+        apply invoke \forall Z' (L(\alpha, Z') \to equal(Z', Z)) for Y
+        substitute equal(X, Z) for Z: Y
+      }
+    }
+  }
+}
+
+theorem L_recurrence \forall \alpha \forall X \forall z (L(\alpha, X) \to (in(z, X) \leftrightarrow \exists \beta \exists Y (in(\beta, \alpha) \wedge L(\beta, Y) \wedge in(z, fdef(Y))))) {
+  any \alpha, X, z {
+    assume L(\alpha, X) {
+      assert defset_is_functional
+      expand L(\alpha, X) for L
+      connect functional(defset) \wedge hier(defset, \alpha, X)
+      apply invoke hier_recurrence for defset, \alpha, X, z
+      assume in(z, X) {
+        invoke rightward in(z, X) \leftrightarrow \exists \beta \exists w \exists y (in(\beta, \alpha) \wedge hier(defset, \beta, w) \wedge defset(w, y) \wedge in(z, y))
+        some \beta, w, y such \exists \beta \exists w \exists y (in(\beta, \alpha) \wedge hier(defset, \beta, w) \wedge defset(w, y) \wedge in(z, y)) {
+          split in(\beta, \alpha) \wedge hier(defset, \beta, w) \wedge defset(w, y) \wedge in(z, y)
+          fold for L conclude L(\beta, w)
+          apply invoke fdef.uniqueness for w, y
+          substitute in(z, y) for y: fdef(w)
+          connect in(\beta, \alpha) \wedge L(\beta, w) \wedge in(z, fdef(w))
+          lift for \beta, w conclude \exists \beta \exists Y (in(\beta, \alpha) \wedge L(\beta, Y) \wedge in(z, fdef(Y)))
+        }
+      }
+      assume \exists \beta \exists Y (in(\beta, \alpha) \wedge L(\beta, Y) \wedge in(z, fdef(Y))) {
+        some \beta, Y such \exists \beta \exists Y (in(\beta, \alpha) \wedge L(\beta, Y) \wedge in(z, fdef(Y))) {
+          split in(\beta, \alpha) \wedge L(\beta, Y) \wedge in(z, fdef(Y))
+          expand L(\beta, Y) for L
+          apply fdef.existence for Y
+          connect in(\beta, \alpha) \wedge hier(defset, \beta, Y) \wedge defset(Y, fdef(Y)) \wedge in(z, fdef(Y))
+          lift for \beta, Y, fdef(Y) conclude \exists \beta \exists w \exists y (in(\beta, \alpha) \wedge hier(defset, \beta, w) \wedge defset(w, y) \wedge in(z, y))
+          invoke leftward in(z, X) \leftrightarrow \exists \beta \exists w \exists y (in(\beta, \alpha) \wedge hier(defset, \beta, w) \wedge defset(w, y) \wedge in(z, y))
+        }
+      }
+      connect in(z, X) \leftrightarrow \exists \beta \exists Y (in(\beta, \alpha) \wedge L(\beta, Y) \wedge in(z, fdef(Y)))
+    }
+  }
+}
+
+theorem L_emptyset L(emptyset, emptyset) {
+  assert emptyset_is_ordinal
+  apply invoke L_exists_uniquely for emptyset
+  some X such \exists! X (L(emptyset, X)) {
+    any z {
+      assume in(z, X) {
+        apply invoke L_recurrence for emptyset, X, z
+        invoke rightward in(z, X) \leftrightarrow \exists \beta \exists Y (in(\beta, emptyset) \wedge L(\beta, Y) \wedge in(z, fdef(Y)))
+        some \beta, Y such \exists \beta \exists Y (in(\beta, emptyset) \wedge L(\beta, Y) \wedge in(z, fdef(Y))) {
+          split 1 in(\beta, emptyset) \wedge L(\beta, Y) \wedge in(z, fdef(Y))
+          apply emptyset.existence for \beta
+          contradict in(\beta, emptyset)
+          explode in(z, emptyset)
+        }
+      }
+      assume in(z, emptyset) {
+        apply emptyset.existence for z
+        contradict in(z, emptyset)
+        explode in(z, X)
+      }
+      connect in(z, X) \leftrightarrow in(z, emptyset)
+    }
+    apply invoke axiom_of_extensionality for X, emptyset
+    substitute L(emptyset, X) for X: emptyset
+  }
+}
+
+theorem L_monotone_subset \forall \alpha \forall \beta \forall X \forall Y (subset(\alpha, \beta) \wedge L(\alpha, X) \wedge L(\beta, Y) \to subset(X, Y)) {
+  any \alpha, \beta, X, Y {
+    assume subset(\alpha, \beta) \wedge L(\alpha, X) \wedge L(\beta, Y) {
+      split subset(\alpha, \beta) \wedge L(\alpha, X) \wedge L(\beta, Y)
+      any z {
+        assume in(z, X) {
+          apply invoke L_recurrence for \alpha, X, z
+          invoke rightward in(z, X) \leftrightarrow \exists \gamma \exists W (in(\gamma, \alpha) \wedge L(\gamma, W) \wedge in(z, fdef(W)))
+          some \gamma, W such \exists \gamma \exists W (in(\gamma, \alpha) \wedge L(\gamma, W) \wedge in(z, fdef(W))) {
+            split in(\gamma, \alpha) \wedge L(\gamma, W) \wedge in(z, fdef(W))
+            apply invoke subset(\alpha, \beta) for \gamma
+            connect in(\gamma, \beta) \wedge L(\gamma, W) \wedge in(z, fdef(W))
+            lift for \gamma, W conclude \exists \gamma \exists W (in(\gamma, \beta) \wedge L(\gamma, W) \wedge in(z, fdef(W)))
+            apply invoke L_recurrence for \beta, Y, z
+            invoke leftward in(z, Y) \leftrightarrow \exists \gamma \exists W (in(\gamma, \beta) \wedge L(\gamma, W) \wedge in(z, fdef(W)))
+          }
+        }
+      }
+      fold for subset conclude subset(X, Y)
+    }
+  }
+}
+
+theorem L_monotone_in \forall \alpha \forall \beta \forall X \forall Y (in(\alpha, \beta) \wedge L(\alpha, X) \wedge L(\beta, Y) \to subset(X, Y)) {
+  any \alpha, \beta, X, Y {
+    assume in(\alpha, \beta) \wedge L(\alpha, X) \wedge L(\beta, Y) {
+      split in(\alpha, \beta) \wedge L(\alpha, X) \wedge L(\beta, Y)
+      apply invoke L_implies_ordinal for \beta, Y
+      split 1 ordinal(\beta)
+      apply invoke rightward closed_in_iff_element_is_subset for \beta
+      apply invoke \forall y (in(y, \beta) \to subset(y, \beta)) for \alpha
+      connect subset(\alpha, \beta) \wedge L(\alpha, X) \wedge L(\beta, Y)
+      apply invoke L_monotone_subset for \alpha, \beta, X, Y
+    }
+  }
+}
+
+theorem L_is_closed \forall \alpha \forall X (L(\alpha, X) \to closed(X, in)) {
+  any \alpha, X {
+    assume L(\alpha, X) {
+      any x, y {
+        assume in(x, X) \wedge in(y, x) {
+          split in(x, X) \wedge in(y, x)
+          apply invoke L_recurrence for \alpha, X, x
+          invoke rightward in(x, X) \leftrightarrow \exists \beta \exists Y (in(\beta, \alpha) \wedge L(\beta, Y) \wedge in(x, fdef(Y)))
+          some \beta, Y such \exists \beta \exists Y (in(\beta, \alpha) \wedge L(\beta, Y) \wedge in(x, fdef(Y))) {
+            split in(\beta, \alpha) \wedge L(\beta, Y) \wedge in(x, fdef(Y))
+            apply fdef_subset_powerset for Y
+            apply invoke subset(fdef(Y), fpowerset(Y)) for x
+            apply invoke rightward fpowerset_characterization for Y, x
+            apply invoke subset(x, Y) for y
+            connect in(\beta, \alpha) \wedge L(\beta, Y) \wedge L(\alpha, X)
+            apply invoke L_monotone_in for \beta, \alpha, Y, X
+            apply invoke subset(Y, X) for y
+          }
+        }
+      }
+      fold for closed conclude closed(X, in)
+    }
+  }
+}
+
+theorem L_suc \forall \alpha \forall X (L(\alpha, X) \to L(suc(\alpha), fdef(X))) {
+  any \alpha, X {
+    assume L(\alpha, X) {
+      apply invoke L_implies_ordinal for \alpha, X
+      apply invoke suc_of_ordinal_is_ordinal for \alpha
+      apply invoke L_exists_uniquely for suc(\alpha)
+      some W such \exists! W (L(suc(\alpha), W)) {
+        any z {
+          assume in(z, W) {
+            apply invoke L_recurrence for suc(\alpha), W, z
+            invoke rightward in(z, W) \leftrightarrow \exists \beta \exists Y (in(\beta, suc(\alpha)) \wedge L(\beta, Y) \wedge in(z, fdef(Y)))
+            some \beta, Y such \exists \beta \exists Y (in(\beta, suc(\alpha)) \wedge L(\beta, Y) \wedge in(z, fdef(Y))) {
+              split in(\beta, suc(\alpha)) \wedge L(\beta, Y) \wedge in(z, fdef(Y))
+              apply invoke rightward suc_characterization for \alpha, \beta
+              divide in(\beta, \alpha) \vee equal(\beta, \alpha)
+                case in(\beta, \alpha) {
+                  connect in(\beta, \alpha) \wedge L(\beta, Y) \wedge in(z, fdef(Y))
+                  lift for \beta, Y conclude \exists \beta \exists Y (in(\beta, \alpha) \wedge L(\beta, Y) \wedge in(z, fdef(Y)))
+                  apply invoke L_recurrence for \alpha, X, z
+                  invoke leftward in(z, X) \leftrightarrow \exists \beta \exists Y (in(\beta, \alpha) \wedge L(\beta, Y) \wedge in(z, fdef(Y)))
+                  apply invoke L_is_closed for \alpha, X
+                  apply invoke closed_in_implies_subset_fdef for X
+                  apply invoke subset(X, fdef(X)) for z
+                }
+                case equal(\beta, \alpha) {
+                  substitute L(\beta, Y) for \beta: \alpha
+                  connect L(\alpha, Y) \wedge L(\alpha, X)
+                  apply invoke L_is_unique for \alpha, Y, X
+                  substitute in(z, fdef(Y)) for Y: X
+                }
+            }
+          }
+          assume in(z, fdef(X)) {
+            apply in_suc for \alpha
+            connect in(\alpha, suc(\alpha)) \wedge L(\alpha, X) \wedge in(z, fdef(X))
+            lift for \alpha, X conclude \exists \beta \exists Y (in(\beta, suc(\alpha)) \wedge L(\beta, Y) \wedge in(z, fdef(Y)))
+            apply invoke L_recurrence for suc(\alpha), W, z
+            invoke leftward in(z, W) \leftrightarrow \exists \beta \exists Y (in(\beta, suc(\alpha)) \wedge L(\beta, Y) \wedge in(z, fdef(Y)))
+          }
+          connect in(z, W) \leftrightarrow in(z, fdef(X))
+        }
+        apply invoke axiom_of_extensionality for W, fdef(X)
+        substitute L(suc(\alpha), W) for W: fdef(X)
+      }
+    }
+  }
+}
+
+theorem L_limit \forall \lambda \forall X (limit_ordinal(\lambda) \wedge L(\lambda, X) \to \forall z (in(z, X) \leftrightarrow \exists \beta \exists Y (in(\beta, \lambda) \wedge L(\beta, Y) \wedge in(z, Y)))) {
+  any \lambda, X {
+    assume limit_ordinal(\lambda) \wedge L(\lambda, X) {
+      split limit_ordinal(\lambda) \wedge L(\lambda, X)
+      split limit_ordinal(\lambda)
+      any z {
+        assume in(z, X) {
+          apply invoke L_recurrence for \lambda, X, z
+          invoke rightward in(z, X) \leftrightarrow \exists \beta \exists Y (in(\beta, \lambda) \wedge L(\beta, Y) \wedge in(z, fdef(Y)))
+          some \beta, Y such \exists \beta \exists Y (in(\beta, \lambda) \wedge L(\beta, Y) \wedge in(z, fdef(Y))) {
+            split in(\beta, \lambda) \wedge L(\beta, Y) \wedge in(z, fdef(Y))
+            apply invoke \forall \beta (in(\beta, \lambda) \to in(suc(\beta), \lambda)) for \beta
+            apply invoke L_suc for \beta, Y
+            connect in(suc(\beta), \lambda) \wedge L(suc(\beta), fdef(Y)) \wedge in(z, fdef(Y))
+            lift for suc(\beta), fdef(Y) conclude \exists \beta \exists Y (in(\beta, \lambda) \wedge L(\beta, Y) \wedge in(z, Y))
+          }
+        }
+        assume \exists \beta \exists Y (in(\beta, \lambda) \wedge L(\beta, Y) \wedge in(z, Y)) {
+          some \beta, Y such \exists \beta \exists Y (in(\beta, \lambda) \wedge L(\beta, Y) \wedge in(z, Y)) {
+            split in(\beta, \lambda) \wedge L(\beta, Y) \wedge in(z, Y)
+            connect in(\beta, \lambda) \wedge L(\beta, Y) \wedge L(\lambda, X)
+            apply invoke L_monotone_in for \beta, \lambda, Y, X
+            apply invoke subset(Y, X) for z
+          }
+        }
+        connect in(z, X) \leftrightarrow \exists \beta \exists Y (in(\beta, \lambda) \wedge L(\beta, Y) \wedge in(z, Y))
+      }
+    }
+  }
+}
+
+theorem L_subset_V \forall \alpha \forall X \forall Y (L(\alpha, X) \wedge V(\alpha, Y) \to subset(X, Y)) {
+  any \alpha {
+    assume ordinal(\alpha) \wedge \forall \beta (in(\beta, \alpha) \to \forall X \forall Y (L(\beta, X) \wedge V(\beta, Y) \to subset(X, Y))) {
+      split ordinal(\alpha) \wedge \forall \beta (in(\beta, \alpha) \to \forall X \forall Y (L(\beta, X) \wedge V(\beta, Y) \to subset(X, Y)))
+      any X, Y {
+        assume L(\alpha, X) \wedge V(\alpha, Y) {
+          split L(\alpha, X) \wedge V(\alpha, Y)
+          any z {
+            assume in(z, X) {
+              apply invoke L_recurrence for \alpha, X, z
+              invoke rightward in(z, X) \leftrightarrow \exists \beta \exists W (in(\beta, \alpha) \wedge L(\beta, W) \wedge in(z, fdef(W)))
+              some \beta, W such \exists \beta \exists W (in(\beta, \alpha) \wedge L(\beta, W) \wedge in(z, fdef(W))) {
+                split in(\beta, \alpha) \wedge L(\beta, W) \wedge in(z, fdef(W))
+                connect ordinal(\alpha) \wedge in(\beta, \alpha)
+                apply invoke element_of_ordinal_is_ordinal for \alpha, \beta
+                apply invoke V_exists_uniquely for \beta
+                some Z such \exists! Z (V(\beta, Z)) {
+                  apply invoke \forall \beta (in(\beta, \alpha) \to \forall X \forall Y (L(\beta, X) \wedge V(\beta, Y) \to subset(X, Y))) for \beta
+                  connect L(\beta, W) \wedge V(\beta, Z)
+                  apply invoke \forall X \forall Y (L(\beta, X) \wedge V(\beta, Y) \to subset(X, Y)) for W, Z
+                  apply fdef_subset_powerset for W
+                  apply invoke subset(fdef(W), fpowerset(W)) for z
+                  apply invoke rightward fpowerset_characterization for W, z
+                  connect subset(z, W) \wedge subset(W, Z)
+                  apply invoke subset_transivity for z, W, Z
+                  connect in(\beta, \alpha) \wedge V(\beta, Z) \wedge subset(z, Z)
+                  lift for \beta, Z conclude \exists \beta \exists Z (in(\beta, \alpha) \wedge V(\beta, Z) \wedge subset(z, Z))
+                  apply invoke V_recurrence for \alpha, Y, z
+                  invoke leftward in(z, Y) \leftrightarrow \exists \beta \exists Z (in(\beta, \alpha) \wedge V(\beta, Z) \wedge subset(z, Z))
+                }
+              }
+            }
+          }
+          fold for subset conclude subset(X, Y)
+        }
+      }
+    }
+  }
+  apply invoke ordinal_induction for \lambda^P \alpha. \forall X \forall Y (L(\alpha, X) \wedge V(\alpha, Y) \to subset(X, Y))
+  any \alpha, X, Y {
+    assume L(\alpha, X) \wedge V(\alpha, Y) {
+      split L(\alpha, X) \wedge V(\alpha, Y)
+      apply invoke L_implies_ordinal for \alpha, X
+      apply invoke \forall \alpha (ordinal(\alpha) \to \forall X \forall Y (L(\alpha, X) \wedge V(\alpha, Y) \to subset(X, Y))) for \alpha
+      connect L(\alpha, X) \wedge V(\alpha, Y)
+      apply invoke \forall X \forall Y (L(\alpha, X) \wedge V(\alpha, Y) \to subset(X, Y)) for X, Y
+    }
+  }
+}
+
+definition predicate inL(x) as \exists \alpha \exists X (L(\alpha, X) \wedge in(x, X))
+
+theorem inL_is_pclosed pclosed(inL, in) {
+  any x, y {
+    assume inL(x) \wedge in(y, x) {
+      split inL(x) \wedge in(y, x)
+      expand inL(x) for inL
+      some \alpha, X such \exists \alpha \exists X (L(\alpha, X) \wedge in(x, X)) {
+        split L(\alpha, X) \wedge in(x, X)
+        apply invoke L_is_closed for \alpha, X
+        connect in(x, X) \wedge in(y, x)
+        apply invoke closed(X, in) for x, y
+        connect L(\alpha, X) \wedge in(y, X)
+        lift for \alpha, X conclude \exists \alpha \exists X (L(\alpha, X) \wedge in(y, X))
+        fold for inL conclude inL(y)
+      }
+    }
+  }
+  fold for pclosed conclude pclosed(inL, in)
+}
+
+theorem inL_implies_inV \forall x (inL(x) \to inV(x)) {
+  any x {
+    assume inL(x) {
+      expand inL(x) for inL
+      some \alpha, X such \exists \alpha \exists X (L(\alpha, X) \wedge in(x, X)) {
+        split L(\alpha, X) \wedge in(x, X)
+        apply invoke L_implies_ordinal for \alpha, X
+        apply invoke V_exists_uniquely for \alpha
+        some Y such \exists! Y (V(\alpha, Y)) {
+          connect L(\alpha, X) \wedge V(\alpha, Y)
+          apply invoke L_subset_V for \alpha, X, Y
+          apply invoke subset(X, Y) for x
+          connect V(\alpha, Y) \wedge in(x, Y)
+          lift for \alpha, Y conclude \exists \alpha \exists Y (V(\alpha, Y) \wedge in(x, Y))
+          fold for inV conclude inV(x)
+        }
+      }
+    }
+  }
+}
+
+theorem inL_implies_regular \forall x (inL(x) \to regular(x, in)) {
+  any x {
+    assume inL(x) {
+      apply invoke inL_implies_inV for x
+      apply invoke inV_implies_regular for x
+    }
+  }
+}
