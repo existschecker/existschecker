@@ -1,0 +1,419 @@
+include "zfc_axiom_infinity.proof"
+
+theorem elements_inV_implies_inV \forall x (\forall y (in(y, x) \to inV(y)) \to inV(x)) {
+  any x {
+    assume \forall y (in(y, x) \to inV(y)) {
+      assert rank_is_functional
+      apply invoke axiom_of_replacement for x, rank
+      some A such \exists A (replacement(x, rank, A)) {
+        any \alpha {
+          assume in(\alpha, A) {
+            apply invoke rightward replacement(x, rank, A) for \alpha
+            some y such \exists y (in(y, x) \wedge rank(y, \alpha)) {
+              split 2 in(y, x) \wedge rank(y, \alpha)
+              split 1 rank(y, \alpha)
+              some X such \exists X (V(\alpha, X) \wedge subset(y, X)) {
+                split 1 V(\alpha, X) \wedge subset(y, X)
+                apply invoke V_implies_ordinal for \alpha, X
+              }
+            }
+          }
+        }
+        apply invoke bigcup_of_ordinals_is_ordinal for A
+        apply invoke suc_of_ordinal_is_ordinal for fbigcup(A)
+        apply invoke V_exists_uniquely for suc(fbigcup(A))
+        some W such \exists! W (V(suc(fbigcup(A)), W)) {
+          any y {
+            assume in(y, x) {
+              apply invoke \forall y (in(y, x) \to inV(y)) for y
+              apply invoke inV_implies_rank_exists_uniquely for y
+              some \alpha such \exists! \alpha (rank(y, \alpha)) {
+                connect in(y, x) \wedge rank(y, \alpha)
+                lift for y conclude \exists y (in(y, x) \wedge rank(y, \alpha))
+                apply invoke leftward replacement(x, rank, A) for \alpha
+                split 1 rank(y, \alpha)
+                some Y such \exists Y (V(\alpha, Y) \wedge subset(y, Y)) {
+                  split V(\alpha, Y) \wedge subset(y, Y)
+                  apply invoke V_implies_ordinal for \alpha, Y
+                  any \delta {
+                    assume in(\delta, \alpha) {
+                      connect in(\delta, \alpha) \wedge in(\alpha, A)
+                      lift for \alpha conclude \exists \alpha_1 (in(\delta, \alpha_1) \wedge in(\alpha_1, A))
+                      apply invoke leftward fbigcup_characterization for A, \delta
+                    }
+                  }
+                  fold for subset conclude subset(\alpha, fbigcup(A))
+                  connect ordinal(\alpha) \wedge ordinal(fbigcup(A))
+                  apply invoke ordinal_subset_iff_in_or_equal for \alpha, fbigcup(A)
+                  invoke rightward subset(\alpha, fbigcup(A)) \leftrightarrow in(\alpha, fbigcup(A)) \vee equal(\alpha, fbigcup(A))
+                  apply invoke leftward suc_characterization for fbigcup(A), \alpha
+                  connect in(\alpha, suc(fbigcup(A))) \wedge V(\alpha, Y) \wedge subset(y, Y)
+                  lift for \alpha, Y conclude \exists \beta \exists Z (in(\beta, suc(fbigcup(A))) \wedge V(\beta, Z) \wedge subset(y, Z))
+                  apply invoke V_recurrence for suc(fbigcup(A)), W, y
+                  invoke leftward in(y, W) \leftrightarrow \exists \beta \exists Z (in(\beta, suc(fbigcup(A))) \wedge V(\beta, Z) \wedge subset(y, Z))
+                }
+              }
+            }
+          }
+          fold for subset conclude subset(x, W)
+          apply invoke V_suc for suc(fbigcup(A)), W
+          apply invoke leftward fpowerset_characterization for W, x
+          connect V(suc(suc(fbigcup(A))), fpowerset(W)) \wedge in(x, fpowerset(W))
+          lift for suc(suc(fbigcup(A))), fpowerset(W) conclude \exists \gamma \exists Z (V(\gamma, Z) \wedge in(x, Z))
+          fold for inV conclude inV(x)
+        }
+      }
+    }
+  }
+}
+
+theorem subset_of_inV_is_inV \forall x \forall y (inV(x) \wedge subset(y, x) \to inV(y)) {
+  any x, y {
+    assume inV(x) \wedge subset(y, x) {
+      split inV(x) \wedge subset(y, x)
+      assert inV_is_pclosed
+      any z {
+        assume in(z, y) {
+          apply invoke subset(y, x) for z
+          connect inV(x) \wedge in(z, x)
+          apply invoke pclosed(inV, in) for x, z
+        }
+      }
+      apply invoke elements_inV_implies_inV for y
+    }
+  }
+}
+
+theorem emptyset_inV inV(emptyset) {
+  assert emptyset_is_ordinal
+  apply invoke ordinal_inV for emptyset
+}
+
+theorem adj_inV \forall x \forall y (inV(x) \wedge inV(y) \to inV(adj(x, y))) {
+  any x, y {
+    assume inV(x) \wedge inV(y) {
+      split inV(x) \wedge inV(y)
+      assert inV_is_pclosed
+      any w {
+        assume in(w, adj(x, y)) {
+          apply invoke rightward adj.existence for x, y, w
+          divide in(w, x) \vee equal(w, y)
+            case in(w, x) {
+              connect inV(x) \wedge in(w, x)
+              apply invoke pclosed(inV, in) for x, w
+            }
+            case equal(w, y) {
+              substitute inV(y) for y: w
+            }
+        }
+      }
+      apply invoke elements_inV_implies_inV for adj(x, y)
+    }
+  }
+}
+
+theorem fbigcup_inV \forall x (inV(x) \to inV(fbigcup(x))) {
+  any x {
+    assume inV(x) {
+      assert inV_is_pclosed
+      any z {
+        assume in(z, fbigcup(x)) {
+          apply invoke rightward fbigcup_characterization for x, z
+          some w such \exists w (in(z, w) \wedge in(w, x)) {
+            split in(z, w) \wedge in(w, x)
+            connect inV(x) \wedge in(w, x)
+            apply invoke pclosed(inV, in) for x, w
+            connect inV(w) \wedge in(z, w)
+            apply invoke pclosed(inV, in) for w, z
+          }
+        }
+      }
+      apply invoke elements_inV_implies_inV for fbigcup(x)
+    }
+  }
+}
+
+theorem fpowerset_inV \forall x (inV(x) \to inV(fpowerset(x))) {
+  any x {
+    assume inV(x) {
+      any z {
+        assume in(z, fpowerset(x)) {
+          apply invoke rightward fpowerset_characterization for x, z
+          connect inV(x) \wedge subset(z, x)
+          apply invoke subset_of_inV_is_inV for x, z
+        }
+      }
+      apply invoke elements_inV_implies_inV for fpowerset(x)
+    }
+  }
+}
+
+theorem omega_inV inV(omega) {
+  any n {
+    assume in(n, omega) {
+      apply invoke rightward omega.existence for n
+      apply invoke natural_is_ordinal for n
+      apply invoke ordinal_inV for n
+    }
+  }
+  apply invoke elements_inV_implies_inV for omega
+}
+
+theorem V_satisfies_axiom_of_extensionality \forall x \forall y (inV(x) \wedge inV(y) \to (\forall z (inV(z) \to (in(z, x) \leftrightarrow in(z, y))) \to equal(x, y))) {
+  any x, y {
+    assume inV(x) \wedge inV(y) {
+      split inV(x) \wedge inV(y)
+      assert inV_is_pclosed
+      assume \forall z (inV(z) \to (in(z, x) \leftrightarrow in(z, y))) {
+        any z {
+          assume in(z, x) {
+            connect inV(x) \wedge in(z, x)
+            apply invoke pclosed(inV, in) for x, z
+            apply invoke \forall z (inV(z) \to (in(z, x) \leftrightarrow in(z, y))) for z
+            invoke rightward in(z, x) \leftrightarrow in(z, y)
+          }
+          assume in(z, y) {
+            connect inV(y) \wedge in(z, y)
+            apply invoke pclosed(inV, in) for y, z
+            apply invoke \forall z (inV(z) \to (in(z, x) \leftrightarrow in(z, y))) for z
+            invoke leftward in(z, x) \leftrightarrow in(z, y)
+          }
+          connect in(z, x) \leftrightarrow in(z, y)
+        }
+        apply invoke axiom_of_extensionality for x, y
+      }
+    }
+  }
+}
+
+theorem V_satisfies_axiom_of_emptyset \exists x (inV(x) \wedge \forall y (inV(y) \to notin(y, x))) {
+  assert emptyset_inV
+  any y {
+    assume inV(y) {
+      apply emptyset.existence for y
+    }
+  }
+  connect inV(emptyset) \wedge \forall y (inV(y) \to notin(y, emptyset))
+  lift for emptyset conclude \exists x (inV(x) \wedge \forall y (inV(y) \to notin(y, x)))
+}
+
+theorem V_satisfies_axiom_of_adjunction \forall x \forall y (inV(x) \wedge inV(y) \to \exists z (inV(z) \wedge \forall w (inV(w) \to (in(w, z) \leftrightarrow in(w, x) \vee equal(w, y))))) {
+  any x, y {
+    assume inV(x) \wedge inV(y) {
+      apply invoke adj_inV for x, y
+      any w {
+        assume inV(w) {
+          apply adj.existence for x, y, w
+        }
+      }
+      connect inV(adj(x, y)) \wedge \forall w (inV(w) \to (in(w, adj(x, y)) \leftrightarrow in(w, x) \vee equal(w, y)))
+      lift for adj(x, y) conclude \exists z (inV(z) \wedge \forall w (inV(w) \to (in(w, z) \leftrightarrow in(w, x) \vee equal(w, y))))
+    }
+  }
+}
+
+theorem V_satisfies_axiom_of_separation \forall^P \phi[1] \forall x (inV(x) \to \exists y (inV(y) \wedge \forall z (inV(z) \to (in(z, y) \leftrightarrow in(z, x) \wedge \phi(z))))) {
+  any predicate \phi[1], x {
+    assume inV(x) {
+      apply axiom_of_separation for x, \phi
+      some y such \exists y (sep(x, \phi, y)) {
+        apply invoke sep_is_subset for x, \phi, y
+        connect inV(x) \wedge subset(y, x)
+        apply invoke subset_of_inV_is_inV for x, y
+        any z {
+          assume inV(z) {
+            apply sep(x, \phi, y) for z
+          }
+        }
+        connect inV(y) \wedge \forall z (inV(z) \to (in(z, y) \leftrightarrow in(z, x) \wedge \phi(z)))
+        lift for y conclude \exists y (inV(y) \wedge \forall z (inV(z) \to (in(z, y) \leftrightarrow in(z, x) \wedge \phi(z))))
+      }
+    }
+  }
+}
+
+theorem V_satisfies_axiom_of_union \forall x (inV(x) \to \exists y (inV(y) \wedge \forall z (inV(z) \to (in(z, y) \leftrightarrow \exists w (inV(w) \wedge in(z, w) \wedge in(w, x)))))) {
+  any x {
+    assume inV(x) {
+      assert inV_is_pclosed
+      apply invoke fbigcup_inV for x
+      any z {
+        assume inV(z) {
+          assume in(z, fbigcup(x)) {
+            apply invoke rightward fbigcup_characterization for x, z
+            some w such \exists w (in(z, w) \wedge in(w, x)) {
+              split in(z, w) \wedge in(w, x)
+              connect inV(x) \wedge in(w, x)
+              apply invoke pclosed(inV, in) for x, w
+              connect inV(w) \wedge in(z, w) \wedge in(w, x)
+              lift for w conclude \exists w (inV(w) \wedge in(z, w) \wedge in(w, x))
+            }
+          }
+          assume \exists w (inV(w) \wedge in(z, w) \wedge in(w, x)) {
+            some w such \exists w (inV(w) \wedge in(z, w) \wedge in(w, x)) {
+              split inV(w) \wedge in(z, w) \wedge in(w, x)
+              connect in(z, w) \wedge in(w, x)
+              lift for w conclude \exists w (in(z, w) \wedge in(w, x))
+              apply invoke leftward fbigcup_characterization for x, z
+            }
+          }
+          connect in(z, fbigcup(x)) \leftrightarrow \exists w (inV(w) \wedge in(z, w) \wedge in(w, x))
+        }
+      }
+      connect inV(fbigcup(x)) \wedge \forall z (inV(z) \to (in(z, fbigcup(x)) \leftrightarrow \exists w (inV(w) \wedge in(z, w) \wedge in(w, x))))
+      lift for fbigcup(x) conclude \exists y (inV(y) \wedge \forall z (inV(z) \to (in(z, y) \leftrightarrow \exists w (inV(w) \wedge in(z, w) \wedge in(w, x)))))
+    }
+  }
+}
+
+theorem V_satisfies_axiom_of_replacement \forall^P \psi[2] (\forall x \forall y \forall y' (inV(x) \wedge inV(y) \wedge inV(y') \to (\psi(x, y) \wedge \psi(x, y') \to equal(y, y'))) \to \forall X (inV(X) \to \exists Y (inV(Y) \wedge \forall y (inV(y) \to (in(y, Y) \leftrightarrow \exists x (inV(x) \wedge in(x, X) \wedge \psi(x, y))))))) {
+  any predicate \psi[2] {
+    assume \forall x \forall y \forall y' (inV(x) \wedge inV(y) \wedge inV(y') \to (\psi(x, y) \wedge \psi(x, y') \to equal(y, y'))) {
+      any x, y, y' {
+        assume inV(x) \wedge inV(y) \wedge \psi(x, y) \wedge inV(x) \wedge inV(y') \wedge \psi(x, y') {
+          split inV(x) \wedge inV(y) \wedge \psi(x, y) \wedge inV(x) \wedge inV(y') \wedge \psi(x, y')
+          connect inV(x) \wedge inV(y) \wedge inV(y')
+          apply invoke \forall x \forall y \forall y' (inV(x) \wedge inV(y) \wedge inV(y') \to (\psi(x, y) \wedge \psi(x, y') \to equal(y, y'))) for x, y, y'
+          connect \psi(x, y) \wedge \psi(x, y')
+          invoke \psi(x, y) \wedge \psi(x, y') \to equal(y, y')
+        }
+      }
+      fold for functional conclude functional(\lambda^P x, y. inV(x) \wedge inV(y) \wedge \psi(x, y))
+      any X {
+        assume inV(X) {
+          apply invoke axiom_of_replacement for X, \lambda^P x, y. inV(x) \wedge inV(y) \wedge \psi(x, y)
+          some Y such \exists Y (replacement(X, \lambda^P x, y. inV(x) \wedge inV(y) \wedge \psi(x, y), Y)) {
+            any y {
+              assume in(y, Y) {
+                apply invoke rightward replacement(X, \lambda^P x, y. inV(x) \wedge inV(y) \wedge \psi(x, y), Y) for y
+                some x such \exists x (in(x, X) \wedge inV(x) \wedge inV(y) \wedge \psi(x, y)) {
+                  split 3 in(x, X) \wedge inV(x) \wedge inV(y) \wedge \psi(x, y)
+                }
+              }
+            }
+            apply invoke elements_inV_implies_inV for Y
+            any y {
+              assume inV(y) {
+                assume in(y, Y) {
+                  apply invoke rightward replacement(X, \lambda^P x, y. inV(x) \wedge inV(y) \wedge \psi(x, y), Y) for y
+                  some x such \exists x (in(x, X) \wedge inV(x) \wedge inV(y) \wedge \psi(x, y)) {
+                    split in(x, X) \wedge inV(x) \wedge inV(y) \wedge \psi(x, y)
+                    connect inV(x) \wedge in(x, X) \wedge \psi(x, y)
+                    lift for x conclude \exists x (inV(x) \wedge in(x, X) \wedge \psi(x, y))
+                  }
+                }
+                assume \exists x (inV(x) \wedge in(x, X) \wedge \psi(x, y)) {
+                  some x such \exists x (inV(x) \wedge in(x, X) \wedge \psi(x, y)) {
+                    split inV(x) \wedge in(x, X) \wedge \psi(x, y)
+                    connect in(x, X) \wedge inV(x) \wedge inV(y) \wedge \psi(x, y)
+                    lift for x conclude \exists x (in(x, X) \wedge inV(x) \wedge inV(y) \wedge \psi(x, y))
+                  }
+                  apply invoke leftward replacement(X, \lambda^P x, y. inV(x) \wedge inV(y) \wedge \psi(x, y), Y) for y
+                }
+                connect in(y, Y) \leftrightarrow \exists x (inV(x) \wedge in(x, X) \wedge \psi(x, y))
+              }
+            }
+            connect inV(Y) \wedge \forall y (inV(y) \to (in(y, Y) \leftrightarrow \exists x (inV(x) \wedge in(x, X) \wedge \psi(x, y))))
+            lift for Y conclude \exists Y (inV(Y) \wedge \forall y (inV(y) \to (in(y, Y) \leftrightarrow \exists x (inV(x) \wedge in(x, X) \wedge \psi(x, y)))))
+          }
+        }
+      }
+    }
+  }
+}
+
+theorem V_satisfies_axiom_of_powerset \forall x (inV(x) \to \exists y (inV(y) \wedge \forall z (inV(z) \to (in(z, y) \leftrightarrow \forall w (inV(w) \to (in(w, z) \to in(w, x))))))) {
+  any x {
+    assume inV(x) {
+      assert inV_is_pclosed
+      apply invoke fpowerset_inV for x
+      any z {
+        assume inV(z) {
+          assume in(z, fpowerset(x)) {
+            apply invoke rightward fpowerset_characterization for x, z
+            any w {
+              assume inV(w) {
+                assume in(w, z) {
+                  apply invoke subset(z, x) for w
+                }
+              }
+            }
+          }
+          assume \forall w (inV(w) \to (in(w, z) \to in(w, x))) {
+            any w {
+              assume in(w, z) {
+                connect inV(z) \wedge in(w, z)
+                apply invoke pclosed(inV, in) for z, w
+                apply invoke \forall w (inV(w) \to (in(w, z) \to in(w, x))) for w
+                invoke in(w, z) \to in(w, x)
+              }
+            }
+            fold for subset conclude subset(z, x)
+            apply invoke leftward fpowerset_characterization for x, z
+          }
+          connect in(z, fpowerset(x)) \leftrightarrow \forall w (inV(w) \to (in(w, z) \to in(w, x)))
+        }
+      }
+      connect inV(fpowerset(x)) \wedge \forall z (inV(z) \to (in(z, fpowerset(x)) \leftrightarrow \forall w (inV(w) \to (in(w, z) \to in(w, x)))))
+      lift for fpowerset(x) conclude \exists y (inV(y) \wedge \forall z (inV(z) \to (in(z, y) \leftrightarrow \forall w (inV(w) \to (in(w, z) \to in(w, x))))))
+    }
+  }
+}
+
+theorem V_satisfies_axiom_of_foundation \forall x (inV(x) \to (neq(x, emptyset) \to \exists y (inV(y) \wedge in(y, x) \wedge \forall z (inV(z) \to (in(z, y) \to notin(z, x)))))) {
+  any x {
+    assume inV(x) {
+      assume neq(x, emptyset) {
+        apply invoke rightward inV_iff_regular for x
+        apply invoke regular_satisfies_axiom_of_foundation for x
+        invoke neq(x, emptyset) \to \exists y (regular(y, in) \wedge in(y, x) \wedge \forall z (regular(z, in) \to (in(z, y) \to notin(z, x))))
+        some y such \exists y (regular(y, in) \wedge in(y, x) \wedge \forall z (regular(z, in) \to (in(z, y) \to notin(z, x)))) {
+          split regular(y, in) \wedge in(y, x) \wedge \forall z (regular(z, in) \to (in(z, y) \to notin(z, x)))
+          apply invoke leftward inV_iff_regular for y
+          any z {
+            assume inV(z) {
+              apply invoke rightward inV_iff_regular for z
+              apply invoke \forall z (regular(z, in) \to (in(z, y) \to notin(z, x))) for z
+            }
+          }
+          connect inV(y) \wedge in(y, x) \wedge \forall z (inV(z) \to (in(z, y) \to notin(z, x)))
+          lift for y conclude \exists y (inV(y) \wedge in(y, x) \wedge \forall z (inV(z) \to (in(z, y) \to notin(z, x))))
+        }
+      }
+    }
+  }
+}
+
+theorem V_satisfies_axiom_of_infinity \exists x (inV(x) \wedge \exists e (inV(e) \wedge in(e, x) \wedge \forall u (inV(u) \to notin(u, e))) \wedge \forall y (inV(y) \to (in(y, x) \to \exists z (inV(z) \wedge in(z, x) \wedge \forall w (inV(w) \to (in(w, z) \leftrightarrow in(w, y) \vee equal(w, y))))))) {
+  assert omega_inV
+  assert emptyset_inV
+  assert emptyset_is_natural
+  apply invoke leftward omega.existence for emptyset
+  any u {
+    assume inV(u) {
+      apply emptyset.existence for u
+    }
+  }
+  connect inV(emptyset) \wedge in(emptyset, omega) \wedge \forall u (inV(u) \to notin(u, emptyset))
+  lift for emptyset conclude \exists e (inV(e) \wedge in(e, omega) \wedge \forall u (inV(u) \to notin(u, e)))
+  any y {
+    assume inV(y) {
+      assume in(y, omega) {
+        apply invoke rightward omega.existence for y
+        apply invoke suc_of_natural_is_natural for y
+        apply invoke leftward omega.existence for suc(y)
+        apply invoke natural_is_ordinal for suc(y)
+        apply invoke ordinal_inV for suc(y)
+        any w {
+          assume inV(w) {
+            apply suc_characterization for y, w
+          }
+        }
+        connect inV(suc(y)) \wedge in(suc(y), omega) \wedge \forall w (inV(w) \to (in(w, suc(y)) \leftrightarrow in(w, y) \vee equal(w, y)))
+        lift for suc(y) conclude \exists z (inV(z) \wedge in(z, omega) \wedge \forall w (inV(w) \to (in(w, z) \leftrightarrow in(w, y) \vee equal(w, y))))
+      }
+    }
+  }
+  connect inV(omega) \wedge \exists e (inV(e) \wedge in(e, omega) \wedge \forall u (inV(u) \to notin(u, e))) \wedge \forall y (inV(y) \to (in(y, omega) \to \exists z (inV(z) \wedge in(z, omega) \wedge \forall w (inV(w) \to (in(w, z) \leftrightarrow in(w, y) \vee equal(w, y))))))
+  lift for omega conclude \exists x (inV(x) \wedge \exists e (inV(e) \wedge in(e, x) \wedge \forall u (inV(u) \to notin(u, e))) \wedge \forall y (inV(y) \to (in(y, x) \to \exists z (inV(z) \wedge in(z, x) \wedge \forall w (inV(w) \to (in(w, z) \leftrightarrow in(w, y) \vee equal(w, y)))))))
+}

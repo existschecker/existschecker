@@ -1,4 +1,4 @@
-include "zfc_axiom_infinity.proof"
+include "zfc_cumulative_model.proof"
 
 definition constant zero as emptyset tex "0"
 
