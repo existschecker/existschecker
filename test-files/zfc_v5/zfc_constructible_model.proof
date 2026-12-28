@@ -1,0 +1,2184 @@
+include "zfc_constructible.proof"
+
+theorem zero_in_omega in(zero, omega) {
+  assert zero_is_natural
+  apply invoke leftward omega.existence for zero
+}
+
+theorem one_in_omega in(one, omega) {
+  assert one_is_natural
+  apply invoke leftward omega.existence for one
+}
+
+theorem two_in_omega in(two, omega) {
+  assert one_is_natural
+  apply invoke suc_of_natural_is_natural for one
+  fold for two conclude natural(two)
+  apply invoke leftward omega.existence for two
+}
+
+theorem one_neq_zero neq(one, zero) {
+  assert zero_neq_one
+  deny equal(one, zero) {
+    substitute neq(zero, one) for one: zero
+    contradict equal(zero, zero)
+  }
+}
+
+theorem two_neq_zero neq(two, zero) {
+  assert zero_neq_two
+  deny equal(two, zero) {
+    substitute neq(zero, two) for two: zero
+    contradict equal(zero, zero)
+  }
+}
+
+theorem two_neq_one neq(two, one) {
+  assert one_neq_two
+  deny equal(two, one) {
+    substitute neq(one, two) for two: one
+    contradict equal(one, one)
+  }
+}
+
+theorem op_in_fupdate_same \forall s \forall x \forall d (in(op(x, d), fupdate(s, x, d))) {
+  any s, x, d {
+    connect equal(x, x) \wedge equal(d, d)
+    pad equal(x, x) \wedge equal(d, d) conclude (equal(x, x) \wedge equal(d, d)) \vee (neq(x, x) \wedge in(op(x, d), s))
+    apply invoke leftward op_in_fupdate for s, x, d, x, d
+  }
+}
+
+theorem op_in_fupdate_other \forall s \forall x \forall d \forall y \forall e (neq(y, x) \wedge in(op(y, e), s) \to in(op(y, e), fupdate(s, x, d))) {
+  any s, x, d, y, e {
+    assume neq(y, x) \wedge in(op(y, e), s) {
+      pad neq(y, x) \wedge in(op(y, e), s) conclude (equal(y, x) \wedge equal(e, d)) \vee (neq(y, x) \wedge in(op(y, e), s))
+      apply invoke leftward op_in_fupdate for s, x, d, y, e
+    }
+  }
+}
+
+theorem op_in_const_assignment \forall a \forall v (in(v, omega) \to in(op(v, a), ftimes(omega, singleton(a)))) {
+  any a, v {
+    assume in(v, omega) {
+      apply invoke leftward singleton_characterization for a, a
+      connect in(v, omega) \wedge in(a, singleton(a)) \wedge equal(op(v, a), op(v, a))
+      lift for v, a conclude \exists x \exists y (in(x, omega) \wedge in(y, singleton(a)) \wedge equal(op(v, a), op(x, y)))
+      apply invoke leftward ftimes_characterization for omega, singleton(a), op(v, a)
+    }
+  }
+}
+
+definition function sf_in(u, v) as op(three, op(emptyset, pair(op(zero, op(zero, u)), op(one, op(zero, v)))))
+
+definition function sf_eq(u, v) as op(four, op(op(zero, u), op(zero, v)))
+
+definition function sf_neg(\phi) as op(five, \phi)
+
+definition function sf_and(\phi, \psi) as op(six, op(\phi, \psi))
+
+definition function sf_exists(v, \phi) as op(seven, op(v, \phi))
+
+definition function sf_or(\phi, \psi) as sf_neg(sf_and(sf_neg(\phi), sf_neg(\psi)))
+
+definition function sf_imp(\phi, \psi) as sf_neg(sf_and(\phi, sf_neg(\psi)))
+
+definition function sf_forall(v, \phi) as sf_neg(sf_exists(v, sf_neg(\phi)))
+
+theorem sf_in_is_formula \forall u \forall v (in(u, omega) \wedge in(v, omega) \to in(sf_in(u, v), setlang.formula)) {
+  any u, v {
+    assume in(u, omega) \wedge in(v, omega) {
+      split in(u, omega) \wedge in(v, omega)
+      assert two_in_omega
+      assert two_neq_zero
+      expand neq(two, zero) for zero
+      connect in(two, omega) \wedge neq(two, emptyset)
+      apply invoke leftward rem.existence for omega, emptyset, two
+      assert setlang.term.existence
+      split 1 setlang.termset(setlang.term)
+      split setlang.termclosed(setlang.term)
+      apply invoke \forall x (in(x, omega) \to in(op(zero, x), setlang.term)) for u
+      apply invoke \forall x (in(x, omega) \to in(op(zero, x), setlang.term)) for v
+      connect in(op(zero, u), setlang.term) \wedge in(op(zero, v), setlang.term)
+      apply invoke pair_two_is_map for setlang.term, op(zero, u), op(zero, v)
+      apply invoke leftward singleton_characterization for emptyset, emptyset
+      apply invoke leftward singleton_characterization for op(emptyset, two), op(emptyset, two)
+      assert setlang.formula.existence
+      split 1 setlang.formulaset(setlang.formula)
+      split setlang.formulaclosed(setlang.formula)
+      connect in(two, rem(omega, emptyset)) \wedge in(emptyset, singleton(emptyset)) \wedge map(pair(op(zero, op(zero, u)), op(one, op(zero, v))), two, setlang.term) \wedge in(op(emptyset, two), singleton(op(emptyset, two)))
+      apply invoke \forall n \forall p \forall t (in(n, rem(omega, emptyset)) \wedge in(p, singleton(emptyset)) \wedge map(t, n, setlang.term) \wedge in(op(p, n), singleton(op(emptyset, two))) \to in(op(three, op(p, t)), setlang.formula)) for two, emptyset, pair(op(zero, op(zero, u)), op(one, op(zero, v)))
+      fold for sf_in conclude in(sf_in(u, v), setlang.formula)
+    }
+  }
+}
+
+theorem sf_eq_is_formula \forall u \forall v (in(u, omega) \wedge in(v, omega) \to in(sf_eq(u, v), setlang.formula)) {
+  any u, v {
+    assume in(u, omega) \wedge in(v, omega) {
+      split in(u, omega) \wedge in(v, omega)
+      assert setlang.term.existence
+      split 1 setlang.termset(setlang.term)
+      split setlang.termclosed(setlang.term)
+      apply invoke \forall x (in(x, omega) \to in(op(zero, x), setlang.term)) for u
+      apply invoke \forall x (in(x, omega) \to in(op(zero, x), setlang.term)) for v
+      assert setlang.formula.existence
+      split 1 setlang.formulaset(setlang.formula)
+      split setlang.formulaclosed(setlang.formula)
+      connect in(op(zero, u), setlang.term) \wedge in(op(zero, v), setlang.term)
+      apply invoke \forall t \forall s (in(t, setlang.term) \wedge in(s, setlang.term) \to in(op(four, op(t, s)), setlang.formula)) for op(zero, u), op(zero, v)
+      fold for sf_eq conclude in(sf_eq(u, v), setlang.formula)
+    }
+  }
+}
+
+theorem sf_neg_is_formula \forall \phi (in(\phi, setlang.formula) \to in(sf_neg(\phi), setlang.formula)) {
+  any \phi {
+    assume in(\phi, setlang.formula) {
+      assert setlang.formula.existence
+      split 1 setlang.formulaset(setlang.formula)
+      split setlang.formulaclosed(setlang.formula)
+      apply invoke \forall \phi (in(\phi, setlang.formula) \to in(op(five, \phi), setlang.formula)) for \phi
+      fold for sf_neg conclude in(sf_neg(\phi), setlang.formula)
+    }
+  }
+}
+
+theorem sf_and_is_formula \forall \phi \forall \psi (in(\phi, setlang.formula) \wedge in(\psi, setlang.formula) \to in(sf_and(\phi, \psi), setlang.formula)) {
+  any \phi, \psi {
+    assume in(\phi, setlang.formula) \wedge in(\psi, setlang.formula) {
+      assert setlang.formula.existence
+      split 1 setlang.formulaset(setlang.formula)
+      split setlang.formulaclosed(setlang.formula)
+      apply invoke \forall \phi \forall \psi (in(\phi, setlang.formula) \wedge in(\psi, setlang.formula) \to in(op(six, op(\phi, \psi)), setlang.formula)) for \phi, \psi
+      fold for sf_and conclude in(sf_and(\phi, \psi), setlang.formula)
+    }
+  }
+}
+
+theorem sf_exists_is_formula \forall v \forall \phi (in(v, omega) \wedge in(\phi, setlang.formula) \to in(sf_exists(v, \phi), setlang.formula)) {
+  any v, \phi {
+    assume in(v, omega) \wedge in(\phi, setlang.formula) {
+      assert setlang.formula.existence
+      split 1 setlang.formulaset(setlang.formula)
+      split setlang.formulaclosed(setlang.formula)
+      apply invoke \forall x \forall \phi (in(x, omega) \wedge in(\phi, setlang.formula) \to in(op(seven, op(x, \phi)), setlang.formula)) for v, \phi
+      fold for sf_exists conclude in(sf_exists(v, \phi), setlang.formula)
+    }
+  }
+}
+
+theorem sf_or_is_formula \forall \phi \forall \psi (in(\phi, setlang.formula) \wedge in(\psi, setlang.formula) \to in(sf_or(\phi, \psi), setlang.formula)) {
+  any \phi, \psi {
+    assume in(\phi, setlang.formula) \wedge in(\psi, setlang.formula) {
+      split in(\phi, setlang.formula) \wedge in(\psi, setlang.formula)
+      apply invoke sf_neg_is_formula for \phi
+      apply invoke sf_neg_is_formula for \psi
+      connect in(sf_neg(\phi), setlang.formula) \wedge in(sf_neg(\psi), setlang.formula)
+      apply invoke sf_and_is_formula for sf_neg(\phi), sf_neg(\psi)
+      apply invoke sf_neg_is_formula for sf_and(sf_neg(\phi), sf_neg(\psi))
+      fold for sf_or conclude in(sf_or(\phi, \psi), setlang.formula)
+    }
+  }
+}
+
+theorem sf_imp_is_formula \forall \phi \forall \psi (in(\phi, setlang.formula) \wedge in(\psi, setlang.formula) \to in(sf_imp(\phi, \psi), setlang.formula)) {
+  any \phi, \psi {
+    assume in(\phi, setlang.formula) \wedge in(\psi, setlang.formula) {
+      split in(\phi, setlang.formula) \wedge in(\psi, setlang.formula)
+      apply invoke sf_neg_is_formula for \psi
+      connect in(\phi, setlang.formula) \wedge in(sf_neg(\psi), setlang.formula)
+      apply invoke sf_and_is_formula for \phi, sf_neg(\psi)
+      apply invoke sf_neg_is_formula for sf_and(\phi, sf_neg(\psi))
+      fold for sf_imp conclude in(sf_imp(\phi, \psi), setlang.formula)
+    }
+  }
+}
+
+theorem sf_forall_is_formula \forall v \forall \phi (in(v, omega) \wedge in(\phi, setlang.formula) \to in(sf_forall(v, \phi), setlang.formula)) {
+  any v, \phi {
+    assume in(v, omega) \wedge in(\phi, setlang.formula) {
+      split in(v, omega) \wedge in(\phi, setlang.formula)
+      apply invoke sf_neg_is_formula for \phi
+      connect in(v, omega) \wedge in(sf_neg(\phi), setlang.formula)
+      apply invoke sf_exists_is_formula for v, sf_neg(\phi)
+      apply invoke sf_neg_is_formula for sf_exists(v, sf_neg(\phi))
+      fold for sf_forall conclude in(sf_forall(v, \phi), setlang.formula)
+    }
+  }
+}
+
+theorem sf_sat_in \forall X \forall s \forall u \forall v \forall a \forall b (epstruct(X).assignment(s) \wedge in(u, omega) \wedge in(v, omega) \wedge in(a, X) \wedge in(b, X) \wedge in(op(u, a), s) \wedge in(op(v, b), s) \to (epstruct(X).sat(s, sf_in(u, v)) \leftrightarrow in(a, b))) {
+  any X, s, u, v, a, b {
+    assume epstruct(X).assignment(s) \wedge in(u, omega) \wedge in(v, omega) \wedge in(a, X) \wedge in(b, X) \wedge in(op(u, a), s) \wedge in(op(v, b), s) {
+      split epstruct(X).assignment(s) \wedge in(u, omega) \wedge in(v, omega) \wedge in(a, X) \wedge in(b, X) \wedge in(op(u, a), s) \wedge in(op(v, b), s)
+      assert setlang.term.existence
+      split 1 setlang.termset(setlang.term)
+      split setlang.termclosed(setlang.term)
+      apply invoke \forall x (in(x, omega) \to in(op(zero, x), setlang.term)) for u
+      apply invoke \forall x (in(x, omega) \to in(op(zero, x), setlang.term)) for v
+      connect in(op(zero, u), setlang.term) \wedge in(op(zero, v), setlang.term)
+      apply invoke pair_two_is_map for setlang.term, op(zero, u), op(zero, v)
+      apply invoke leftward fmapset_characterization for two, setlang.term, pair(op(zero, op(zero, u)), op(one, op(zero, v)))
+      apply invoke leftward singleton_characterization for op(emptyset, two), op(emptyset, two)
+      apply invoke leftward singleton_characterization for op(emptyset, fep_rel(X)), op(emptyset, fep_rel(X))
+      connect epstruct(X).assignment(s) \wedge in(op(emptyset, two), singleton(op(emptyset, two))) \wedge in(pair(op(zero, op(zero, u)), op(one, op(zero, v))), fmapset(two, setlang.term)) \wedge in(op(emptyset, fep_rel(X)), singleton(op(emptyset, fep_rel(X))))
+      apply invoke sat_atom for setlang, epstruct(X), s, two, emptyset, pair(op(zero, op(zero, u)), op(one, op(zero, v))), fep_rel(X)
+      any V0 {
+        assume epstruct(X).termval(s, V0) {
+          split epstruct(X).termval(s, V0)
+          apply invoke rightward fmapset_characterization for setlang.term, X, V0
+          split 1 map(V0, setlang.term, X)
+          split fun(V0)
+          apply invoke \forall x \forall y (in(op(x, y), s) \to in(op(op(zero, x), y), V0)) for u, a
+          apply invoke \forall x \forall y (in(op(x, y), s) \to in(op(op(zero, x), y), V0)) for v, b
+          any z {
+            assume in(z, fcomp(V0, pair(op(zero, op(zero, u)), op(one, op(zero, v))))) {
+              apply invoke rightward fcomp_characterization for V0, pair(op(zero, op(zero, u)), op(one, op(zero, v))), z
+              some i, t, w such \exists i \exists t \exists w (in(op(i, t), pair(op(zero, op(zero, u)), op(one, op(zero, v)))) \wedge in(op(t, w), V0) \wedge equal(z, op(i, w))) {
+                split in(op(i, t), pair(op(zero, op(zero, u)), op(one, op(zero, v)))) \wedge in(op(t, w), V0) \wedge equal(z, op(i, w))
+                apply invoke rightward pair_characterization for op(zero, op(zero, u)), op(one, op(zero, v)), op(i, t)
+                divide equal(op(i, t), op(zero, op(zero, u))) \vee equal(op(i, t), op(one, op(zero, v)))
+                  case equal(op(i, t), op(zero, op(zero, u))) {
+                    apply invoke op_characterization for i, t, zero, op(zero, u)
+                    split equal(i, zero) \wedge equal(t, op(zero, u))
+                    substitute in(op(t, w), V0) for t: op(zero, u)
+                    connect in(op(op(zero, u), w), V0) \wedge in(op(op(zero, u), a), V0)
+                    apply invoke \forall t1 \forall w1 \forall w2 (in(op(t1, w1), V0) \wedge in(op(t1, w2), V0) \to equal(w1, w2)) for op(zero, u), w, a
+                    substitute equal(z, op(i, w)) for i: zero, w: a
+                    pad equal(z, op(zero, a)) conclude equal(z, op(zero, a)) \vee equal(z, op(one, b))
+                    apply invoke leftward pair_characterization for op(zero, a), op(one, b), z
+                  }
+                  case equal(op(i, t), op(one, op(zero, v))) {
+                    apply invoke op_characterization for i, t, one, op(zero, v)
+                    split equal(i, one) \wedge equal(t, op(zero, v))
+                    substitute in(op(t, w), V0) for t: op(zero, v)
+                    connect in(op(op(zero, v), w), V0) \wedge in(op(op(zero, v), b), V0)
+                    apply invoke \forall t1 \forall w1 \forall w2 (in(op(t1, w1), V0) \wedge in(op(t1, w2), V0) \to equal(w1, w2)) for op(zero, v), w, b
+                    substitute equal(z, op(i, w)) for i: one, w: b
+                    pad equal(z, op(one, b)) conclude equal(z, op(zero, a)) \vee equal(z, op(one, b))
+                    apply invoke leftward pair_characterization for op(zero, a), op(one, b), z
+                  }
+              }
+            }
+            assume in(z, pair(op(zero, a), op(one, b))) {
+              apply invoke rightward pair_characterization for op(zero, a), op(one, b), z
+              divide equal(z, op(zero, a)) \vee equal(z, op(one, b))
+                case equal(z, op(zero, a)) {
+                  apply pair_cor1 for op(zero, op(zero, u)), op(one, op(zero, v))
+                  connect in(op(zero, op(zero, u)), pair(op(zero, op(zero, u)), op(one, op(zero, v)))) \wedge in(op(op(zero, u), a), V0) \wedge equal(z, op(zero, a))
+                  lift for zero, op(zero, u), a conclude \exists i \exists t \exists w (in(op(i, t), pair(op(zero, op(zero, u)), op(one, op(zero, v)))) \wedge in(op(t, w), V0) \wedge equal(z, op(i, w)))
+                  apply invoke leftward fcomp_characterization for V0, pair(op(zero, op(zero, u)), op(one, op(zero, v))), z
+                }
+                case equal(z, op(one, b)) {
+                  apply pair_cor2 for op(zero, op(zero, u)), op(one, op(zero, v))
+                  connect in(op(one, op(zero, v)), pair(op(zero, op(zero, u)), op(one, op(zero, v)))) \wedge in(op(op(zero, v), b), V0) \wedge equal(z, op(one, b))
+                  lift for one, op(zero, v), b conclude \exists i \exists t \exists w (in(op(i, t), pair(op(zero, op(zero, u)), op(one, op(zero, v)))) \wedge in(op(t, w), V0) \wedge equal(z, op(i, w)))
+                  apply invoke leftward fcomp_characterization for V0, pair(op(zero, op(zero, u)), op(one, op(zero, v))), z
+                }
+            }
+            connect in(z, fcomp(V0, pair(op(zero, op(zero, u)), op(one, op(zero, v))))) \leftrightarrow in(z, pair(op(zero, a), op(one, b)))
+          }
+          apply invoke axiom_of_extensionality for fcomp(V0, pair(op(zero, op(zero, u)), op(one, op(zero, v)))), pair(op(zero, a), op(one, b))
+        }
+      }
+      assert zero_neq_one
+      assert one_neq_zero
+      assume epstruct(X).sat(s, op(three, op(emptyset, pair(op(zero, op(zero, u)), op(one, op(zero, v)))))) {
+        invoke rightward epstruct(X).sat(s, op(three, op(emptyset, pair(op(zero, op(zero, u)), op(one, op(zero, v)))))) \leftrightarrow epstruct(X).truthset_atom_cond(pair(op(zero, op(zero, u)), op(one, op(zero, v))), fep_rel(X), s)
+        some V0 such \exists V0 (epstruct(X).termval(s, V0) \wedge in(fcomp(V0, pair(op(zero, op(zero, u)), op(one, op(zero, v)))), fep_rel(X))) {
+          split epstruct(X).termval(s, V0) \wedge in(fcomp(V0, pair(op(zero, op(zero, u)), op(one, op(zero, v)))), fep_rel(X))
+          apply invoke \forall V0 (epstruct(X).termval(s, V0) \to equal(fcomp(V0, pair(op(zero, op(zero, u)), op(one, op(zero, v)))), pair(op(zero, a), op(one, b)))) for V0
+          substitute in(fcomp(V0, pair(op(zero, op(zero, u)), op(one, op(zero, v)))), fep_rel(X)) for fcomp(V0, pair(op(zero, op(zero, u)), op(one, op(zero, v)))): pair(op(zero, a), op(one, b))
+          apply invoke rightward fep_rel_characterization for X, pair(op(zero, a), op(one, b))
+          split 2 in(pair(op(zero, a), op(one, b)), fmapset(two, X)) \wedge \exists x1 \exists y1 (equal(pair(op(zero, a), op(one, b)), pair(op(zero, x1), op(one, y1))) \wedge in(x1, y1))
+          some x1, y1 such \exists x1 \exists y1 (equal(pair(op(zero, a), op(one, b)), pair(op(zero, x1), op(one, y1))) \wedge in(x1, y1)) {
+            split equal(pair(op(zero, a), op(one, b)), pair(op(zero, x1), op(one, y1))) \wedge in(x1, y1)
+            apply pair_cor1 for op(zero, a), op(one, b)
+            substitute in(op(zero, a), pair(op(zero, a), op(one, b))) for pair(op(zero, a), op(one, b)): pair(op(zero, x1), op(one, y1))
+            apply invoke rightward pair_characterization for op(zero, x1), op(one, y1), op(zero, a)
+            divide equal(op(zero, a), op(zero, x1)) \vee equal(op(zero, a), op(one, y1))
+              case equal(op(zero, a), op(zero, x1)) {
+                apply invoke op_characterization for zero, a, zero, x1
+                split 2 equal(zero, zero) \wedge equal(a, x1)
+              }
+              case equal(op(zero, a), op(one, y1)) {
+                apply invoke op_characterization for zero, a, one, y1
+                split 1 equal(zero, one) \wedge equal(a, y1)
+                contradict equal(zero, one)
+                explode equal(a, x1)
+              }
+            apply pair_cor2 for op(zero, a), op(one, b)
+            substitute in(op(one, b), pair(op(zero, a), op(one, b))) for pair(op(zero, a), op(one, b)): pair(op(zero, x1), op(one, y1))
+            apply invoke rightward pair_characterization for op(zero, x1), op(one, y1), op(one, b)
+            divide equal(op(one, b), op(zero, x1)) \vee equal(op(one, b), op(one, y1))
+              case equal(op(one, b), op(zero, x1)) {
+                apply invoke op_characterization for one, b, zero, x1
+                split 1 equal(one, zero) \wedge equal(b, x1)
+                contradict equal(one, zero)
+                explode equal(b, y1)
+              }
+              case equal(op(one, b), op(one, y1)) {
+                apply invoke op_characterization for one, b, one, y1
+                split 2 equal(one, one) \wedge equal(b, y1)
+              }
+            substitute in(x1, y1) for x1: a, y1: b
+          }
+        }
+      }
+      assume in(a, b) {
+        apply invoke termval_exists for setlang, epstruct(X), s
+        some V0 such \exists V0 (epstruct(X).termval(s, V0)) {
+          apply invoke \forall V0 (epstruct(X).termval(s, V0) \to equal(fcomp(V0, pair(op(zero, op(zero, u)), op(one, op(zero, v)))), pair(op(zero, a), op(one, b)))) for V0
+          connect in(a, X) \wedge in(b, X)
+          apply invoke pair_two_is_map for X, a, b
+          apply invoke leftward fmapset_characterization for two, X, pair(op(zero, a), op(one, b))
+          connect equal(pair(op(zero, a), op(one, b)), pair(op(zero, a), op(one, b))) \wedge in(a, b)
+          lift for a, b conclude \exists x1 \exists y1 (equal(pair(op(zero, a), op(one, b)), pair(op(zero, x1), op(one, y1))) \wedge in(x1, y1))
+          connect in(pair(op(zero, a), op(one, b)), fmapset(two, X)) \wedge \exists x1 \exists y1 (equal(pair(op(zero, a), op(one, b)), pair(op(zero, x1), op(one, y1))) \wedge in(x1, y1))
+          apply invoke leftward fep_rel_characterization for X, pair(op(zero, a), op(one, b))
+          substitute in(pair(op(zero, a), op(one, b)), fep_rel(X)) for pair(op(zero, a), op(one, b)): fcomp(V0, pair(op(zero, op(zero, u)), op(one, op(zero, v))))
+          connect epstruct(X).termval(s, V0) \wedge in(fcomp(V0, pair(op(zero, op(zero, u)), op(one, op(zero, v)))), fep_rel(X))
+          lift for V0 conclude \exists V0 (epstruct(X).termval(s, V0) \wedge in(fcomp(V0, pair(op(zero, op(zero, u)), op(one, op(zero, v)))), fep_rel(X)))
+          invoke leftward epstruct(X).sat(s, op(three, op(emptyset, pair(op(zero, op(zero, u)), op(one, op(zero, v)))))) \leftrightarrow epstruct(X).truthset_atom_cond(pair(op(zero, op(zero, u)), op(one, op(zero, v))), fep_rel(X), s)
+        }
+      }
+      connect epstruct(X).sat(s, op(three, op(emptyset, pair(op(zero, op(zero, u)), op(one, op(zero, v)))))) \leftrightarrow in(a, b)
+      fold for sf_in conclude epstruct(X).sat(s, sf_in(u, v)) \leftrightarrow in(a, b)
+    }
+  }
+}
+
+theorem sf_sat_eq \forall X \forall s \forall u \forall v \forall a \forall b (epstruct(X).assignment(s) \wedge in(u, omega) \wedge in(v, omega) \wedge in(a, X) \wedge in(b, X) \wedge in(op(u, a), s) \wedge in(op(v, b), s) \to (epstruct(X).sat(s, sf_eq(u, v)) \leftrightarrow equal(a, b))) {
+  any X, s, u, v, a, b {
+    assume epstruct(X).assignment(s) \wedge in(u, omega) \wedge in(v, omega) \wedge in(a, X) \wedge in(b, X) \wedge in(op(u, a), s) \wedge in(op(v, b), s) {
+      split epstruct(X).assignment(s) \wedge in(u, omega) \wedge in(v, omega) \wedge in(a, X) \wedge in(b, X) \wedge in(op(u, a), s) \wedge in(op(v, b), s)
+      assert setlang.term.existence
+      split 1 setlang.termset(setlang.term)
+      split setlang.termclosed(setlang.term)
+      apply invoke \forall x (in(x, omega) \to in(op(zero, x), setlang.term)) for u
+      apply invoke \forall x (in(x, omega) \to in(op(zero, x), setlang.term)) for v
+      connect epstruct(X).assignment(s) \wedge in(op(zero, u), setlang.term) \wedge in(op(zero, v), setlang.term)
+      apply invoke sat_eq for setlang, epstruct(X), s, op(zero, u), op(zero, v)
+      assume epstruct(X).sat(s, op(four, op(op(zero, u), op(zero, v)))) {
+        invoke rightward epstruct(X).sat(s, op(four, op(op(zero, u), op(zero, v)))) \leftrightarrow epstruct(X).truthset_eq_cond(op(zero, u), op(zero, v), s)
+        some V0, d such \exists V0 \exists d (epstruct(X).termval(s, V0) \wedge in(op(op(zero, u), d), V0) \wedge in(op(op(zero, v), d), V0)) {
+          split epstruct(X).termval(s, V0) \wedge in(op(op(zero, u), d), V0) \wedge in(op(op(zero, v), d), V0)
+          split epstruct(X).termval(s, V0)
+          apply invoke rightward fmapset_characterization for setlang.term, X, V0
+          split 1 map(V0, setlang.term, X)
+          split fun(V0)
+          apply invoke \forall x \forall y (in(op(x, y), s) \to in(op(op(zero, x), y), V0)) for u, a
+          apply invoke \forall x \forall y (in(op(x, y), s) \to in(op(op(zero, x), y), V0)) for v, b
+          connect in(op(op(zero, u), a), V0) \wedge in(op(op(zero, u), d), V0)
+          apply invoke \forall t1 \forall w1 \forall w2 (in(op(t1, w1), V0) \wedge in(op(t1, w2), V0) \to equal(w1, w2)) for op(zero, u), a, d
+          connect in(op(op(zero, v), b), V0) \wedge in(op(op(zero, v), d), V0)
+          apply invoke \forall t1 \forall w1 \forall w2 (in(op(t1, w1), V0) \wedge in(op(t1, w2), V0) \to equal(w1, w2)) for op(zero, v), b, d
+          substitute equal(a, d) for d: b
+        }
+      }
+      assume equal(a, b) {
+        apply invoke termval_exists for setlang, epstruct(X), s
+        some V0 such \exists V0 (epstruct(X).termval(s, V0)) {
+          split epstruct(X).termval(s, V0)
+          apply invoke \forall x \forall y (in(op(x, y), s) \to in(op(op(zero, x), y), V0)) for u, a
+          apply invoke \forall x \forall y (in(op(x, y), s) \to in(op(op(zero, x), y), V0)) for v, b
+          substitute in(op(op(zero, v), b), V0) for b: a
+          connect epstruct(X).termval(s, V0) \wedge in(op(op(zero, u), a), V0) \wedge in(op(op(zero, v), a), V0)
+          lift for V0, a conclude \exists V0 \exists d (epstruct(X).termval(s, V0) \wedge in(op(op(zero, u), d), V0) \wedge in(op(op(zero, v), d), V0))
+          invoke leftward epstruct(X).sat(s, op(four, op(op(zero, u), op(zero, v)))) \leftrightarrow epstruct(X).truthset_eq_cond(op(zero, u), op(zero, v), s)
+        }
+      }
+      connect epstruct(X).sat(s, op(four, op(op(zero, u), op(zero, v)))) \leftrightarrow equal(a, b)
+      fold for sf_eq conclude epstruct(X).sat(s, sf_eq(u, v)) \leftrightarrow equal(a, b)
+    }
+  }
+}
+
+theorem sf_sat_neg \forall X \forall s \forall \phi (epstruct(X).assignment(s) \wedge in(\phi, setlang.formula) \to (epstruct(X).sat(s, sf_neg(\phi)) \leftrightarrow \neg(epstruct(X).sat(s, \phi)))) {
+  any X, s, \phi {
+    assume epstruct(X).assignment(s) \wedge in(\phi, setlang.formula) {
+      apply invoke sat_neg for setlang, epstruct(X), s, \phi
+      fold for sf_neg conclude epstruct(X).sat(s, sf_neg(\phi)) \leftrightarrow \neg(epstruct(X).sat(s, \phi))
+    }
+  }
+}
+
+theorem sf_sat_and \forall X \forall s \forall \phi \forall \psi (epstruct(X).assignment(s) \wedge in(\phi, setlang.formula) \wedge in(\psi, setlang.formula) \to (epstruct(X).sat(s, sf_and(\phi, \psi)) \leftrightarrow epstruct(X).sat(s, \phi) \wedge epstruct(X).sat(s, \psi))) {
+  any X, s, \phi, \psi {
+    assume epstruct(X).assignment(s) \wedge in(\phi, setlang.formula) \wedge in(\psi, setlang.formula) {
+      apply invoke sat_and for setlang, epstruct(X), s, \phi, \psi
+      fold for sf_and conclude epstruct(X).sat(s, sf_and(\phi, \psi)) \leftrightarrow epstruct(X).sat(s, \phi) \wedge epstruct(X).sat(s, \psi)
+    }
+  }
+}
+
+theorem sf_sat_exists \forall X \forall s \forall v \forall \phi (epstruct(X).assignment(s) \wedge in(v, omega) \wedge in(\phi, setlang.formula) \to (epstruct(X).sat(s, sf_exists(v, \phi)) \leftrightarrow \exists d (in(d, X) \wedge epstruct(X).sat(fupdate(s, v, d), \phi)))) {
+  any X, s, v, \phi {
+    assume epstruct(X).assignment(s) \wedge in(v, omega) \wedge in(\phi, setlang.formula) {
+      apply invoke sat_exists for setlang, epstruct(X), s, v, \phi
+      fold for sf_exists conclude epstruct(X).sat(s, sf_exists(v, \phi)) \leftrightarrow \exists d (in(d, X) \wedge epstruct(X).sat(fupdate(s, v, d), \phi))
+    }
+  }
+}
+
+theorem sf_sat_or \forall X \forall s \forall \phi \forall \psi (epstruct(X).assignment(s) \wedge in(\phi, setlang.formula) \wedge in(\psi, setlang.formula) \to (epstruct(X).sat(s, sf_or(\phi, \psi)) \leftrightarrow epstruct(X).sat(s, \phi) \vee epstruct(X).sat(s, \psi))) {
+  any X, s, \phi, \psi {
+    assume epstruct(X).assignment(s) \wedge in(\phi, setlang.formula) \wedge in(\psi, setlang.formula) {
+      split epstruct(X).assignment(s) \wedge in(\phi, setlang.formula) \wedge in(\psi, setlang.formula)
+      apply invoke sf_neg_is_formula for \phi
+      apply invoke sf_neg_is_formula for \psi
+      connect in(sf_neg(\phi), setlang.formula) \wedge in(sf_neg(\psi), setlang.formula)
+      apply invoke sf_and_is_formula for sf_neg(\phi), sf_neg(\psi)
+      connect epstruct(X).assignment(s) \wedge in(\phi, setlang.formula)
+      apply invoke sf_sat_neg for X, s, \phi
+      connect epstruct(X).assignment(s) \wedge in(\psi, setlang.formula)
+      apply invoke sf_sat_neg for X, s, \psi
+      connect epstruct(X).assignment(s) \wedge in(sf_neg(\phi), setlang.formula) \wedge in(sf_neg(\psi), setlang.formula)
+      apply invoke sf_sat_and for X, s, sf_neg(\phi), sf_neg(\psi)
+      connect epstruct(X).assignment(s) \wedge in(sf_and(sf_neg(\phi), sf_neg(\psi)), setlang.formula)
+      apply invoke sf_sat_neg for X, s, sf_and(sf_neg(\phi), sf_neg(\psi))
+      assume epstruct(X).sat(s, sf_neg(sf_and(sf_neg(\phi), sf_neg(\psi)))) {
+        invoke rightward epstruct(X).sat(s, sf_neg(sf_and(sf_neg(\phi), sf_neg(\psi)))) \leftrightarrow \neg(epstruct(X).sat(s, sf_and(sf_neg(\phi), sf_neg(\psi))))
+        apply law_of_excluded_middle for \lambda^P. epstruct(X).sat(s, \phi)
+        divide epstruct(X).sat(s, \phi) \vee \neg(epstruct(X).sat(s, \phi))
+          case epstruct(X).sat(s, \phi) {
+            pad epstruct(X).sat(s, \phi) conclude epstruct(X).sat(s, \phi) \vee epstruct(X).sat(s, \psi)
+          }
+          case \neg(epstruct(X).sat(s, \phi)) {
+            apply law_of_excluded_middle for \lambda^P. epstruct(X).sat(s, \psi)
+            divide epstruct(X).sat(s, \psi) \vee \neg(epstruct(X).sat(s, \psi))
+              case epstruct(X).sat(s, \psi) {
+                pad epstruct(X).sat(s, \psi) conclude epstruct(X).sat(s, \phi) \vee epstruct(X).sat(s, \psi)
+              }
+              case \neg(epstruct(X).sat(s, \psi)) {
+                invoke leftward epstruct(X).sat(s, sf_neg(\phi)) \leftrightarrow \neg(epstruct(X).sat(s, \phi))
+                invoke leftward epstruct(X).sat(s, sf_neg(\psi)) \leftrightarrow \neg(epstruct(X).sat(s, \psi))
+                connect epstruct(X).sat(s, sf_neg(\phi)) \wedge epstruct(X).sat(s, sf_neg(\psi))
+                invoke leftward epstruct(X).sat(s, sf_and(sf_neg(\phi), sf_neg(\psi))) \leftrightarrow epstruct(X).sat(s, sf_neg(\phi)) \wedge epstruct(X).sat(s, sf_neg(\psi))
+                contradict epstruct(X).sat(s, sf_and(sf_neg(\phi), sf_neg(\psi)))
+                explode epstruct(X).sat(s, \phi) \vee epstruct(X).sat(s, \psi)
+              }
+          }
+      }
+      assume epstruct(X).sat(s, \phi) \vee epstruct(X).sat(s, \psi) {
+        deny epstruct(X).sat(s, sf_and(sf_neg(\phi), sf_neg(\psi))) {
+          invoke rightward epstruct(X).sat(s, sf_and(sf_neg(\phi), sf_neg(\psi))) \leftrightarrow epstruct(X).sat(s, sf_neg(\phi)) \wedge epstruct(X).sat(s, sf_neg(\psi))
+          split epstruct(X).sat(s, sf_neg(\phi)) \wedge epstruct(X).sat(s, sf_neg(\psi))
+          invoke rightward epstruct(X).sat(s, sf_neg(\phi)) \leftrightarrow \neg(epstruct(X).sat(s, \phi))
+          invoke rightward epstruct(X).sat(s, sf_neg(\psi)) \leftrightarrow \neg(epstruct(X).sat(s, \psi))
+          divide epstruct(X).sat(s, \phi) \vee epstruct(X).sat(s, \psi)
+            case epstruct(X).sat(s, \phi) {
+              contradict epstruct(X).sat(s, \phi)
+            }
+            case epstruct(X).sat(s, \psi) {
+              contradict epstruct(X).sat(s, \psi)
+            }
+        }
+        invoke leftward epstruct(X).sat(s, sf_neg(sf_and(sf_neg(\phi), sf_neg(\psi)))) \leftrightarrow \neg(epstruct(X).sat(s, sf_and(sf_neg(\phi), sf_neg(\psi))))
+      }
+      connect epstruct(X).sat(s, sf_neg(sf_and(sf_neg(\phi), sf_neg(\psi)))) \leftrightarrow epstruct(X).sat(s, \phi) \vee epstruct(X).sat(s, \psi)
+      fold for sf_or conclude epstruct(X).sat(s, sf_or(\phi, \psi)) \leftrightarrow epstruct(X).sat(s, \phi) \vee epstruct(X).sat(s, \psi)
+    }
+  }
+}
+
+theorem sf_sat_imp \forall X \forall s \forall \phi \forall \psi (epstruct(X).assignment(s) \wedge in(\phi, setlang.formula) \wedge in(\psi, setlang.formula) \to (epstruct(X).sat(s, sf_imp(\phi, \psi)) \leftrightarrow (epstruct(X).sat(s, \phi) \to epstruct(X).sat(s, \psi)))) {
+  any X, s, \phi, \psi {
+    assume epstruct(X).assignment(s) \wedge in(\phi, setlang.formula) \wedge in(\psi, setlang.formula) {
+      split epstruct(X).assignment(s) \wedge in(\phi, setlang.formula) \wedge in(\psi, setlang.formula)
+      apply invoke sf_neg_is_formula for \psi
+      connect in(\phi, setlang.formula) \wedge in(sf_neg(\psi), setlang.formula)
+      apply invoke sf_and_is_formula for \phi, sf_neg(\psi)
+      connect epstruct(X).assignment(s) \wedge in(\psi, setlang.formula)
+      apply invoke sf_sat_neg for X, s, \psi
+      connect epstruct(X).assignment(s) \wedge in(\phi, setlang.formula) \wedge in(sf_neg(\psi), setlang.formula)
+      apply invoke sf_sat_and for X, s, \phi, sf_neg(\psi)
+      connect epstruct(X).assignment(s) \wedge in(sf_and(\phi, sf_neg(\psi)), setlang.formula)
+      apply invoke sf_sat_neg for X, s, sf_and(\phi, sf_neg(\psi))
+      assume epstruct(X).sat(s, sf_neg(sf_and(\phi, sf_neg(\psi)))) {
+        invoke rightward epstruct(X).sat(s, sf_neg(sf_and(\phi, sf_neg(\psi)))) \leftrightarrow \neg(epstruct(X).sat(s, sf_and(\phi, sf_neg(\psi))))
+        assume epstruct(X).sat(s, \phi) {
+          apply law_of_excluded_middle for \lambda^P. epstruct(X).sat(s, \psi)
+          divide epstruct(X).sat(s, \psi) \vee \neg(epstruct(X).sat(s, \psi))
+            case epstruct(X).sat(s, \psi) {}
+            case \neg(epstruct(X).sat(s, \psi)) {
+              invoke leftward epstruct(X).sat(s, sf_neg(\psi)) \leftrightarrow \neg(epstruct(X).sat(s, \psi))
+              connect epstruct(X).sat(s, \phi) \wedge epstruct(X).sat(s, sf_neg(\psi))
+              invoke leftward epstruct(X).sat(s, sf_and(\phi, sf_neg(\psi))) \leftrightarrow epstruct(X).sat(s, \phi) \wedge epstruct(X).sat(s, sf_neg(\psi))
+              contradict epstruct(X).sat(s, sf_and(\phi, sf_neg(\psi)))
+              explode epstruct(X).sat(s, \psi)
+            }
+        }
+      }
+      assume epstruct(X).sat(s, \phi) \to epstruct(X).sat(s, \psi) {
+        deny epstruct(X).sat(s, sf_and(\phi, sf_neg(\psi))) {
+          invoke rightward epstruct(X).sat(s, sf_and(\phi, sf_neg(\psi))) \leftrightarrow epstruct(X).sat(s, \phi) \wedge epstruct(X).sat(s, sf_neg(\psi))
+          split epstruct(X).sat(s, \phi) \wedge epstruct(X).sat(s, sf_neg(\psi))
+          invoke epstruct(X).sat(s, \phi) \to epstruct(X).sat(s, \psi)
+          invoke rightward epstruct(X).sat(s, sf_neg(\psi)) \leftrightarrow \neg(epstruct(X).sat(s, \psi))
+          contradict epstruct(X).sat(s, \psi)
+        }
+        invoke leftward epstruct(X).sat(s, sf_neg(sf_and(\phi, sf_neg(\psi)))) \leftrightarrow \neg(epstruct(X).sat(s, sf_and(\phi, sf_neg(\psi))))
+      }
+      connect epstruct(X).sat(s, sf_neg(sf_and(\phi, sf_neg(\psi)))) \leftrightarrow (epstruct(X).sat(s, \phi) \to epstruct(X).sat(s, \psi))
+      fold for sf_imp conclude epstruct(X).sat(s, sf_imp(\phi, \psi)) \leftrightarrow (epstruct(X).sat(s, \phi) \to epstruct(X).sat(s, \psi))
+    }
+  }
+}
+
+theorem sf_sat_forall \forall X \forall s \forall v \forall \phi (epstruct(X).assignment(s) \wedge in(v, omega) \wedge in(\phi, setlang.formula) \to (epstruct(X).sat(s, sf_forall(v, \phi)) \leftrightarrow \forall d (in(d, X) \to epstruct(X).sat(fupdate(s, v, d), \phi)))) {
+  any X, s, v, \phi {
+    assume epstruct(X).assignment(s) \wedge in(v, omega) \wedge in(\phi, setlang.formula) {
+      split epstruct(X).assignment(s) \wedge in(v, omega) \wedge in(\phi, setlang.formula)
+      apply invoke sf_neg_is_formula for \phi
+      connect in(v, omega) \wedge in(sf_neg(\phi), setlang.formula)
+      apply invoke sf_exists_is_formula for v, sf_neg(\phi)
+      connect epstruct(X).assignment(s) \wedge in(v, omega) \wedge in(sf_neg(\phi), setlang.formula)
+      apply invoke sf_sat_exists for X, s, v, sf_neg(\phi)
+      connect epstruct(X).assignment(s) \wedge in(sf_exists(v, sf_neg(\phi)), setlang.formula)
+      apply invoke sf_sat_neg for X, s, sf_exists(v, sf_neg(\phi))
+      assume epstruct(X).sat(s, sf_neg(sf_exists(v, sf_neg(\phi)))) {
+        invoke rightward epstruct(X).sat(s, sf_neg(sf_exists(v, sf_neg(\phi)))) \leftrightarrow \neg(epstruct(X).sat(s, sf_exists(v, sf_neg(\phi))))
+        any d {
+          assume in(d, X) {
+            connect epstruct(X).assignment(s) \wedge in(v, omega) \wedge in(d, X)
+            apply invoke fupdate_preserves_assignment for setlang, epstruct(X), s, v, d
+            connect epstruct(X).assignment(fupdate(s, v, d)) \wedge in(\phi, setlang.formula)
+            apply invoke sf_sat_neg for X, fupdate(s, v, d), \phi
+            apply law_of_excluded_middle for \lambda^P. epstruct(X).sat(fupdate(s, v, d), \phi)
+            divide epstruct(X).sat(fupdate(s, v, d), \phi) \vee \neg(epstruct(X).sat(fupdate(s, v, d), \phi))
+              case epstruct(X).sat(fupdate(s, v, d), \phi) {}
+              case \neg(epstruct(X).sat(fupdate(s, v, d), \phi)) {
+                invoke leftward epstruct(X).sat(fupdate(s, v, d), sf_neg(\phi)) \leftrightarrow \neg(epstruct(X).sat(fupdate(s, v, d), \phi))
+                connect in(d, X) \wedge epstruct(X).sat(fupdate(s, v, d), sf_neg(\phi))
+                lift for d conclude \exists d' (in(d', X) \wedge epstruct(X).sat(fupdate(s, v, d'), sf_neg(\phi)))
+                invoke leftward epstruct(X).sat(s, sf_exists(v, sf_neg(\phi))) \leftrightarrow \exists d' (in(d', X) \wedge epstruct(X).sat(fupdate(s, v, d'), sf_neg(\phi)))
+                contradict epstruct(X).sat(s, sf_exists(v, sf_neg(\phi)))
+                explode epstruct(X).sat(fupdate(s, v, d), \phi)
+              }
+          }
+        }
+      }
+      assume \forall d (in(d, X) \to epstruct(X).sat(fupdate(s, v, d), \phi)) {
+        deny epstruct(X).sat(s, sf_exists(v, sf_neg(\phi))) {
+          invoke rightward epstruct(X).sat(s, sf_exists(v, sf_neg(\phi))) \leftrightarrow \exists d (in(d, X) \wedge epstruct(X).sat(fupdate(s, v, d), sf_neg(\phi)))
+          some d such \exists d (in(d, X) \wedge epstruct(X).sat(fupdate(s, v, d), sf_neg(\phi))) {
+            split in(d, X) \wedge epstruct(X).sat(fupdate(s, v, d), sf_neg(\phi))
+            apply invoke \forall d (in(d, X) \to epstruct(X).sat(fupdate(s, v, d), \phi)) for d
+            connect epstruct(X).assignment(s) \wedge in(v, omega) \wedge in(d, X)
+            apply invoke fupdate_preserves_assignment for setlang, epstruct(X), s, v, d
+            connect epstruct(X).assignment(fupdate(s, v, d)) \wedge in(\phi, setlang.formula)
+            apply invoke sf_sat_neg for X, fupdate(s, v, d), \phi
+            invoke rightward epstruct(X).sat(fupdate(s, v, d), sf_neg(\phi)) \leftrightarrow \neg(epstruct(X).sat(fupdate(s, v, d), \phi))
+            contradict epstruct(X).sat(fupdate(s, v, d), \phi)
+          }
+        }
+        invoke leftward epstruct(X).sat(s, sf_neg(sf_exists(v, sf_neg(\phi)))) \leftrightarrow \neg(epstruct(X).sat(s, sf_exists(v, sf_neg(\phi))))
+      }
+      connect epstruct(X).sat(s, sf_neg(sf_exists(v, sf_neg(\phi)))) \leftrightarrow \forall d (in(d, X) \to epstruct(X).sat(fupdate(s, v, d), \phi))
+      fold for sf_forall conclude epstruct(X).sat(s, sf_forall(v, \phi)) \leftrightarrow \forall d (in(d, X) \to epstruct(X).sat(fupdate(s, v, d), \phi))
+    }
+  }
+}
+
+theorem emptyset_inL inL(emptyset) {
+  assert L_emptyset
+  apply invoke L_suc for emptyset, emptyset
+  any z {
+    assume in(z, emptyset) {
+      apply emptyset.existence for z
+      contradict in(z, emptyset)
+      explode in(z, emptyset)
+    }
+  }
+  fold for subset conclude subset(emptyset, emptyset)
+  apply invoke leftward fpowerset_characterization for emptyset, emptyset
+  pad equal(emptyset, emptyset) conclude equal(emptyset, emptyset) \vee \exists s \exists \phi \exists v (in(s, fmapset(omega, emptyset)) \wedge in(\phi, setlang.formula) \wedge in(v, omega) \wedge sep(emptyset, \lambda^P x. epstruct(emptyset).sat(fupdate(s, v, x), \phi), emptyset))
+  fold for def_member conclude def_member(emptyset, emptyset)
+  connect in(emptyset, fpowerset(emptyset)) \wedge def_member(emptyset, emptyset)
+  apply invoke leftward fdef_characterization for emptyset, emptyset
+  connect L(suc(emptyset), fdef(emptyset)) \wedge in(emptyset, fdef(emptyset))
+  lift for suc(emptyset), fdef(emptyset) conclude \exists \alpha \exists X (L(\alpha, X) \wedge in(emptyset, X))
+  fold for inL conclude inL(emptyset)
+}
+
+theorem pair_in_same_L \forall x \forall y (inL(x) \wedge inL(y) \to \exists \alpha \exists X (L(\alpha, X) \wedge in(x, X) \wedge in(y, X))) {
+  any x, y {
+    assume inL(x) \wedge inL(y) {
+      split inL(x) \wedge inL(y)
+      expand inL(x) for inL
+      expand inL(y) for inL
+      some \alpha, X such \exists \alpha \exists X (L(\alpha, X) \wedge in(x, X)) {
+        split L(\alpha, X) \wedge in(x, X)
+        apply invoke L_implies_ordinal for \alpha, X
+        some \beta, Y such \exists \beta \exists Y (L(\beta, Y) \wedge in(y, Y)) {
+          split L(\beta, Y) \wedge in(y, Y)
+          apply invoke L_implies_ordinal for \beta, Y
+          connect ordinal(\alpha) \wedge ordinal(\beta)
+          apply invoke ordinals_trichotomy_in for \alpha, \beta
+          divide in(\alpha, \beta) \vee equal(\alpha, \beta) \vee in(\beta, \alpha)
+            case in(\alpha, \beta) {
+              connect in(\alpha, \beta) \wedge L(\alpha, X) \wedge L(\beta, Y)
+              apply invoke L_monotone_in for \alpha, \beta, X, Y
+              apply invoke subset(X, Y) for x
+              connect L(\beta, Y) \wedge in(x, Y) \wedge in(y, Y)
+              lift for \beta, Y conclude \exists \gamma \exists Z (L(\gamma, Z) \wedge in(x, Z) \wedge in(y, Z))
+            }
+            case equal(\alpha, \beta) {
+              substitute L(\beta, Y) for \beta: \alpha
+              connect L(\alpha, X) \wedge L(\alpha, Y)
+              apply invoke L_is_unique for \alpha, X, Y
+              substitute in(y, Y) for Y: X
+              connect L(\alpha, X) \wedge in(x, X) \wedge in(y, X)
+              lift for \alpha, X conclude \exists \gamma \exists Z (L(\gamma, Z) \wedge in(x, Z) \wedge in(y, Z))
+            }
+            case in(\beta, \alpha) {
+              connect in(\beta, \alpha) \wedge L(\beta, Y) \wedge L(\alpha, X)
+              apply invoke L_monotone_in for \beta, \alpha, Y, X
+              apply invoke subset(Y, X) for y
+              connect L(\alpha, X) \wedge in(x, X) \wedge in(y, X)
+              lift for \alpha, X conclude \exists \gamma \exists Z (L(\gamma, Z) \wedge in(x, Z) \wedge in(y, Z))
+            }
+        }
+      }
+    }
+  }
+}
+
+theorem adj_inL \forall x \forall y (inL(x) \wedge inL(y) \to inL(adj(x, y))) {
+  any x, y {
+    assume inL(x) \wedge inL(y) {
+      apply invoke pair_in_same_L for x, y
+      some \alpha, X such \exists \alpha \exists X (L(\alpha, X) \wedge in(x, X) \wedge in(y, X)) {
+        split L(\alpha, X) \wedge in(x, X) \wedge in(y, X)
+        apply invoke L_is_closed for \alpha, X
+        any w {
+          assume in(w, adj(x, y)) {
+            apply invoke rightward adj.existence for x, y, w
+            divide in(w, x) \vee equal(w, y)
+              case in(w, x) {
+                connect in(x, X) \wedge in(w, x)
+                apply invoke closed(X, in) for x, w
+              }
+              case equal(w, y) {
+                substitute in(y, X) for y: w
+              }
+          }
+        }
+        fold for subset conclude subset(adj(x, y), X)
+        apply invoke leftward fpowerset_characterization for X, adj(x, y)
+        assert zero_in_omega
+        assert one_in_omega
+        assert two_in_omega
+        assert one_neq_zero
+        assert one_neq_two
+        assert two_neq_zero
+        connect in(zero, omega) \wedge in(one, omega)
+        apply invoke sf_in_is_formula for zero, one
+        connect in(zero, omega) \wedge in(two, omega)
+        apply invoke sf_eq_is_formula for zero, two
+        connect in(sf_in(zero, one), setlang.formula) \wedge in(sf_eq(zero, two), setlang.formula)
+        apply invoke sf_or_is_formula for sf_in(zero, one), sf_eq(zero, two)
+        apply invoke const_assignment_is_map for X, x
+        apply invoke leftward fmapset_characterization for omega, X, ftimes(omega, singleton(x))
+        connect epstruct(X).assignment(ftimes(omega, singleton(x))) \wedge in(two, omega) \wedge in(y, X)
+        apply invoke fupdate_preserves_assignment for setlang, epstruct(X), ftimes(omega, singleton(x)), two, y
+        apply invoke op_in_const_assignment for x, one
+        connect neq(one, two) \wedge in(op(one, x), ftimes(omega, singleton(x)))
+        apply invoke op_in_fupdate_other for ftimes(omega, singleton(x)), two, y, one, x
+        apply op_in_fupdate_same for ftimes(omega, singleton(x)), two, y
+        any w {
+          assume in(w, adj(x, y)) {
+            apply invoke subset(adj(x, y), X) for w
+            apply invoke rightward adj.existence for x, y, w
+            connect epstruct(X).assignment(fupdate(ftimes(omega, singleton(x)), two, y)) \wedge in(zero, omega) \wedge in(w, X)
+            apply invoke fupdate_preserves_assignment for setlang, epstruct(X), fupdate(ftimes(omega, singleton(x)), two, y), zero, w
+            apply op_in_fupdate_same for fupdate(ftimes(omega, singleton(x)), two, y), zero, w
+            connect neq(one, zero) \wedge in(op(one, x), fupdate(ftimes(omega, singleton(x)), two, y))
+            apply invoke op_in_fupdate_other for fupdate(ftimes(omega, singleton(x)), two, y), zero, w, one, x
+            connect neq(two, zero) \wedge in(op(two, y), fupdate(ftimes(omega, singleton(x)), two, y))
+            apply invoke op_in_fupdate_other for fupdate(ftimes(omega, singleton(x)), two, y), zero, w, two, y
+            connect epstruct(X).assignment(fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w)) \wedge in(zero, omega) \wedge in(one, omega) \wedge in(w, X) \wedge in(x, X) \wedge in(op(zero, w), fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w)) \wedge in(op(one, x), fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w))
+            apply invoke sf_sat_in for X, fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w), zero, one, w, x
+            connect epstruct(X).assignment(fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w)) \wedge in(zero, omega) \wedge in(two, omega) \wedge in(w, X) \wedge in(y, X) \wedge in(op(zero, w), fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w)) \wedge in(op(two, y), fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w))
+            apply invoke sf_sat_eq for X, fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w), zero, two, w, y
+            connect epstruct(X).assignment(fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w)) \wedge in(sf_in(zero, one), setlang.formula) \wedge in(sf_eq(zero, two), setlang.formula)
+            apply invoke sf_sat_or for X, fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w), sf_in(zero, one), sf_eq(zero, two)
+            divide in(w, x) \vee equal(w, y)
+              case in(w, x) {
+                invoke leftward epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w), sf_in(zero, one)) \leftrightarrow in(w, x)
+                pad epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w), sf_in(zero, one)) conclude epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w), sf_in(zero, one)) \vee epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w), sf_eq(zero, two))
+              }
+              case equal(w, y) {
+                invoke leftward epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w), sf_eq(zero, two)) \leftrightarrow equal(w, y)
+                pad epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w), sf_eq(zero, two)) conclude epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w), sf_in(zero, one)) \vee epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w), sf_eq(zero, two))
+              }
+            invoke leftward epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w), sf_or(sf_in(zero, one), sf_eq(zero, two))) \leftrightarrow epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w), sf_in(zero, one)) \vee epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w), sf_eq(zero, two))
+            connect in(w, X) \wedge epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w), sf_or(sf_in(zero, one), sf_eq(zero, two)))
+          }
+          assume in(w, X) \wedge epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w), sf_or(sf_in(zero, one), sf_eq(zero, two))) {
+            split in(w, X) \wedge epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w), sf_or(sf_in(zero, one), sf_eq(zero, two)))
+            connect epstruct(X).assignment(fupdate(ftimes(omega, singleton(x)), two, y)) \wedge in(zero, omega) \wedge in(w, X)
+            apply invoke fupdate_preserves_assignment for setlang, epstruct(X), fupdate(ftimes(omega, singleton(x)), two, y), zero, w
+            apply op_in_fupdate_same for fupdate(ftimes(omega, singleton(x)), two, y), zero, w
+            connect neq(one, zero) \wedge in(op(one, x), fupdate(ftimes(omega, singleton(x)), two, y))
+            apply invoke op_in_fupdate_other for fupdate(ftimes(omega, singleton(x)), two, y), zero, w, one, x
+            connect neq(two, zero) \wedge in(op(two, y), fupdate(ftimes(omega, singleton(x)), two, y))
+            apply invoke op_in_fupdate_other for fupdate(ftimes(omega, singleton(x)), two, y), zero, w, two, y
+            connect epstruct(X).assignment(fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w)) \wedge in(zero, omega) \wedge in(one, omega) \wedge in(w, X) \wedge in(x, X) \wedge in(op(zero, w), fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w)) \wedge in(op(one, x), fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w))
+            apply invoke sf_sat_in for X, fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w), zero, one, w, x
+            connect epstruct(X).assignment(fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w)) \wedge in(zero, omega) \wedge in(two, omega) \wedge in(w, X) \wedge in(y, X) \wedge in(op(zero, w), fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w)) \wedge in(op(two, y), fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w))
+            apply invoke sf_sat_eq for X, fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w), zero, two, w, y
+            connect epstruct(X).assignment(fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w)) \wedge in(sf_in(zero, one), setlang.formula) \wedge in(sf_eq(zero, two), setlang.formula)
+            apply invoke sf_sat_or for X, fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w), sf_in(zero, one), sf_eq(zero, two)
+            invoke rightward epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w), sf_or(sf_in(zero, one), sf_eq(zero, two))) \leftrightarrow epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w), sf_in(zero, one)) \vee epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w), sf_eq(zero, two))
+            divide epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w), sf_in(zero, one)) \vee epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w), sf_eq(zero, two))
+              case epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w), sf_in(zero, one)) {
+                invoke rightward epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w), sf_in(zero, one)) \leftrightarrow in(w, x)
+                pad in(w, x) conclude in(w, x) \vee equal(w, y)
+              }
+              case epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w), sf_eq(zero, two)) {
+                invoke rightward epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w), sf_eq(zero, two)) \leftrightarrow equal(w, y)
+                pad equal(w, y) conclude in(w, x) \vee equal(w, y)
+              }
+            apply invoke leftward adj.existence for x, y, w
+          }
+          connect in(w, adj(x, y)) \leftrightarrow in(w, X) \wedge epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w), sf_or(sf_in(zero, one), sf_eq(zero, two)))
+        }
+        fold for sep conclude sep(X, \lambda^P w. epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w), sf_or(sf_in(zero, one), sf_eq(zero, two))), adj(x, y))
+        connect in(fupdate(ftimes(omega, singleton(x)), two, y), fmapset(omega, X)) \wedge in(sf_or(sf_in(zero, one), sf_eq(zero, two)), setlang.formula) \wedge in(zero, omega) \wedge sep(X, \lambda^P w. epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), two, y), zero, w), sf_or(sf_in(zero, one), sf_eq(zero, two))), adj(x, y))
+        lift for fupdate(ftimes(omega, singleton(x)), two, y), sf_or(sf_in(zero, one), sf_eq(zero, two)), zero conclude \exists s \exists \phi \exists v (in(s, fmapset(omega, X)) \wedge in(\phi, setlang.formula) \wedge in(v, omega) \wedge sep(X, \lambda^P w. epstruct(X).sat(fupdate(s, v, w), \phi), adj(x, y)))
+        pad \exists s \exists \phi \exists v (in(s, fmapset(omega, X)) \wedge in(\phi, setlang.formula) \wedge in(v, omega) \wedge sep(X, \lambda^P w. epstruct(X).sat(fupdate(s, v, w), \phi), adj(x, y))) conclude equal(adj(x, y), emptyset) \vee \exists s \exists \phi \exists v (in(s, fmapset(omega, X)) \wedge in(\phi, setlang.formula) \wedge in(v, omega) \wedge sep(X, \lambda^P w. epstruct(X).sat(fupdate(s, v, w), \phi), adj(x, y)))
+        fold for def_member conclude def_member(X, adj(x, y))
+        connect in(adj(x, y), fpowerset(X)) \wedge def_member(X, adj(x, y))
+        apply invoke leftward fdef_characterization for X, adj(x, y)
+        apply invoke L_suc for \alpha, X
+        connect L(suc(\alpha), fdef(X)) \wedge in(adj(x, y), fdef(X))
+        lift for suc(\alpha), fdef(X) conclude \exists \beta \exists Y (L(\beta, Y) \wedge in(adj(x, y), Y))
+        fold for inL conclude inL(adj(x, y))
+      }
+    }
+  }
+}
+
+theorem fbigcup_inL \forall x (inL(x) \to inL(fbigcup(x))) {
+  any x {
+    assume inL(x) {
+      expand inL(x) for inL
+      some \alpha, X such \exists \alpha \exists X (L(\alpha, X) \wedge in(x, X)) {
+        split L(\alpha, X) \wedge in(x, X)
+        apply invoke L_is_closed for \alpha, X
+        any z {
+          assume in(z, fbigcup(x)) {
+            apply invoke rightward fbigcup_characterization for x, z
+            some w such \exists w (in(z, w) \wedge in(w, x)) {
+              split in(z, w) \wedge in(w, x)
+              connect in(x, X) \wedge in(w, x)
+              apply invoke closed(X, in) for x, w
+              connect in(w, X) \wedge in(z, w)
+              apply invoke closed(X, in) for w, z
+            }
+          }
+        }
+        fold for subset conclude subset(fbigcup(x), X)
+        apply invoke leftward fpowerset_characterization for X, fbigcup(x)
+        assert zero_in_omega
+        assert one_in_omega
+        assert two_in_omega
+        assert zero_neq_two
+        assert one_neq_zero
+        assert one_neq_two
+        connect in(zero, omega) \wedge in(two, omega)
+        apply invoke sf_in_is_formula for zero, two
+        connect in(two, omega) \wedge in(one, omega)
+        apply invoke sf_in_is_formula for two, one
+        connect in(sf_in(zero, two), setlang.formula) \wedge in(sf_in(two, one), setlang.formula)
+        apply invoke sf_and_is_formula for sf_in(zero, two), sf_in(two, one)
+        connect in(two, omega) \wedge in(sf_and(sf_in(zero, two), sf_in(two, one)), setlang.formula)
+        apply invoke sf_exists_is_formula for two, sf_and(sf_in(zero, two), sf_in(two, one))
+        apply invoke const_assignment_is_map for X, x
+        apply invoke leftward fmapset_characterization for omega, X, ftimes(omega, singleton(x))
+        apply invoke op_in_const_assignment for x, one
+        any z {
+          assume in(z, fbigcup(x)) {
+            apply invoke subset(fbigcup(x), X) for z
+            apply invoke rightward fbigcup_characterization for x, z
+            connect epstruct(X).assignment(ftimes(omega, singleton(x))) \wedge in(zero, omega) \wedge in(z, X)
+            apply invoke fupdate_preserves_assignment for setlang, epstruct(X), ftimes(omega, singleton(x)), zero, z
+            apply op_in_fupdate_same for ftimes(omega, singleton(x)), zero, z
+            connect neq(one, zero) \wedge in(op(one, x), ftimes(omega, singleton(x)))
+            apply invoke op_in_fupdate_other for ftimes(omega, singleton(x)), zero, z, one, x
+            some w such \exists w (in(z, w) \wedge in(w, x)) {
+              split in(z, w) \wedge in(w, x)
+              connect in(x, X) \wedge in(w, x)
+              apply invoke closed(X, in) for x, w
+              connect epstruct(X).assignment(fupdate(ftimes(omega, singleton(x)), zero, z)) \wedge in(two, omega) \wedge in(w, X)
+              apply invoke fupdate_preserves_assignment for setlang, epstruct(X), fupdate(ftimes(omega, singleton(x)), zero, z), two, w
+              apply op_in_fupdate_same for fupdate(ftimes(omega, singleton(x)), zero, z), two, w
+              connect neq(zero, two) \wedge in(op(zero, z), fupdate(ftimes(omega, singleton(x)), zero, z))
+              apply invoke op_in_fupdate_other for fupdate(ftimes(omega, singleton(x)), zero, z), two, w, zero, z
+              connect neq(one, two) \wedge in(op(one, x), fupdate(ftimes(omega, singleton(x)), zero, z))
+              apply invoke op_in_fupdate_other for fupdate(ftimes(omega, singleton(x)), zero, z), two, w, one, x
+              connect epstruct(X).assignment(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w)) \wedge in(zero, omega) \wedge in(two, omega) \wedge in(z, X) \wedge in(w, X) \wedge in(op(zero, z), fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w)) \wedge in(op(two, w), fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w))
+              apply invoke sf_sat_in for X, fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), zero, two, z, w
+              invoke leftward epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), sf_in(zero, two)) \leftrightarrow in(z, w)
+              connect epstruct(X).assignment(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w)) \wedge in(two, omega) \wedge in(one, omega) \wedge in(w, X) \wedge in(x, X) \wedge in(op(two, w), fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w)) \wedge in(op(one, x), fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w))
+              apply invoke sf_sat_in for X, fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), two, one, w, x
+              invoke leftward epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), sf_in(two, one)) \leftrightarrow in(w, x)
+              connect epstruct(X).assignment(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w)) \wedge in(sf_in(zero, two), setlang.formula) \wedge in(sf_in(two, one), setlang.formula)
+              apply invoke sf_sat_and for X, fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), sf_in(zero, two), sf_in(two, one)
+              connect epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), sf_in(zero, two)) \wedge epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), sf_in(two, one))
+              invoke leftward epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), sf_and(sf_in(zero, two), sf_in(two, one))) \leftrightarrow epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), sf_in(zero, two)) \wedge epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), sf_in(two, one))
+              connect in(w, X) \wedge epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), sf_and(sf_in(zero, two), sf_in(two, one)))
+              lift for w conclude \exists d (in(d, X) \wedge epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, d), sf_and(sf_in(zero, two), sf_in(two, one))))
+            }
+            connect epstruct(X).assignment(fupdate(ftimes(omega, singleton(x)), zero, z)) \wedge in(two, omega) \wedge in(sf_and(sf_in(zero, two), sf_in(two, one)), setlang.formula)
+            apply invoke sf_sat_exists for X, fupdate(ftimes(omega, singleton(x)), zero, z), two, sf_and(sf_in(zero, two), sf_in(two, one))
+            invoke leftward epstruct(X).sat(fupdate(ftimes(omega, singleton(x)), zero, z), sf_exists(two, sf_and(sf_in(zero, two), sf_in(two, one)))) \leftrightarrow \exists d (in(d, X) \wedge epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, d), sf_and(sf_in(zero, two), sf_in(two, one))))
+            connect in(z, X) \wedge epstruct(X).sat(fupdate(ftimes(omega, singleton(x)), zero, z), sf_exists(two, sf_and(sf_in(zero, two), sf_in(two, one))))
+          }
+          assume in(z, X) \wedge epstruct(X).sat(fupdate(ftimes(omega, singleton(x)), zero, z), sf_exists(two, sf_and(sf_in(zero, two), sf_in(two, one)))) {
+            split in(z, X) \wedge epstruct(X).sat(fupdate(ftimes(omega, singleton(x)), zero, z), sf_exists(two, sf_and(sf_in(zero, two), sf_in(two, one))))
+            connect epstruct(X).assignment(ftimes(omega, singleton(x))) \wedge in(zero, omega) \wedge in(z, X)
+            apply invoke fupdate_preserves_assignment for setlang, epstruct(X), ftimes(omega, singleton(x)), zero, z
+            apply op_in_fupdate_same for ftimes(omega, singleton(x)), zero, z
+            connect neq(one, zero) \wedge in(op(one, x), ftimes(omega, singleton(x)))
+            apply invoke op_in_fupdate_other for ftimes(omega, singleton(x)), zero, z, one, x
+            connect epstruct(X).assignment(fupdate(ftimes(omega, singleton(x)), zero, z)) \wedge in(two, omega) \wedge in(sf_and(sf_in(zero, two), sf_in(two, one)), setlang.formula)
+            apply invoke sf_sat_exists for X, fupdate(ftimes(omega, singleton(x)), zero, z), two, sf_and(sf_in(zero, two), sf_in(two, one))
+            invoke rightward epstruct(X).sat(fupdate(ftimes(omega, singleton(x)), zero, z), sf_exists(two, sf_and(sf_in(zero, two), sf_in(two, one)))) \leftrightarrow \exists d (in(d, X) \wedge epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, d), sf_and(sf_in(zero, two), sf_in(two, one))))
+            some w such \exists d (in(d, X) \wedge epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, d), sf_and(sf_in(zero, two), sf_in(two, one)))) {
+              split in(w, X) \wedge epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), sf_and(sf_in(zero, two), sf_in(two, one)))
+              connect epstruct(X).assignment(fupdate(ftimes(omega, singleton(x)), zero, z)) \wedge in(two, omega) \wedge in(w, X)
+              apply invoke fupdate_preserves_assignment for setlang, epstruct(X), fupdate(ftimes(omega, singleton(x)), zero, z), two, w
+              apply op_in_fupdate_same for fupdate(ftimes(omega, singleton(x)), zero, z), two, w
+              connect neq(zero, two) \wedge in(op(zero, z), fupdate(ftimes(omega, singleton(x)), zero, z))
+              apply invoke op_in_fupdate_other for fupdate(ftimes(omega, singleton(x)), zero, z), two, w, zero, z
+              connect neq(one, two) \wedge in(op(one, x), fupdate(ftimes(omega, singleton(x)), zero, z))
+              apply invoke op_in_fupdate_other for fupdate(ftimes(omega, singleton(x)), zero, z), two, w, one, x
+              connect epstruct(X).assignment(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w)) \wedge in(sf_in(zero, two), setlang.formula) \wedge in(sf_in(two, one), setlang.formula)
+              apply invoke sf_sat_and for X, fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), sf_in(zero, two), sf_in(two, one)
+              invoke rightward epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), sf_and(sf_in(zero, two), sf_in(two, one))) \leftrightarrow epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), sf_in(zero, two)) \wedge epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), sf_in(two, one))
+              split epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), sf_in(zero, two)) \wedge epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), sf_in(two, one))
+              connect epstruct(X).assignment(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w)) \wedge in(zero, omega) \wedge in(two, omega) \wedge in(z, X) \wedge in(w, X) \wedge in(op(zero, z), fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w)) \wedge in(op(two, w), fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w))
+              apply invoke sf_sat_in for X, fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), zero, two, z, w
+              invoke rightward epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), sf_in(zero, two)) \leftrightarrow in(z, w)
+              connect epstruct(X).assignment(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w)) \wedge in(two, omega) \wedge in(one, omega) \wedge in(w, X) \wedge in(x, X) \wedge in(op(two, w), fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w)) \wedge in(op(one, x), fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w))
+              apply invoke sf_sat_in for X, fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), two, one, w, x
+              invoke rightward epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), sf_in(two, one)) \leftrightarrow in(w, x)
+              connect in(z, w) \wedge in(w, x)
+              lift for w conclude \exists w (in(z, w) \wedge in(w, x))
+              apply invoke leftward fbigcup_characterization for x, z
+            }
+          }
+          connect in(z, fbigcup(x)) \leftrightarrow in(z, X) \wedge epstruct(X).sat(fupdate(ftimes(omega, singleton(x)), zero, z), sf_exists(two, sf_and(sf_in(zero, two), sf_in(two, one))))
+        }
+        fold for sep conclude sep(X, \lambda^P z. epstruct(X).sat(fupdate(ftimes(omega, singleton(x)), zero, z), sf_exists(two, sf_and(sf_in(zero, two), sf_in(two, one)))), fbigcup(x))
+        connect in(ftimes(omega, singleton(x)), fmapset(omega, X)) \wedge in(sf_exists(two, sf_and(sf_in(zero, two), sf_in(two, one))), setlang.formula) \wedge in(zero, omega) \wedge sep(X, \lambda^P z. epstruct(X).sat(fupdate(ftimes(omega, singleton(x)), zero, z), sf_exists(two, sf_and(sf_in(zero, two), sf_in(two, one)))), fbigcup(x))
+        lift for ftimes(omega, singleton(x)), sf_exists(two, sf_and(sf_in(zero, two), sf_in(two, one))), zero conclude \exists s \exists \phi \exists v (in(s, fmapset(omega, X)) \wedge in(\phi, setlang.formula) \wedge in(v, omega) \wedge sep(X, \lambda^P z. epstruct(X).sat(fupdate(s, v, z), \phi), fbigcup(x)))
+        pad \exists s \exists \phi \exists v (in(s, fmapset(omega, X)) \wedge in(\phi, setlang.formula) \wedge in(v, omega) \wedge sep(X, \lambda^P z. epstruct(X).sat(fupdate(s, v, z), \phi), fbigcup(x))) conclude equal(fbigcup(x), emptyset) \vee \exists s \exists \phi \exists v (in(s, fmapset(omega, X)) \wedge in(\phi, setlang.formula) \wedge in(v, omega) \wedge sep(X, \lambda^P z. epstruct(X).sat(fupdate(s, v, z), \phi), fbigcup(x)))
+        fold for def_member conclude def_member(X, fbigcup(x))
+        connect in(fbigcup(x), fpowerset(X)) \wedge def_member(X, fbigcup(x))
+        apply invoke leftward fdef_characterization for X, fbigcup(x)
+        apply invoke L_suc for \alpha, X
+        connect L(suc(\alpha), fdef(X)) \wedge in(fbigcup(x), fdef(X))
+        lift for suc(\alpha), fdef(X) conclude \exists \beta \exists Y (L(\beta, Y) \wedge in(fbigcup(x), Y))
+        fold for inL conclude inL(fbigcup(x))
+      }
+    }
+  }
+}
+
+definition predicate Lrank(x, \alpha) as \exists X (L(\alpha, X) \wedge in(x, X)) \wedge \forall \beta (in(\beta, \alpha) \to \forall Y (L(\beta, Y) \to notin(x, Y)))
+
+theorem Lrank_is_functional functional(Lrank) {
+  any x, \alpha, \beta {
+    assume Lrank(x, \alpha) \wedge Lrank(x, \beta) {
+      split Lrank(x, \alpha) \wedge Lrank(x, \beta)
+      split Lrank(x, \alpha)
+      split Lrank(x, \beta)
+      some X such \exists X (L(\alpha, X) \wedge in(x, X)) {
+        split L(\alpha, X) \wedge in(x, X)
+        apply invoke L_implies_ordinal for \alpha, X
+        some Y such \exists Y (L(\beta, Y) \wedge in(x, Y)) {
+          split L(\beta, Y) \wedge in(x, Y)
+          apply invoke L_implies_ordinal for \beta, Y
+          connect ordinal(\alpha) \wedge ordinal(\beta)
+          apply invoke ordinals_trichotomy_in for \alpha, \beta
+          divide in(\alpha, \beta) \vee equal(\alpha, \beta) \vee in(\beta, \alpha)
+            case in(\alpha, \beta) {
+              apply invoke \forall \gamma (in(\gamma, \beta) \to \forall Z (L(\gamma, Z) \to notin(x, Z))) for \alpha
+              apply invoke \forall Z (L(\alpha, Z) \to notin(x, Z)) for X
+              contradict in(x, X)
+              explode equal(\alpha, \beta)
+            }
+            case equal(\alpha, \beta) {}
+            case in(\beta, \alpha) {
+              apply invoke \forall \gamma (in(\gamma, \alpha) \to \forall Z (L(\gamma, Z) \to notin(x, Z))) for \beta
+              apply invoke \forall Z (L(\beta, Z) \to notin(x, Z)) for Y
+              contradict in(x, Y)
+              explode equal(\alpha, \beta)
+            }
+        }
+      }
+    }
+  }
+  fold for functional conclude functional(Lrank)
+}
+
+theorem inL_implies_Lrank_exists_uniquely \forall x (inL(x) \to \exists! \alpha (Lrank(x, \alpha))) {
+  any x {
+    assume inL(x) {
+      expand inL(x) for inL
+      some \alpha0, X0 such \exists \alpha \exists X (L(\alpha, X) \wedge in(x, X)) {
+        split L(\alpha0, X0) \wedge in(x, X0)
+        apply invoke L_implies_ordinal for \alpha0, X0
+        apply invoke suc_of_ordinal_is_ordinal for \alpha0
+        split ordinal(suc(\alpha0))
+        split wellorder(suc(\alpha0), in)
+        apply axiom_of_separation for suc(\alpha0), \lambda^P \beta. \exists Y (L(\beta, Y) \wedge in(x, Y))
+        some S such \exists S (sep(suc(\alpha0), \lambda^P \beta. \exists Y (L(\beta, Y) \wedge in(x, Y)), S)) {
+          apply invoke sep_is_subset for suc(\alpha0), \lambda^P \beta. \exists Y (L(\beta, Y) \wedge in(x, Y)), S
+          apply in_suc for \alpha0
+          connect L(\alpha0, X0) \wedge in(x, X0)
+          lift for X0 conclude \exists Y (L(\alpha0, Y) \wedge in(x, Y))
+          connect in(\alpha0, suc(\alpha0)) \wedge \exists Y (L(\alpha0, Y) \wedge in(x, Y))
+          apply invoke leftward sep(suc(\alpha0), \lambda^P \beta. \exists Y (L(\beta, Y) \wedge in(x, Y)), S) for \alpha0
+          lift for \alpha0 conclude \exists \beta (in(\beta, S))
+          apply invoke has_a_member_not_emptyset for S
+          connect subset(S, suc(\alpha0)) \wedge neq(S, emptyset)
+          apply invoke wellfounded(suc(\alpha0), in) for S
+          some \alpha such \exists \alpha (minimal(in, S, \alpha)) {
+            split minimal(in, S, \alpha)
+            apply invoke rightward sep(suc(\alpha0), \lambda^P \beta. \exists Y (L(\beta, Y) \wedge in(x, Y)), S) for \alpha
+            split in(\alpha, suc(\alpha0)) \wedge \exists Y (L(\alpha, Y) \wedge in(x, Y))
+            any \beta {
+              assume in(\beta, \alpha) {
+                any Y {
+                  assume L(\beta, Y) {
+                    deny in(x, Y) {
+                      connect in(\alpha, suc(\alpha0)) \wedge in(\beta, \alpha)
+                      apply invoke closed(suc(\alpha0), in) for \alpha, \beta
+                      connect L(\beta, Y) \wedge in(x, Y)
+                      lift for Y conclude \exists Y (L(\beta, Y) \wedge in(x, Y))
+                      connect in(\beta, suc(\alpha0)) \wedge \exists Y (L(\beta, Y) \wedge in(x, Y))
+                      apply invoke leftward sep(suc(\alpha0), \lambda^P \beta_1. \exists Y (L(\beta_1, Y) \wedge in(x, Y)), S) for \beta
+                      deny equal(\beta, \alpha) {
+                        substitute in(\beta, \alpha) for \beta: \alpha
+                        apply invoke irrefrel(suc(\alpha0), in) for \alpha
+                        contradict in(\alpha, \alpha)
+                      }
+                      connect in(\beta, S) \wedge neq(\beta, \alpha)
+                      apply invoke minimal_core(in, S, \alpha) for \beta
+                      contradict in(\beta, \alpha)
+                    }
+                  }
+                }
+              }
+            }
+            connect Lrank(x, \alpha)
+            any \alpha_1 {
+              assume Lrank(x, \alpha_1) {
+                assert Lrank_is_functional
+                connect Lrank(x, \alpha_1) \wedge Lrank(x, \alpha)
+                apply invoke functional(Lrank) for x, \alpha_1, \alpha
+              }
+            }
+            connect Lrank(x, \alpha) \wedge \forall \alpha_1 (Lrank(x, \alpha_1) \to equal(\alpha_1, \alpha))
+            characterize for \alpha conclude \exists! \alpha (Lrank(x, \alpha))
+          }
+        }
+      }
+    }
+  }
+}
+
+theorem powerset_cap_inL_exists \forall x (inL(x) \to \exists y (inL(y) \wedge \forall z (in(z, y) \leftrightarrow subset(z, x) \wedge inL(z)))) {
+  any x {
+    assume inL(x) {
+      apply axiom_of_separation for fpowerset(x), inL
+      some P such \exists P (sep(fpowerset(x), inL, P)) {
+        assert Lrank_is_functional
+        apply invoke axiom_of_replacement for P, Lrank
+        some A such \exists A (replacement(P, Lrank, A)) {
+          apply invoke inL_implies_Lrank_exists_uniquely for x
+          some \beta0 such \exists! \beta0 (Lrank(x, \beta0)) {
+            split 1 Lrank(x, \beta0)
+            some X0 such \exists X0 (L(\beta0, X0) \wedge in(x, X0)) {
+              split L(\beta0, X0) \wedge in(x, X0)
+              apply invoke L_implies_ordinal for \beta0, X0
+              any \gamma {
+                assume in(\gamma, adj(A, \beta0)) {
+                  apply invoke rightward adj.existence for A, \beta0, \gamma
+                  divide in(\gamma, A) \vee equal(\gamma, \beta0)
+                    case in(\gamma, A) {
+                      apply invoke rightward replacement(P, Lrank, A) for \gamma
+                      some z such \exists z (in(z, P) \wedge Lrank(z, \gamma)) {
+                        split 2 in(z, P) \wedge Lrank(z, \gamma)
+                        split 1 Lrank(z, \gamma)
+                        some Z such \exists Z (L(\gamma, Z) \wedge in(z, Z)) {
+                          split 1 L(\gamma, Z) \wedge in(z, Z)
+                          apply invoke L_implies_ordinal for \gamma, Z
+                        }
+                      }
+                    }
+                    case equal(\gamma, \beta0) {
+                      substitute ordinal(\beta0) for \beta0: \gamma
+                    }
+                }
+              }
+              apply invoke bigcup_of_ordinals_is_ordinal for adj(A, \beta0)
+              apply invoke L_exists_uniquely for fbigcup(adj(A, \beta0))
+              some X such \exists! X (L(fbigcup(adj(A, \beta0)), X)) {
+                apply invoke L_is_closed for fbigcup(adj(A, \beta0)), X
+                any \delta {
+                  assume in(\delta, \beta0) {
+                    pad equal(\beta0, \beta0) conclude in(\beta0, A) \vee equal(\beta0, \beta0)
+                    apply invoke leftward adj.existence for A, \beta0, \beta0
+                    connect in(\delta, \beta0) \wedge in(\beta0, adj(A, \beta0))
+                    lift for \beta0 conclude \exists \gamma (in(\delta, \gamma) \wedge in(\gamma, adj(A, \beta0)))
+                    apply invoke leftward fbigcup_characterization for adj(A, \beta0), \delta
+                  }
+                }
+                fold for subset conclude subset(\beta0, fbigcup(adj(A, \beta0)))
+                connect subset(\beta0, fbigcup(adj(A, \beta0))) \wedge L(\beta0, X0) \wedge L(fbigcup(adj(A, \beta0)), X)
+                apply invoke L_monotone_subset for \beta0, fbigcup(adj(A, \beta0)), X0, X
+                apply invoke subset(X0, X) for x
+                any z {
+                  assume in(z, P) {
+                    apply invoke rightward sep(fpowerset(x), inL, P) for z
+                    split in(z, fpowerset(x)) \wedge inL(z)
+                    apply invoke inL_implies_Lrank_exists_uniquely for z
+                    some \gamma such \exists! \gamma (Lrank(z, \gamma)) {
+                      connect in(z, P) \wedge Lrank(z, \gamma)
+                      lift for z conclude \exists z (in(z, P) \wedge Lrank(z, \gamma))
+                      apply invoke leftward replacement(P, Lrank, A) for \gamma
+                      pad in(\gamma, A) conclude in(\gamma, A) \vee equal(\gamma, \beta0)
+                      apply invoke leftward adj.existence for A, \beta0, \gamma
+                      split 1 Lrank(z, \gamma)
+                      some Z such \exists Z (L(\gamma, Z) \wedge in(z, Z)) {
+                        split L(\gamma, Z) \wedge in(z, Z)
+                        any \delta {
+                          assume in(\delta, \gamma) {
+                            connect in(\delta, \gamma) \wedge in(\gamma, adj(A, \beta0))
+                            lift for \gamma conclude \exists \gamma_1 (in(\delta, \gamma_1) \wedge in(\gamma_1, adj(A, \beta0)))
+                            apply invoke leftward fbigcup_characterization for adj(A, \beta0), \delta
+                          }
+                        }
+                        fold for subset conclude subset(\gamma, fbigcup(adj(A, \beta0)))
+                        connect subset(\gamma, fbigcup(adj(A, \beta0))) \wedge L(\gamma, Z) \wedge L(fbigcup(adj(A, \beta0)), X)
+                        apply invoke L_monotone_subset for \gamma, fbigcup(adj(A, \beta0)), Z, X
+                        apply invoke subset(Z, X) for z
+                      }
+                    }
+                  }
+                }
+                fold for subset conclude subset(P, X)
+                apply invoke leftward fpowerset_characterization for X, P
+                assert zero_in_omega
+                assert one_in_omega
+                assert two_in_omega
+                assert zero_neq_two
+                assert one_neq_zero
+                assert one_neq_two
+                connect in(two, omega) \wedge in(zero, omega)
+                apply invoke sf_in_is_formula for two, zero
+                connect in(two, omega) \wedge in(one, omega)
+                apply invoke sf_in_is_formula for two, one
+                connect in(sf_in(two, zero), setlang.formula) \wedge in(sf_in(two, one), setlang.formula)
+                apply invoke sf_imp_is_formula for sf_in(two, zero), sf_in(two, one)
+                connect in(two, omega) \wedge in(sf_imp(sf_in(two, zero), sf_in(two, one)), setlang.formula)
+                apply invoke sf_forall_is_formula for two, sf_imp(sf_in(two, zero), sf_in(two, one))
+                apply invoke const_assignment_is_map for X, x
+                apply invoke leftward fmapset_characterization for omega, X, ftimes(omega, singleton(x))
+                apply invoke op_in_const_assignment for x, one
+                any z {
+                  assume in(z, P) {
+                    apply invoke subset(P, X) for z
+                    apply invoke rightward sep(fpowerset(x), inL, P) for z
+                    split 1 in(z, fpowerset(x)) \wedge inL(z)
+                    apply invoke rightward fpowerset_characterization for x, z
+                    connect epstruct(X).assignment(ftimes(omega, singleton(x))) \wedge in(zero, omega) \wedge in(z, X)
+                    apply invoke fupdate_preserves_assignment for setlang, epstruct(X), ftimes(omega, singleton(x)), zero, z
+                    apply op_in_fupdate_same for ftimes(omega, singleton(x)), zero, z
+                    connect neq(one, zero) \wedge in(op(one, x), ftimes(omega, singleton(x)))
+                    apply invoke op_in_fupdate_other for ftimes(omega, singleton(x)), zero, z, one, x
+                    any w {
+                      assume in(w, X) {
+                        connect epstruct(X).assignment(fupdate(ftimes(omega, singleton(x)), zero, z)) \wedge in(two, omega) \wedge in(w, X)
+                        apply invoke fupdate_preserves_assignment for setlang, epstruct(X), fupdate(ftimes(omega, singleton(x)), zero, z), two, w
+                        apply op_in_fupdate_same for fupdate(ftimes(omega, singleton(x)), zero, z), two, w
+                        connect neq(zero, two) \wedge in(op(zero, z), fupdate(ftimes(omega, singleton(x)), zero, z))
+                        apply invoke op_in_fupdate_other for fupdate(ftimes(omega, singleton(x)), zero, z), two, w, zero, z
+                        connect neq(one, two) \wedge in(op(one, x), fupdate(ftimes(omega, singleton(x)), zero, z))
+                        apply invoke op_in_fupdate_other for fupdate(ftimes(omega, singleton(x)), zero, z), two, w, one, x
+                        connect epstruct(X).assignment(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w)) \wedge in(two, omega) \wedge in(zero, omega) \wedge in(w, X) \wedge in(z, X) \wedge in(op(two, w), fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w)) \wedge in(op(zero, z), fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w))
+                        apply invoke sf_sat_in for X, fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), two, zero, w, z
+                        connect epstruct(X).assignment(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w)) \wedge in(two, omega) \wedge in(one, omega) \wedge in(w, X) \wedge in(x, X) \wedge in(op(two, w), fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w)) \wedge in(op(one, x), fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w))
+                        apply invoke sf_sat_in for X, fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), two, one, w, x
+                        assume epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), sf_in(two, zero)) {
+                          invoke rightward epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), sf_in(two, zero)) \leftrightarrow in(w, z)
+                          apply invoke subset(z, x) for w
+                          invoke leftward epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), sf_in(two, one)) \leftrightarrow in(w, x)
+                        }
+                        connect epstruct(X).assignment(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w)) \wedge in(sf_in(two, zero), setlang.formula) \wedge in(sf_in(two, one), setlang.formula)
+                        apply invoke sf_sat_imp for X, fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), sf_in(two, zero), sf_in(two, one)
+                        invoke leftward epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), sf_imp(sf_in(two, zero), sf_in(two, one))) \leftrightarrow (epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), sf_in(two, zero)) \to epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), sf_in(two, one)))
+                      }
+                    }
+                    connect epstruct(X).assignment(fupdate(ftimes(omega, singleton(x)), zero, z)) \wedge in(two, omega) \wedge in(sf_imp(sf_in(two, zero), sf_in(two, one)), setlang.formula)
+                    apply invoke sf_sat_forall for X, fupdate(ftimes(omega, singleton(x)), zero, z), two, sf_imp(sf_in(two, zero), sf_in(two, one))
+                    invoke leftward epstruct(X).sat(fupdate(ftimes(omega, singleton(x)), zero, z), sf_forall(two, sf_imp(sf_in(two, zero), sf_in(two, one)))) \leftrightarrow \forall w (in(w, X) \to epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), sf_imp(sf_in(two, zero), sf_in(two, one))))
+                    connect in(z, X) \wedge epstruct(X).sat(fupdate(ftimes(omega, singleton(x)), zero, z), sf_forall(two, sf_imp(sf_in(two, zero), sf_in(two, one))))
+                  }
+                  assume in(z, X) \wedge epstruct(X).sat(fupdate(ftimes(omega, singleton(x)), zero, z), sf_forall(two, sf_imp(sf_in(two, zero), sf_in(two, one)))) {
+                    split in(z, X) \wedge epstruct(X).sat(fupdate(ftimes(omega, singleton(x)), zero, z), sf_forall(two, sf_imp(sf_in(two, zero), sf_in(two, one))))
+                    connect epstruct(X).assignment(ftimes(omega, singleton(x))) \wedge in(zero, omega) \wedge in(z, X)
+                    apply invoke fupdate_preserves_assignment for setlang, epstruct(X), ftimes(omega, singleton(x)), zero, z
+                    apply op_in_fupdate_same for ftimes(omega, singleton(x)), zero, z
+                    connect neq(one, zero) \wedge in(op(one, x), ftimes(omega, singleton(x)))
+                    apply invoke op_in_fupdate_other for ftimes(omega, singleton(x)), zero, z, one, x
+                    connect epstruct(X).assignment(fupdate(ftimes(omega, singleton(x)), zero, z)) \wedge in(two, omega) \wedge in(sf_imp(sf_in(two, zero), sf_in(two, one)), setlang.formula)
+                    apply invoke sf_sat_forall for X, fupdate(ftimes(omega, singleton(x)), zero, z), two, sf_imp(sf_in(two, zero), sf_in(two, one))
+                    invoke rightward epstruct(X).sat(fupdate(ftimes(omega, singleton(x)), zero, z), sf_forall(two, sf_imp(sf_in(two, zero), sf_in(two, one)))) \leftrightarrow \forall w (in(w, X) \to epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), sf_imp(sf_in(two, zero), sf_in(two, one))))
+                    any w {
+                      assume in(w, z) {
+                        connect in(z, X) \wedge in(w, z)
+                        apply invoke closed(X, in) for z, w
+                        apply invoke \forall w (in(w, X) \to epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), sf_imp(sf_in(two, zero), sf_in(two, one)))) for w
+                        connect epstruct(X).assignment(fupdate(ftimes(omega, singleton(x)), zero, z)) \wedge in(two, omega) \wedge in(w, X)
+                        apply invoke fupdate_preserves_assignment for setlang, epstruct(X), fupdate(ftimes(omega, singleton(x)), zero, z), two, w
+                        apply op_in_fupdate_same for fupdate(ftimes(omega, singleton(x)), zero, z), two, w
+                        connect neq(zero, two) \wedge in(op(zero, z), fupdate(ftimes(omega, singleton(x)), zero, z))
+                        apply invoke op_in_fupdate_other for fupdate(ftimes(omega, singleton(x)), zero, z), two, w, zero, z
+                        connect neq(one, two) \wedge in(op(one, x), fupdate(ftimes(omega, singleton(x)), zero, z))
+                        apply invoke op_in_fupdate_other for fupdate(ftimes(omega, singleton(x)), zero, z), two, w, one, x
+                        connect epstruct(X).assignment(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w)) \wedge in(sf_in(two, zero), setlang.formula) \wedge in(sf_in(two, one), setlang.formula)
+                        apply invoke sf_sat_imp for X, fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), sf_in(two, zero), sf_in(two, one)
+                        invoke rightward epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), sf_imp(sf_in(two, zero), sf_in(two, one))) \leftrightarrow (epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), sf_in(two, zero)) \to epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), sf_in(two, one)))
+                        connect epstruct(X).assignment(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w)) \wedge in(two, omega) \wedge in(zero, omega) \wedge in(w, X) \wedge in(z, X) \wedge in(op(two, w), fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w)) \wedge in(op(zero, z), fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w))
+                        apply invoke sf_sat_in for X, fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), two, zero, w, z
+                        invoke leftward epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), sf_in(two, zero)) \leftrightarrow in(w, z)
+                        invoke epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), sf_in(two, zero)) \to epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), sf_in(two, one))
+                        connect epstruct(X).assignment(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w)) \wedge in(two, omega) \wedge in(one, omega) \wedge in(w, X) \wedge in(x, X) \wedge in(op(two, w), fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w)) \wedge in(op(one, x), fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w))
+                        apply invoke sf_sat_in for X, fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), two, one, w, x
+                        invoke rightward epstruct(X).sat(fupdate(fupdate(ftimes(omega, singleton(x)), zero, z), two, w), sf_in(two, one)) \leftrightarrow in(w, x)
+                      }
+                    }
+                    fold for subset conclude subset(z, x)
+                    apply invoke leftward fpowerset_characterization for x, z
+                    connect L(fbigcup(adj(A, \beta0)), X) \wedge in(z, X)
+                    lift for fbigcup(adj(A, \beta0)), X conclude \exists \gamma \exists Z (L(\gamma, Z) \wedge in(z, Z))
+                    fold for inL conclude inL(z)
+                    connect in(z, fpowerset(x)) \wedge inL(z)
+                    apply invoke leftward sep(fpowerset(x), inL, P) for z
+                  }
+                  connect in(z, P) \leftrightarrow in(z, X) \wedge epstruct(X).sat(fupdate(ftimes(omega, singleton(x)), zero, z), sf_forall(two, sf_imp(sf_in(two, zero), sf_in(two, one))))
+                }
+                fold for sep conclude sep(X, \lambda^P z. epstruct(X).sat(fupdate(ftimes(omega, singleton(x)), zero, z), sf_forall(two, sf_imp(sf_in(two, zero), sf_in(two, one)))), P)
+                connect in(ftimes(omega, singleton(x)), fmapset(omega, X)) \wedge in(sf_forall(two, sf_imp(sf_in(two, zero), sf_in(two, one))), setlang.formula) \wedge in(zero, omega) \wedge sep(X, \lambda^P z. epstruct(X).sat(fupdate(ftimes(omega, singleton(x)), zero, z), sf_forall(two, sf_imp(sf_in(two, zero), sf_in(two, one)))), P)
+                lift for ftimes(omega, singleton(x)), sf_forall(two, sf_imp(sf_in(two, zero), sf_in(two, one))), zero conclude \exists s \exists \phi \exists v (in(s, fmapset(omega, X)) \wedge in(\phi, setlang.formula) \wedge in(v, omega) \wedge sep(X, \lambda^P z. epstruct(X).sat(fupdate(s, v, z), \phi), P))
+                pad \exists s \exists \phi \exists v (in(s, fmapset(omega, X)) \wedge in(\phi, setlang.formula) \wedge in(v, omega) \wedge sep(X, \lambda^P z. epstruct(X).sat(fupdate(s, v, z), \phi), P)) conclude equal(P, emptyset) \vee \exists s \exists \phi \exists v (in(s, fmapset(omega, X)) \wedge in(\phi, setlang.formula) \wedge in(v, omega) \wedge sep(X, \lambda^P z. epstruct(X).sat(fupdate(s, v, z), \phi), P))
+                fold for def_member conclude def_member(X, P)
+                connect in(P, fpowerset(X)) \wedge def_member(X, P)
+                apply invoke leftward fdef_characterization for X, P
+                apply invoke L_suc for fbigcup(adj(A, \beta0)), X
+                connect L(suc(fbigcup(adj(A, \beta0))), fdef(X)) \wedge in(P, fdef(X))
+                lift for suc(fbigcup(adj(A, \beta0))), fdef(X) conclude \exists \gamma \exists Z (L(\gamma, Z) \wedge in(P, Z))
+                fold for inL conclude inL(P)
+                any z {
+                  assume in(z, P) {
+                    apply invoke rightward sep(fpowerset(x), inL, P) for z
+                    split in(z, fpowerset(x)) \wedge inL(z)
+                    apply invoke rightward fpowerset_characterization for x, z
+                    connect subset(z, x) \wedge inL(z)
+                  }
+                  assume subset(z, x) \wedge inL(z) {
+                    split subset(z, x) \wedge inL(z)
+                    apply invoke leftward fpowerset_characterization for x, z
+                    connect in(z, fpowerset(x)) \wedge inL(z)
+                    apply invoke leftward sep(fpowerset(x), inL, P) for z
+                  }
+                  connect in(z, P) \leftrightarrow subset(z, x) \wedge inL(z)
+                }
+                connect inL(P) \wedge \forall z (in(z, P) \leftrightarrow subset(z, x) \wedge inL(z))
+                lift for P conclude \exists y (inL(y) \wedge \forall z (in(z, y) \leftrightarrow subset(z, x) \wedge inL(z)))
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+theorem regular_closed_linorder_is_ordinal \forall a (regular(a, in) \wedge closed(a, in) \wedge linorder_core(a, in) \to ordinal(a)) {
+  any a {
+    assume regular(a, in) \wedge closed(a, in) \wedge linorder_core(a, in) {
+      split regular(a, in) \wedge closed(a, in) \wedge linorder_core(a, in)
+      apply invoke regular_is_irrefrel_wellfounded for a
+      split irrefrel(a, in) \wedge wellfounded(a, in)
+      any x, y, z {
+        assume in(x, a) \wedge in(y, a) \wedge in(z, a) \wedge in(x, y) \wedge in(y, z) {
+          split in(x, a) \wedge in(y, a) \wedge in(z, a) \wedge in(x, y) \wedge in(y, z)
+          connect in(x, a) \wedge in(z, a)
+          apply invoke linorder_core(a, in) for x, z
+          divide in(x, z) \vee equal(x, z) \vee in(z, x)
+            case in(x, z) {}
+            case equal(x, z) {
+              substitute in(y, z) for z: x
+              any w {
+                assume in(w, pair(x, y)) {
+                  apply invoke rightward pair_characterization for x, y, w
+                  divide equal(w, x) \vee equal(w, y)
+                    case equal(w, x) {
+                      substitute in(x, a) for x: w
+                    }
+                    case equal(w, y) {
+                      substitute in(y, a) for y: w
+                    }
+                }
+              }
+              fold for subset conclude subset(pair(x, y), a)
+              apply pair_cor1 for x, y
+              lift for x conclude \exists w (in(w, pair(x, y)))
+              apply invoke has_a_member_not_emptyset for pair(x, y)
+              connect subset(pair(x, y), a) \wedge neq(pair(x, y), emptyset)
+              apply invoke wellfounded(a, in) for pair(x, y)
+              some m such \exists m (minimal(in, pair(x, y), m)) {
+                split minimal(in, pair(x, y), m)
+                apply invoke rightward pair_characterization for x, y, m
+                divide equal(m, x) \vee equal(m, y)
+                  case equal(m, x) {
+                    substitute minimal_core(in, pair(x, y), m) for m: x
+                    apply pair_cor2 for x, y
+                    deny equal(y, x) {
+                      substitute in(y, x) for y: x
+                      apply invoke irrefrel(a, in) for x
+                      contradict in(x, x)
+                    }
+                    connect in(y, pair(x, y)) \wedge neq(y, x)
+                    apply invoke minimal_core(in, pair(x, y), x) for y
+                    contradict in(y, x)
+                    explode in(x, z)
+                  }
+                  case equal(m, y) {
+                    substitute minimal_core(in, pair(x, y), m) for m: y
+                    apply pair_cor1 for x, y
+                    deny equal(x, y) {
+                      substitute in(x, y) for x: y
+                      apply invoke irrefrel(a, in) for y
+                      contradict in(y, y)
+                    }
+                    connect in(x, pair(x, y)) \wedge neq(x, y)
+                    apply invoke minimal_core(in, pair(x, y), y) for x
+                    contradict in(x, y)
+                    explode in(x, z)
+                  }
+              }
+            }
+            case in(z, x) {
+              any w {
+                assume in(w, adj(pair(x, y), z)) {
+                  apply invoke rightward adj.existence for pair(x, y), z, w
+                  divide in(w, pair(x, y)) \vee equal(w, z)
+                    case in(w, pair(x, y)) {
+                      apply invoke rightward pair_characterization for x, y, w
+                      divide equal(w, x) \vee equal(w, y)
+                        case equal(w, x) {
+                          substitute in(x, a) for x: w
+                        }
+                        case equal(w, y) {
+                          substitute in(y, a) for y: w
+                        }
+                    }
+                    case equal(w, z) {
+                      substitute in(z, a) for z: w
+                    }
+                }
+              }
+              fold for subset conclude subset(adj(pair(x, y), z), a)
+              pad equal(z, z) conclude in(z, pair(x, y)) \vee equal(z, z)
+              apply invoke leftward adj.existence for pair(x, y), z, z
+              lift for z conclude \exists w (in(w, adj(pair(x, y), z)))
+              apply invoke has_a_member_not_emptyset for adj(pair(x, y), z)
+              connect subset(adj(pair(x, y), z), a) \wedge neq(adj(pair(x, y), z), emptyset)
+              apply invoke wellfounded(a, in) for adj(pair(x, y), z)
+              some m such \exists m (minimal(in, adj(pair(x, y), z), m)) {
+                split minimal(in, adj(pair(x, y), z), m)
+                apply invoke rightward adj.existence for pair(x, y), z, m
+                divide in(m, pair(x, y)) \vee equal(m, z)
+                  case in(m, pair(x, y)) {
+                    apply invoke rightward pair_characterization for x, y, m
+                    divide equal(m, x) \vee equal(m, y)
+                      case equal(m, x) {
+                        substitute minimal_core(in, adj(pair(x, y), z), m) for m: x
+                        deny equal(z, x) {
+                          substitute in(z, x) for z: x
+                          apply invoke irrefrel(a, in) for x
+                          contradict in(x, x)
+                        }
+                        connect in(z, adj(pair(x, y), z)) \wedge neq(z, x)
+                        apply invoke minimal_core(in, adj(pair(x, y), z), x) for z
+                        contradict in(z, x)
+                        explode in(x, z)
+                      }
+                      case equal(m, y) {
+                        substitute minimal_core(in, adj(pair(x, y), z), m) for m: y
+                        apply pair_cor1 for x, y
+                        pad in(x, pair(x, y)) conclude in(x, pair(x, y)) \vee equal(x, z)
+                        apply invoke leftward adj.existence for pair(x, y), z, x
+                        deny equal(x, y) {
+                          substitute in(x, y) for x: y
+                          apply invoke irrefrel(a, in) for y
+                          contradict in(y, y)
+                        }
+                        connect in(x, adj(pair(x, y), z)) \wedge neq(x, y)
+                        apply invoke minimal_core(in, adj(pair(x, y), z), y) for x
+                        contradict in(x, y)
+                        explode in(x, z)
+                      }
+                  }
+                  case equal(m, z) {
+                    substitute minimal_core(in, adj(pair(x, y), z), m) for m: z
+                    apply pair_cor2 for x, y
+                    pad in(y, pair(x, y)) conclude in(y, pair(x, y)) \vee equal(y, z)
+                    apply invoke leftward adj.existence for pair(x, y), z, y
+                    deny equal(y, z) {
+                      substitute in(y, z) for y: z
+                      apply invoke irrefrel(a, in) for z
+                      contradict in(z, z)
+                    }
+                    connect in(y, adj(pair(x, y), z)) \wedge neq(y, z)
+                    apply invoke minimal_core(in, adj(pair(x, y), z), z) for y
+                    contradict in(y, z)
+                    explode in(x, z)
+                  }
+              }
+            }
+        }
+      }
+      fold for transrel conclude transrel(a, in)
+      connect irrefrel(a, in) \wedge transrel(a, in)
+      apply invoke irrefrel_and_transrel_implies_order for a, in
+      connect linorder(a, in)
+      connect wellorder(a, in)
+      connect ordinal(a)
+    }
+  }
+}
+
+theorem ordinal_in_L_implies_in_index \forall \alpha \forall X \forall \gamma (L(\alpha, X) \wedge ordinal(\gamma) \wedge in(\gamma, X) \to in(\gamma, \alpha)) {
+  any \alpha {
+    assume ordinal(\alpha) \wedge \forall \beta (in(\beta, \alpha) \to \forall Y \forall \gamma (L(\beta, Y) \wedge ordinal(\gamma) \wedge in(\gamma, Y) \to in(\gamma, \beta))) {
+      split ordinal(\alpha) \wedge \forall \beta (in(\beta, \alpha) \to \forall Y \forall \gamma (L(\beta, Y) \wedge ordinal(\gamma) \wedge in(\gamma, Y) \to in(\gamma, \beta)))
+      split 1 ordinal(\alpha)
+      any X, \gamma {
+        assume L(\alpha, X) \wedge ordinal(\gamma) \wedge in(\gamma, X) {
+          split L(\alpha, X) \wedge ordinal(\gamma) \wedge in(\gamma, X)
+          apply invoke L_recurrence for \alpha, X, \gamma
+          invoke rightward in(\gamma, X) \leftrightarrow \exists \beta \exists Y (in(\beta, \alpha) \wedge L(\beta, Y) \wedge in(\gamma, fdef(Y)))
+          some \beta, Y such \exists \beta \exists Y (in(\beta, \alpha) \wedge L(\beta, Y) \wedge in(\gamma, fdef(Y))) {
+            split in(\beta, \alpha) \wedge L(\beta, Y) \wedge in(\gamma, fdef(Y))
+            apply fdef_subset_powerset for Y
+            apply invoke subset(fdef(Y), fpowerset(Y)) for \gamma
+            apply invoke rightward fpowerset_characterization for Y, \gamma
+            connect ordinal(\alpha) \wedge in(\beta, \alpha)
+            apply invoke element_of_ordinal_is_ordinal for \alpha, \beta
+            connect ordinal(\gamma) \wedge ordinal(\beta)
+            apply invoke ordinals_trichotomy_in for \gamma, \beta
+            divide in(\gamma, \beta) \vee equal(\gamma, \beta) \vee in(\beta, \gamma)
+              case in(\gamma, \beta) {
+                connect in(\beta, \alpha) \wedge in(\gamma, \beta)
+                apply invoke closed(\alpha, in) for \beta, \gamma
+              }
+              case equal(\gamma, \beta) {
+                substitute in(\beta, \alpha) for \beta: \gamma
+              }
+              case in(\beta, \gamma) {
+                apply invoke subset(\gamma, Y) for \beta
+                apply invoke \forall \beta (in(\beta, \alpha) \to \forall Y \forall \gamma (L(\beta, Y) \wedge ordinal(\gamma) \wedge in(\gamma, Y) \to in(\gamma, \beta))) for \beta
+                connect L(\beta, Y) \wedge ordinal(\beta) \wedge in(\beta, Y)
+                apply invoke \forall Y \forall \gamma (L(\beta, Y) \wedge ordinal(\gamma) \wedge in(\gamma, Y) \to in(\gamma, \beta)) for Y, \beta
+                apply invoke ordinal_not_contain_itself for \beta
+                contradict in(\beta, \beta)
+                explode in(\gamma, \alpha)
+              }
+          }
+        }
+      }
+    }
+  }
+  apply invoke ordinal_induction for \lambda^P \alpha. \forall X \forall \gamma (L(\alpha, X) \wedge ordinal(\gamma) \wedge in(\gamma, X) \to in(\gamma, \alpha))
+  any \alpha, X, \gamma {
+    assume L(\alpha, X) \wedge ordinal(\gamma) \wedge in(\gamma, X) {
+      split L(\alpha, X) \wedge ordinal(\gamma) \wedge in(\gamma, X)
+      apply invoke L_implies_ordinal for \alpha, X
+      apply invoke \forall \alpha (ordinal(\alpha) \to \forall X \forall \gamma (L(\alpha, X) \wedge ordinal(\gamma) \wedge in(\gamma, X) \to in(\gamma, \alpha))) for \alpha
+      connect L(\alpha, X) \wedge ordinal(\gamma) \wedge in(\gamma, X)
+      apply invoke \forall X \forall \gamma (L(\alpha, X) \wedge ordinal(\gamma) \wedge in(\gamma, X) \to in(\gamma, \alpha)) for X, \gamma
+    }
+  }
+}
+
+definition constant sf_closed as sf_forall(one, sf_imp(sf_in(one, zero), sf_forall(two, sf_imp(sf_in(two, one), sf_in(two, zero)))))
+
+definition constant sf_lin as sf_forall(one, sf_imp(sf_in(one, zero), sf_forall(two, sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one)))))))
+
+definition constant sf_ord as sf_and(sf_closed, sf_lin)
+
+theorem sf_closed_is_formula in(sf_closed, setlang.formula) {
+  assert zero_in_omega
+  assert one_in_omega
+  assert two_in_omega
+  connect in(one, omega) \wedge in(zero, omega)
+  apply invoke sf_in_is_formula for one, zero
+  connect in(two, omega) \wedge in(one, omega)
+  apply invoke sf_in_is_formula for two, one
+  connect in(two, omega) \wedge in(zero, omega)
+  apply invoke sf_in_is_formula for two, zero
+  connect in(sf_in(two, one), setlang.formula) \wedge in(sf_in(two, zero), setlang.formula)
+  apply invoke sf_imp_is_formula for sf_in(two, one), sf_in(two, zero)
+  connect in(two, omega) \wedge in(sf_imp(sf_in(two, one), sf_in(two, zero)), setlang.formula)
+  apply invoke sf_forall_is_formula for two, sf_imp(sf_in(two, one), sf_in(two, zero))
+  connect in(sf_in(one, zero), setlang.formula) \wedge in(sf_forall(two, sf_imp(sf_in(two, one), sf_in(two, zero))), setlang.formula)
+  apply invoke sf_imp_is_formula for sf_in(one, zero), sf_forall(two, sf_imp(sf_in(two, one), sf_in(two, zero)))
+  connect in(one, omega) \wedge in(sf_imp(sf_in(one, zero), sf_forall(two, sf_imp(sf_in(two, one), sf_in(two, zero)))), setlang.formula)
+  apply invoke sf_forall_is_formula for one, sf_imp(sf_in(one, zero), sf_forall(two, sf_imp(sf_in(two, one), sf_in(two, zero))))
+  fold for sf_closed conclude in(sf_closed, setlang.formula)
+}
+
+theorem sf_lin_is_formula in(sf_lin, setlang.formula) {
+  assert zero_in_omega
+  assert one_in_omega
+  assert two_in_omega
+  connect in(one, omega) \wedge in(zero, omega)
+  apply invoke sf_in_is_formula for one, zero
+  connect in(two, omega) \wedge in(zero, omega)
+  apply invoke sf_in_is_formula for two, zero
+  connect in(one, omega) \wedge in(two, omega)
+  apply invoke sf_in_is_formula for one, two
+  connect in(one, omega) \wedge in(two, omega)
+  apply invoke sf_eq_is_formula for one, two
+  connect in(two, omega) \wedge in(one, omega)
+  apply invoke sf_in_is_formula for two, one
+  connect in(sf_eq(one, two), setlang.formula) \wedge in(sf_in(two, one), setlang.formula)
+  apply invoke sf_or_is_formula for sf_eq(one, two), sf_in(two, one)
+  connect in(sf_in(one, two), setlang.formula) \wedge in(sf_or(sf_eq(one, two), sf_in(two, one)), setlang.formula)
+  apply invoke sf_or_is_formula for sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one))
+  connect in(sf_in(two, zero), setlang.formula) \wedge in(sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one))), setlang.formula)
+  apply invoke sf_imp_is_formula for sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one)))
+  connect in(two, omega) \wedge in(sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one)))), setlang.formula)
+  apply invoke sf_forall_is_formula for two, sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one))))
+  connect in(sf_in(one, zero), setlang.formula) \wedge in(sf_forall(two, sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one))))), setlang.formula)
+  apply invoke sf_imp_is_formula for sf_in(one, zero), sf_forall(two, sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one)))))
+  connect in(one, omega) \wedge in(sf_imp(sf_in(one, zero), sf_forall(two, sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one)))))), setlang.formula)
+  apply invoke sf_forall_is_formula for one, sf_imp(sf_in(one, zero), sf_forall(two, sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one))))))
+  fold for sf_lin conclude in(sf_lin, setlang.formula)
+}
+
+theorem sf_ord_is_formula in(sf_ord, setlang.formula) {
+  assert sf_closed_is_formula
+  assert sf_lin_is_formula
+  connect in(sf_closed, setlang.formula) \wedge in(sf_lin, setlang.formula)
+  apply invoke sf_and_is_formula for sf_closed, sf_lin
+  fold for sf_ord conclude in(sf_ord, setlang.formula)
+}
+
+theorem sf_closed_sat_iff \forall X \forall s \forall a (closed(X, in) \wedge epstruct(X).assignment(s) \wedge in(a, X) \wedge in(op(zero, a), s) \to (epstruct(X).sat(s, sf_closed) \leftrightarrow closed(a, in))) {
+  any X, s, a {
+    assume closed(X, in) \wedge epstruct(X).assignment(s) \wedge in(a, X) \wedge in(op(zero, a), s) {
+      split closed(X, in) \wedge epstruct(X).assignment(s) \wedge in(a, X) \wedge in(op(zero, a), s)
+      assert zero_in_omega
+      assert one_in_omega
+      assert two_in_omega
+      assert zero_neq_one
+      assert zero_neq_two
+      assert one_neq_two
+      connect in(one, omega) \wedge in(zero, omega)
+      apply invoke sf_in_is_formula for one, zero
+      connect in(two, omega) \wedge in(one, omega)
+      apply invoke sf_in_is_formula for two, one
+      connect in(two, omega) \wedge in(zero, omega)
+      apply invoke sf_in_is_formula for two, zero
+      connect in(sf_in(two, one), setlang.formula) \wedge in(sf_in(two, zero), setlang.formula)
+      apply invoke sf_imp_is_formula for sf_in(two, one), sf_in(two, zero)
+      connect in(two, omega) \wedge in(sf_imp(sf_in(two, one), sf_in(two, zero)), setlang.formula)
+      apply invoke sf_forall_is_formula for two, sf_imp(sf_in(two, one), sf_in(two, zero))
+      connect in(sf_in(one, zero), setlang.formula) \wedge in(sf_forall(two, sf_imp(sf_in(two, one), sf_in(two, zero))), setlang.formula)
+      apply invoke sf_imp_is_formula for sf_in(one, zero), sf_forall(two, sf_imp(sf_in(two, one), sf_in(two, zero)))
+      connect epstruct(X).assignment(s) \wedge in(one, omega) \wedge in(sf_imp(sf_in(one, zero), sf_forall(two, sf_imp(sf_in(two, one), sf_in(two, zero)))), setlang.formula)
+      apply invoke sf_sat_forall for X, s, one, sf_imp(sf_in(one, zero), sf_forall(two, sf_imp(sf_in(two, one), sf_in(two, zero))))
+      assume epstruct(X).sat(s, sf_forall(one, sf_imp(sf_in(one, zero), sf_forall(two, sf_imp(sf_in(two, one), sf_in(two, zero)))))) {
+        invoke rightward epstruct(X).sat(s, sf_forall(one, sf_imp(sf_in(one, zero), sf_forall(two, sf_imp(sf_in(two, one), sf_in(two, zero)))))) \leftrightarrow \forall u (in(u, X) \to epstruct(X).sat(fupdate(s, one, u), sf_imp(sf_in(one, zero), sf_forall(two, sf_imp(sf_in(two, one), sf_in(two, zero))))))
+        any u, v {
+          assume in(u, a) \wedge in(v, u) {
+            split in(u, a) \wedge in(v, u)
+            connect in(a, X) \wedge in(u, a)
+            apply invoke closed(X, in) for a, u
+            connect in(u, X) \wedge in(v, u)
+            apply invoke closed(X, in) for u, v
+            apply invoke \forall u (in(u, X) \to epstruct(X).sat(fupdate(s, one, u), sf_imp(sf_in(one, zero), sf_forall(two, sf_imp(sf_in(two, one), sf_in(two, zero)))))) for u
+            connect epstruct(X).assignment(s) \wedge in(one, omega) \wedge in(u, X)
+            apply invoke fupdate_preserves_assignment for setlang, epstruct(X), s, one, u
+            apply op_in_fupdate_same for s, one, u
+            connect neq(zero, one) \wedge in(op(zero, a), s)
+            apply invoke op_in_fupdate_other for s, one, u, zero, a
+            connect epstruct(X).assignment(fupdate(s, one, u)) \wedge in(sf_in(one, zero), setlang.formula) \wedge in(sf_forall(two, sf_imp(sf_in(two, one), sf_in(two, zero))), setlang.formula)
+            apply invoke sf_sat_imp for X, fupdate(s, one, u), sf_in(one, zero), sf_forall(two, sf_imp(sf_in(two, one), sf_in(two, zero)))
+            invoke rightward epstruct(X).sat(fupdate(s, one, u), sf_imp(sf_in(one, zero), sf_forall(two, sf_imp(sf_in(two, one), sf_in(two, zero))))) \leftrightarrow (epstruct(X).sat(fupdate(s, one, u), sf_in(one, zero)) \to epstruct(X).sat(fupdate(s, one, u), sf_forall(two, sf_imp(sf_in(two, one), sf_in(two, zero)))))
+            connect epstruct(X).assignment(fupdate(s, one, u)) \wedge in(one, omega) \wedge in(zero, omega) \wedge in(u, X) \wedge in(a, X) \wedge in(op(one, u), fupdate(s, one, u)) \wedge in(op(zero, a), fupdate(s, one, u))
+            apply invoke sf_sat_in for X, fupdate(s, one, u), one, zero, u, a
+            invoke leftward epstruct(X).sat(fupdate(s, one, u), sf_in(one, zero)) \leftrightarrow in(u, a)
+            invoke epstruct(X).sat(fupdate(s, one, u), sf_in(one, zero)) \to epstruct(X).sat(fupdate(s, one, u), sf_forall(two, sf_imp(sf_in(two, one), sf_in(two, zero))))
+            connect epstruct(X).assignment(fupdate(s, one, u)) \wedge in(two, omega) \wedge in(sf_imp(sf_in(two, one), sf_in(two, zero)), setlang.formula)
+            apply invoke sf_sat_forall for X, fupdate(s, one, u), two, sf_imp(sf_in(two, one), sf_in(two, zero))
+            invoke rightward epstruct(X).sat(fupdate(s, one, u), sf_forall(two, sf_imp(sf_in(two, one), sf_in(two, zero)))) \leftrightarrow \forall v (in(v, X) \to epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_imp(sf_in(two, one), sf_in(two, zero))))
+            apply invoke \forall v (in(v, X) \to epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_imp(sf_in(two, one), sf_in(two, zero)))) for v
+            connect epstruct(X).assignment(fupdate(s, one, u)) \wedge in(two, omega) \wedge in(v, X)
+            apply invoke fupdate_preserves_assignment for setlang, epstruct(X), fupdate(s, one, u), two, v
+            apply op_in_fupdate_same for fupdate(s, one, u), two, v
+            connect neq(one, two) \wedge in(op(one, u), fupdate(s, one, u))
+            apply invoke op_in_fupdate_other for fupdate(s, one, u), two, v, one, u
+            connect neq(zero, two) \wedge in(op(zero, a), fupdate(s, one, u))
+            apply invoke op_in_fupdate_other for fupdate(s, one, u), two, v, zero, a
+            connect epstruct(X).assignment(fupdate(fupdate(s, one, u), two, v)) \wedge in(sf_in(two, one), setlang.formula) \wedge in(sf_in(two, zero), setlang.formula)
+            apply invoke sf_sat_imp for X, fupdate(fupdate(s, one, u), two, v), sf_in(two, one), sf_in(two, zero)
+            invoke rightward epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_imp(sf_in(two, one), sf_in(two, zero))) \leftrightarrow (epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(two, one)) \to epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(two, zero)))
+            connect epstruct(X).assignment(fupdate(fupdate(s, one, u), two, v)) \wedge in(two, omega) \wedge in(one, omega) \wedge in(v, X) \wedge in(u, X) \wedge in(op(two, v), fupdate(fupdate(s, one, u), two, v)) \wedge in(op(one, u), fupdate(fupdate(s, one, u), two, v))
+            apply invoke sf_sat_in for X, fupdate(fupdate(s, one, u), two, v), two, one, v, u
+            invoke leftward epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(two, one)) \leftrightarrow in(v, u)
+            invoke epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(two, one)) \to epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(two, zero))
+            connect epstruct(X).assignment(fupdate(fupdate(s, one, u), two, v)) \wedge in(two, omega) \wedge in(zero, omega) \wedge in(v, X) \wedge in(a, X) \wedge in(op(two, v), fupdate(fupdate(s, one, u), two, v)) \wedge in(op(zero, a), fupdate(fupdate(s, one, u), two, v))
+            apply invoke sf_sat_in for X, fupdate(fupdate(s, one, u), two, v), two, zero, v, a
+            invoke rightward epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(two, zero)) \leftrightarrow in(v, a)
+          }
+        }
+        fold for closed conclude closed(a, in)
+      }
+      assume closed(a, in) {
+        any u {
+          assume in(u, X) {
+            connect epstruct(X).assignment(s) \wedge in(one, omega) \wedge in(u, X)
+            apply invoke fupdate_preserves_assignment for setlang, epstruct(X), s, one, u
+            apply op_in_fupdate_same for s, one, u
+            connect neq(zero, one) \wedge in(op(zero, a), s)
+            apply invoke op_in_fupdate_other for s, one, u, zero, a
+            assume epstruct(X).sat(fupdate(s, one, u), sf_in(one, zero)) {
+              connect epstruct(X).assignment(fupdate(s, one, u)) \wedge in(one, omega) \wedge in(zero, omega) \wedge in(u, X) \wedge in(a, X) \wedge in(op(one, u), fupdate(s, one, u)) \wedge in(op(zero, a), fupdate(s, one, u))
+              apply invoke sf_sat_in for X, fupdate(s, one, u), one, zero, u, a
+              invoke rightward epstruct(X).sat(fupdate(s, one, u), sf_in(one, zero)) \leftrightarrow in(u, a)
+              any v {
+                assume in(v, X) {
+                  connect epstruct(X).assignment(fupdate(s, one, u)) \wedge in(two, omega) \wedge in(v, X)
+                  apply invoke fupdate_preserves_assignment for setlang, epstruct(X), fupdate(s, one, u), two, v
+                  apply op_in_fupdate_same for fupdate(s, one, u), two, v
+                  connect neq(one, two) \wedge in(op(one, u), fupdate(s, one, u))
+                  apply invoke op_in_fupdate_other for fupdate(s, one, u), two, v, one, u
+                  connect neq(zero, two) \wedge in(op(zero, a), fupdate(s, one, u))
+                  apply invoke op_in_fupdate_other for fupdate(s, one, u), two, v, zero, a
+                  assume epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(two, one)) {
+                    connect epstruct(X).assignment(fupdate(fupdate(s, one, u), two, v)) \wedge in(two, omega) \wedge in(one, omega) \wedge in(v, X) \wedge in(u, X) \wedge in(op(two, v), fupdate(fupdate(s, one, u), two, v)) \wedge in(op(one, u), fupdate(fupdate(s, one, u), two, v))
+                    apply invoke sf_sat_in for X, fupdate(fupdate(s, one, u), two, v), two, one, v, u
+                    invoke rightward epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(two, one)) \leftrightarrow in(v, u)
+                    connect in(u, a) \wedge in(v, u)
+                    apply invoke closed(a, in) for u, v
+                    connect epstruct(X).assignment(fupdate(fupdate(s, one, u), two, v)) \wedge in(two, omega) \wedge in(zero, omega) \wedge in(v, X) \wedge in(a, X) \wedge in(op(two, v), fupdate(fupdate(s, one, u), two, v)) \wedge in(op(zero, a), fupdate(fupdate(s, one, u), two, v))
+                    apply invoke sf_sat_in for X, fupdate(fupdate(s, one, u), two, v), two, zero, v, a
+                    invoke leftward epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(two, zero)) \leftrightarrow in(v, a)
+                  }
+                  connect epstruct(X).assignment(fupdate(fupdate(s, one, u), two, v)) \wedge in(sf_in(two, one), setlang.formula) \wedge in(sf_in(two, zero), setlang.formula)
+                  apply invoke sf_sat_imp for X, fupdate(fupdate(s, one, u), two, v), sf_in(two, one), sf_in(two, zero)
+                  invoke leftward epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_imp(sf_in(two, one), sf_in(two, zero))) \leftrightarrow (epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(two, one)) \to epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(two, zero)))
+                }
+              }
+              connect epstruct(X).assignment(fupdate(s, one, u)) \wedge in(two, omega) \wedge in(sf_imp(sf_in(two, one), sf_in(two, zero)), setlang.formula)
+              apply invoke sf_sat_forall for X, fupdate(s, one, u), two, sf_imp(sf_in(two, one), sf_in(two, zero))
+              invoke leftward epstruct(X).sat(fupdate(s, one, u), sf_forall(two, sf_imp(sf_in(two, one), sf_in(two, zero)))) \leftrightarrow \forall v (in(v, X) \to epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_imp(sf_in(two, one), sf_in(two, zero))))
+            }
+            connect epstruct(X).assignment(fupdate(s, one, u)) \wedge in(sf_in(one, zero), setlang.formula) \wedge in(sf_forall(two, sf_imp(sf_in(two, one), sf_in(two, zero))), setlang.formula)
+            apply invoke sf_sat_imp for X, fupdate(s, one, u), sf_in(one, zero), sf_forall(two, sf_imp(sf_in(two, one), sf_in(two, zero)))
+            invoke leftward epstruct(X).sat(fupdate(s, one, u), sf_imp(sf_in(one, zero), sf_forall(two, sf_imp(sf_in(two, one), sf_in(two, zero))))) \leftrightarrow (epstruct(X).sat(fupdate(s, one, u), sf_in(one, zero)) \to epstruct(X).sat(fupdate(s, one, u), sf_forall(two, sf_imp(sf_in(two, one), sf_in(two, zero)))))
+          }
+        }
+        invoke leftward epstruct(X).sat(s, sf_forall(one, sf_imp(sf_in(one, zero), sf_forall(two, sf_imp(sf_in(two, one), sf_in(two, zero)))))) \leftrightarrow \forall u (in(u, X) \to epstruct(X).sat(fupdate(s, one, u), sf_imp(sf_in(one, zero), sf_forall(two, sf_imp(sf_in(two, one), sf_in(two, zero))))))
+      }
+      connect epstruct(X).sat(s, sf_forall(one, sf_imp(sf_in(one, zero), sf_forall(two, sf_imp(sf_in(two, one), sf_in(two, zero)))))) \leftrightarrow closed(a, in)
+      fold for sf_closed conclude epstruct(X).sat(s, sf_closed) \leftrightarrow closed(a, in)
+    }
+  }
+}
+
+theorem sf_lin_sat_iff \forall X \forall s \forall a (closed(X, in) \wedge epstruct(X).assignment(s) \wedge in(a, X) \wedge in(op(zero, a), s) \to (epstruct(X).sat(s, sf_lin) \leftrightarrow linorder_core(a, in))) {
+  any X, s, a {
+    assume closed(X, in) \wedge epstruct(X).assignment(s) \wedge in(a, X) \wedge in(op(zero, a), s) {
+      split closed(X, in) \wedge epstruct(X).assignment(s) \wedge in(a, X) \wedge in(op(zero, a), s)
+      assert zero_in_omega
+      assert one_in_omega
+      assert two_in_omega
+      assert zero_neq_one
+      assert zero_neq_two
+      assert one_neq_two
+      connect in(one, omega) \wedge in(zero, omega)
+      apply invoke sf_in_is_formula for one, zero
+      connect in(two, omega) \wedge in(zero, omega)
+      apply invoke sf_in_is_formula for two, zero
+      connect in(one, omega) \wedge in(two, omega)
+      apply invoke sf_in_is_formula for one, two
+      connect in(one, omega) \wedge in(two, omega)
+      apply invoke sf_eq_is_formula for one, two
+      connect in(two, omega) \wedge in(one, omega)
+      apply invoke sf_in_is_formula for two, one
+      connect in(sf_eq(one, two), setlang.formula) \wedge in(sf_in(two, one), setlang.formula)
+      apply invoke sf_or_is_formula for sf_eq(one, two), sf_in(two, one)
+      connect in(sf_in(one, two), setlang.formula) \wedge in(sf_or(sf_eq(one, two), sf_in(two, one)), setlang.formula)
+      apply invoke sf_or_is_formula for sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one))
+      connect in(sf_in(two, zero), setlang.formula) \wedge in(sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one))), setlang.formula)
+      apply invoke sf_imp_is_formula for sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one)))
+      connect in(two, omega) \wedge in(sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one)))), setlang.formula)
+      apply invoke sf_forall_is_formula for two, sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one))))
+      connect in(sf_in(one, zero), setlang.formula) \wedge in(sf_forall(two, sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one))))), setlang.formula)
+      apply invoke sf_imp_is_formula for sf_in(one, zero), sf_forall(two, sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one)))))
+      connect epstruct(X).assignment(s) \wedge in(one, omega) \wedge in(sf_imp(sf_in(one, zero), sf_forall(two, sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one)))))), setlang.formula)
+      apply invoke sf_sat_forall for X, s, one, sf_imp(sf_in(one, zero), sf_forall(two, sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one))))))
+      assume epstruct(X).sat(s, sf_forall(one, sf_imp(sf_in(one, zero), sf_forall(two, sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one)))))))) {
+        invoke rightward epstruct(X).sat(s, sf_forall(one, sf_imp(sf_in(one, zero), sf_forall(two, sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one)))))))) \leftrightarrow \forall u (in(u, X) \to epstruct(X).sat(fupdate(s, one, u), sf_imp(sf_in(one, zero), sf_forall(two, sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one))))))))
+        any u, v {
+          assume in(u, a) \wedge in(v, a) {
+            split in(u, a) \wedge in(v, a)
+            connect in(a, X) \wedge in(u, a)
+            apply invoke closed(X, in) for a, u
+            connect in(a, X) \wedge in(v, a)
+            apply invoke closed(X, in) for a, v
+            apply invoke \forall u (in(u, X) \to epstruct(X).sat(fupdate(s, one, u), sf_imp(sf_in(one, zero), sf_forall(two, sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one)))))))) for u
+            connect epstruct(X).assignment(s) \wedge in(one, omega) \wedge in(u, X)
+            apply invoke fupdate_preserves_assignment for setlang, epstruct(X), s, one, u
+            apply op_in_fupdate_same for s, one, u
+            connect neq(zero, one) \wedge in(op(zero, a), s)
+            apply invoke op_in_fupdate_other for s, one, u, zero, a
+            connect epstruct(X).assignment(fupdate(s, one, u)) \wedge in(sf_in(one, zero), setlang.formula) \wedge in(sf_forall(two, sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one))))), setlang.formula)
+            apply invoke sf_sat_imp for X, fupdate(s, one, u), sf_in(one, zero), sf_forall(two, sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one)))))
+            invoke rightward epstruct(X).sat(fupdate(s, one, u), sf_imp(sf_in(one, zero), sf_forall(two, sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one))))))) \leftrightarrow (epstruct(X).sat(fupdate(s, one, u), sf_in(one, zero)) \to epstruct(X).sat(fupdate(s, one, u), sf_forall(two, sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one)))))))
+            connect epstruct(X).assignment(fupdate(s, one, u)) \wedge in(one, omega) \wedge in(zero, omega) \wedge in(u, X) \wedge in(a, X) \wedge in(op(one, u), fupdate(s, one, u)) \wedge in(op(zero, a), fupdate(s, one, u))
+            apply invoke sf_sat_in for X, fupdate(s, one, u), one, zero, u, a
+            invoke leftward epstruct(X).sat(fupdate(s, one, u), sf_in(one, zero)) \leftrightarrow in(u, a)
+            invoke epstruct(X).sat(fupdate(s, one, u), sf_in(one, zero)) \to epstruct(X).sat(fupdate(s, one, u), sf_forall(two, sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one))))))
+            connect epstruct(X).assignment(fupdate(s, one, u)) \wedge in(two, omega) \wedge in(sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one)))), setlang.formula)
+            apply invoke sf_sat_forall for X, fupdate(s, one, u), two, sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one))))
+            invoke rightward epstruct(X).sat(fupdate(s, one, u), sf_forall(two, sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one)))))) \leftrightarrow \forall v (in(v, X) \to epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one))))))
+            apply invoke \forall v (in(v, X) \to epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one)))))) for v
+            connect epstruct(X).assignment(fupdate(s, one, u)) \wedge in(two, omega) \wedge in(v, X)
+            apply invoke fupdate_preserves_assignment for setlang, epstruct(X), fupdate(s, one, u), two, v
+            apply op_in_fupdate_same for fupdate(s, one, u), two, v
+            connect neq(one, two) \wedge in(op(one, u), fupdate(s, one, u))
+            apply invoke op_in_fupdate_other for fupdate(s, one, u), two, v, one, u
+            connect neq(zero, two) \wedge in(op(zero, a), fupdate(s, one, u))
+            apply invoke op_in_fupdate_other for fupdate(s, one, u), two, v, zero, a
+            connect epstruct(X).assignment(fupdate(fupdate(s, one, u), two, v)) \wedge in(sf_in(two, zero), setlang.formula) \wedge in(sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one))), setlang.formula)
+            apply invoke sf_sat_imp for X, fupdate(fupdate(s, one, u), two, v), sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one)))
+            invoke rightward epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one))))) \leftrightarrow (epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(two, zero)) \to epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one)))))
+            connect epstruct(X).assignment(fupdate(fupdate(s, one, u), two, v)) \wedge in(two, omega) \wedge in(zero, omega) \wedge in(v, X) \wedge in(a, X) \wedge in(op(two, v), fupdate(fupdate(s, one, u), two, v)) \wedge in(op(zero, a), fupdate(fupdate(s, one, u), two, v))
+            apply invoke sf_sat_in for X, fupdate(fupdate(s, one, u), two, v), two, zero, v, a
+            invoke leftward epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(two, zero)) \leftrightarrow in(v, a)
+            invoke epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(two, zero)) \to epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one))))
+            connect epstruct(X).assignment(fupdate(fupdate(s, one, u), two, v)) \wedge in(sf_in(one, two), setlang.formula) \wedge in(sf_or(sf_eq(one, two), sf_in(two, one)), setlang.formula)
+            apply invoke sf_sat_or for X, fupdate(fupdate(s, one, u), two, v), sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one))
+            invoke rightward epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one)))) \leftrightarrow epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(one, two)) \vee epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_or(sf_eq(one, two), sf_in(two, one)))
+            divide epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(one, two)) \vee epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_or(sf_eq(one, two), sf_in(two, one)))
+              case epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(one, two)) {
+                connect epstruct(X).assignment(fupdate(fupdate(s, one, u), two, v)) \wedge in(one, omega) \wedge in(two, omega) \wedge in(u, X) \wedge in(v, X) \wedge in(op(one, u), fupdate(fupdate(s, one, u), two, v)) \wedge in(op(two, v), fupdate(fupdate(s, one, u), two, v))
+                apply invoke sf_sat_in for X, fupdate(fupdate(s, one, u), two, v), one, two, u, v
+                invoke rightward epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(one, two)) \leftrightarrow in(u, v)
+                pad in(u, v) conclude in(u, v) \vee equal(u, v) \vee in(v, u)
+              }
+              case epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_or(sf_eq(one, two), sf_in(two, one))) {
+                connect epstruct(X).assignment(fupdate(fupdate(s, one, u), two, v)) \wedge in(sf_eq(one, two), setlang.formula) \wedge in(sf_in(two, one), setlang.formula)
+                apply invoke sf_sat_or for X, fupdate(fupdate(s, one, u), two, v), sf_eq(one, two), sf_in(two, one)
+                invoke rightward epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_or(sf_eq(one, two), sf_in(two, one))) \leftrightarrow epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_eq(one, two)) \vee epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(two, one))
+                divide epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_eq(one, two)) \vee epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(two, one))
+                  case epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_eq(one, two)) {
+                    connect epstruct(X).assignment(fupdate(fupdate(s, one, u), two, v)) \wedge in(one, omega) \wedge in(two, omega) \wedge in(u, X) \wedge in(v, X) \wedge in(op(one, u), fupdate(fupdate(s, one, u), two, v)) \wedge in(op(two, v), fupdate(fupdate(s, one, u), two, v))
+                    apply invoke sf_sat_eq for X, fupdate(fupdate(s, one, u), two, v), one, two, u, v
+                    invoke rightward epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_eq(one, two)) \leftrightarrow equal(u, v)
+                    pad equal(u, v) conclude in(u, v) \vee equal(u, v) \vee in(v, u)
+                  }
+                  case epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(two, one)) {
+                    connect epstruct(X).assignment(fupdate(fupdate(s, one, u), two, v)) \wedge in(two, omega) \wedge in(one, omega) \wedge in(v, X) \wedge in(u, X) \wedge in(op(two, v), fupdate(fupdate(s, one, u), two, v)) \wedge in(op(one, u), fupdate(fupdate(s, one, u), two, v))
+                    apply invoke sf_sat_in for X, fupdate(fupdate(s, one, u), two, v), two, one, v, u
+                    invoke rightward epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(two, one)) \leftrightarrow in(v, u)
+                    pad in(v, u) conclude in(u, v) \vee equal(u, v) \vee in(v, u)
+                  }
+              }
+          }
+        }
+        fold for linorder_core conclude linorder_core(a, in)
+      }
+      assume linorder_core(a, in) {
+        any u {
+          assume in(u, X) {
+            connect epstruct(X).assignment(s) \wedge in(one, omega) \wedge in(u, X)
+            apply invoke fupdate_preserves_assignment for setlang, epstruct(X), s, one, u
+            apply op_in_fupdate_same for s, one, u
+            connect neq(zero, one) \wedge in(op(zero, a), s)
+            apply invoke op_in_fupdate_other for s, one, u, zero, a
+            assume epstruct(X).sat(fupdate(s, one, u), sf_in(one, zero)) {
+              connect epstruct(X).assignment(fupdate(s, one, u)) \wedge in(one, omega) \wedge in(zero, omega) \wedge in(u, X) \wedge in(a, X) \wedge in(op(one, u), fupdate(s, one, u)) \wedge in(op(zero, a), fupdate(s, one, u))
+              apply invoke sf_sat_in for X, fupdate(s, one, u), one, zero, u, a
+              invoke rightward epstruct(X).sat(fupdate(s, one, u), sf_in(one, zero)) \leftrightarrow in(u, a)
+              any v {
+                assume in(v, X) {
+                  connect epstruct(X).assignment(fupdate(s, one, u)) \wedge in(two, omega) \wedge in(v, X)
+                  apply invoke fupdate_preserves_assignment for setlang, epstruct(X), fupdate(s, one, u), two, v
+                  apply op_in_fupdate_same for fupdate(s, one, u), two, v
+                  connect neq(one, two) \wedge in(op(one, u), fupdate(s, one, u))
+                  apply invoke op_in_fupdate_other for fupdate(s, one, u), two, v, one, u
+                  connect neq(zero, two) \wedge in(op(zero, a), fupdate(s, one, u))
+                  apply invoke op_in_fupdate_other for fupdate(s, one, u), two, v, zero, a
+                  assume epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(two, zero)) {
+                    connect epstruct(X).assignment(fupdate(fupdate(s, one, u), two, v)) \wedge in(two, omega) \wedge in(zero, omega) \wedge in(v, X) \wedge in(a, X) \wedge in(op(two, v), fupdate(fupdate(s, one, u), two, v)) \wedge in(op(zero, a), fupdate(fupdate(s, one, u), two, v))
+                    apply invoke sf_sat_in for X, fupdate(fupdate(s, one, u), two, v), two, zero, v, a
+                    invoke rightward epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(two, zero)) \leftrightarrow in(v, a)
+                    connect in(u, a) \wedge in(v, a)
+                    apply invoke linorder_core(a, in) for u, v
+                    connect epstruct(X).assignment(fupdate(fupdate(s, one, u), two, v)) \wedge in(sf_eq(one, two), setlang.formula) \wedge in(sf_in(two, one), setlang.formula)
+                    apply invoke sf_sat_or for X, fupdate(fupdate(s, one, u), two, v), sf_eq(one, two), sf_in(two, one)
+                    connect epstruct(X).assignment(fupdate(fupdate(s, one, u), two, v)) \wedge in(sf_in(one, two), setlang.formula) \wedge in(sf_or(sf_eq(one, two), sf_in(two, one)), setlang.formula)
+                    apply invoke sf_sat_or for X, fupdate(fupdate(s, one, u), two, v), sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one))
+                    divide in(u, v) \vee equal(u, v) \vee in(v, u)
+                      case in(u, v) {
+                        connect epstruct(X).assignment(fupdate(fupdate(s, one, u), two, v)) \wedge in(one, omega) \wedge in(two, omega) \wedge in(u, X) \wedge in(v, X) \wedge in(op(one, u), fupdate(fupdate(s, one, u), two, v)) \wedge in(op(two, v), fupdate(fupdate(s, one, u), two, v))
+                        apply invoke sf_sat_in for X, fupdate(fupdate(s, one, u), two, v), one, two, u, v
+                        invoke leftward epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(one, two)) \leftrightarrow in(u, v)
+                        pad epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(one, two)) conclude epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(one, two)) \vee epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_or(sf_eq(one, two), sf_in(two, one)))
+                      }
+                      case equal(u, v) {
+                        connect epstruct(X).assignment(fupdate(fupdate(s, one, u), two, v)) \wedge in(one, omega) \wedge in(two, omega) \wedge in(u, X) \wedge in(v, X) \wedge in(op(one, u), fupdate(fupdate(s, one, u), two, v)) \wedge in(op(two, v), fupdate(fupdate(s, one, u), two, v))
+                        apply invoke sf_sat_eq for X, fupdate(fupdate(s, one, u), two, v), one, two, u, v
+                        invoke leftward epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_eq(one, two)) \leftrightarrow equal(u, v)
+                        pad epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_eq(one, two)) conclude epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_eq(one, two)) \vee epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(two, one))
+                        invoke leftward epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_or(sf_eq(one, two), sf_in(two, one))) \leftrightarrow epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_eq(one, two)) \vee epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(two, one))
+                        pad epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_or(sf_eq(one, two), sf_in(two, one))) conclude epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(one, two)) \vee epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_or(sf_eq(one, two), sf_in(two, one)))
+                      }
+                      case in(v, u) {
+                        connect epstruct(X).assignment(fupdate(fupdate(s, one, u), two, v)) \wedge in(two, omega) \wedge in(one, omega) \wedge in(v, X) \wedge in(u, X) \wedge in(op(two, v), fupdate(fupdate(s, one, u), two, v)) \wedge in(op(one, u), fupdate(fupdate(s, one, u), two, v))
+                        apply invoke sf_sat_in for X, fupdate(fupdate(s, one, u), two, v), two, one, v, u
+                        invoke leftward epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(two, one)) \leftrightarrow in(v, u)
+                        pad epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(two, one)) conclude epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_eq(one, two)) \vee epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(two, one))
+                        invoke leftward epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_or(sf_eq(one, two), sf_in(two, one))) \leftrightarrow epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_eq(one, two)) \vee epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(two, one))
+                        pad epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_or(sf_eq(one, two), sf_in(two, one))) conclude epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(one, two)) \vee epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_or(sf_eq(one, two), sf_in(two, one)))
+                      }
+                    invoke leftward epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one)))) \leftrightarrow epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(one, two)) \vee epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_or(sf_eq(one, two), sf_in(two, one)))
+                  }
+                  connect epstruct(X).assignment(fupdate(fupdate(s, one, u), two, v)) \wedge in(sf_in(two, zero), setlang.formula) \wedge in(sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one))), setlang.formula)
+                  apply invoke sf_sat_imp for X, fupdate(fupdate(s, one, u), two, v), sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one)))
+                  invoke leftward epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one))))) \leftrightarrow (epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_in(two, zero)) \to epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one)))))
+                }
+              }
+              connect epstruct(X).assignment(fupdate(s, one, u)) \wedge in(two, omega) \wedge in(sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one)))), setlang.formula)
+              apply invoke sf_sat_forall for X, fupdate(s, one, u), two, sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one))))
+              invoke leftward epstruct(X).sat(fupdate(s, one, u), sf_forall(two, sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one)))))) \leftrightarrow \forall v (in(v, X) \to epstruct(X).sat(fupdate(fupdate(s, one, u), two, v), sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one))))))
+            }
+            connect epstruct(X).assignment(fupdate(s, one, u)) \wedge in(sf_in(one, zero), setlang.formula) \wedge in(sf_forall(two, sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one))))), setlang.formula)
+            apply invoke sf_sat_imp for X, fupdate(s, one, u), sf_in(one, zero), sf_forall(two, sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one)))))
+            invoke leftward epstruct(X).sat(fupdate(s, one, u), sf_imp(sf_in(one, zero), sf_forall(two, sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one))))))) \leftrightarrow (epstruct(X).sat(fupdate(s, one, u), sf_in(one, zero)) \to epstruct(X).sat(fupdate(s, one, u), sf_forall(two, sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one)))))))
+          }
+        }
+        invoke leftward epstruct(X).sat(s, sf_forall(one, sf_imp(sf_in(one, zero), sf_forall(two, sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one)))))))) \leftrightarrow \forall u (in(u, X) \to epstruct(X).sat(fupdate(s, one, u), sf_imp(sf_in(one, zero), sf_forall(two, sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one))))))))
+      }
+      connect epstruct(X).sat(s, sf_forall(one, sf_imp(sf_in(one, zero), sf_forall(two, sf_imp(sf_in(two, zero), sf_or(sf_in(one, two), sf_or(sf_eq(one, two), sf_in(two, one)))))))) \leftrightarrow linorder_core(a, in)
+      fold for sf_lin conclude epstruct(X).sat(s, sf_lin) \leftrightarrow linorder_core(a, in)
+    }
+  }
+}
+
+theorem sf_ord_sat_iff \forall X \forall s \forall a (closed(X, in) \wedge epstruct(X).assignment(s) \wedge in(a, X) \wedge regular(a, in) \wedge in(op(zero, a), s) \to (epstruct(X).sat(s, sf_ord) \leftrightarrow ordinal(a))) {
+  any X, s, a {
+    assume closed(X, in) \wedge epstruct(X).assignment(s) \wedge in(a, X) \wedge regular(a, in) \wedge in(op(zero, a), s) {
+      split closed(X, in) \wedge epstruct(X).assignment(s) \wedge in(a, X) \wedge regular(a, in) \wedge in(op(zero, a), s)
+      assert sf_closed_is_formula
+      assert sf_lin_is_formula
+      connect epstruct(X).assignment(s) \wedge in(sf_closed, setlang.formula) \wedge in(sf_lin, setlang.formula)
+      apply invoke sf_sat_and for X, s, sf_closed, sf_lin
+      connect closed(X, in) \wedge epstruct(X).assignment(s) \wedge in(a, X) \wedge in(op(zero, a), s)
+      apply invoke sf_closed_sat_iff for X, s, a
+      apply invoke sf_lin_sat_iff for X, s, a
+      assume epstruct(X).sat(s, sf_and(sf_closed, sf_lin)) {
+        invoke rightward epstruct(X).sat(s, sf_and(sf_closed, sf_lin)) \leftrightarrow epstruct(X).sat(s, sf_closed) \wedge epstruct(X).sat(s, sf_lin)
+        split epstruct(X).sat(s, sf_closed) \wedge epstruct(X).sat(s, sf_lin)
+        invoke rightward epstruct(X).sat(s, sf_closed) \leftrightarrow closed(a, in)
+        invoke rightward epstruct(X).sat(s, sf_lin) \leftrightarrow linorder_core(a, in)
+        connect regular(a, in) \wedge closed(a, in) \wedge linorder_core(a, in)
+        apply invoke regular_closed_linorder_is_ordinal for a
+      }
+      assume ordinal(a) {
+        split ordinal(a)
+        split wellorder(a, in)
+        split linorder(a, in)
+        invoke leftward epstruct(X).sat(s, sf_closed) \leftrightarrow closed(a, in)
+        invoke leftward epstruct(X).sat(s, sf_lin) \leftrightarrow linorder_core(a, in)
+        connect epstruct(X).sat(s, sf_closed) \wedge epstruct(X).sat(s, sf_lin)
+        invoke leftward epstruct(X).sat(s, sf_and(sf_closed, sf_lin)) \leftrightarrow epstruct(X).sat(s, sf_closed) \wedge epstruct(X).sat(s, sf_lin)
+      }
+      connect epstruct(X).sat(s, sf_and(sf_closed, sf_lin)) \leftrightarrow ordinal(a)
+      fold for sf_ord conclude epstruct(X).sat(s, sf_ord) \leftrightarrow ordinal(a)
+    }
+  }
+}
+
+theorem ordinal_subset_L_and_in_fdef \forall \alpha \forall X (L(\alpha, X) \to subset(\alpha, X) \wedge in(\alpha, fdef(X))) {
+  any \alpha {
+    assume ordinal(\alpha) \wedge \forall \beta (in(\beta, \alpha) \to \forall Y (L(\beta, Y) \to subset(\beta, Y) \wedge in(\beta, fdef(Y)))) {
+      split ordinal(\alpha) \wedge \forall \beta (in(\beta, \alpha) \to \forall Y (L(\beta, Y) \to subset(\beta, Y) \wedge in(\beta, fdef(Y))))
+      any X {
+        assume L(\alpha, X) {
+          any \beta {
+            assume in(\beta, \alpha) {
+              connect ordinal(\alpha) \wedge in(\beta, \alpha)
+              apply invoke element_of_ordinal_is_ordinal for \alpha, \beta
+              apply invoke L_exists_uniquely for \beta
+              some Y such \exists! Y (L(\beta, Y)) {
+                apply invoke \forall \beta (in(\beta, \alpha) \to \forall Y (L(\beta, Y) \to subset(\beta, Y) \wedge in(\beta, fdef(Y)))) for \beta
+                apply invoke \forall Y (L(\beta, Y) \to subset(\beta, Y) \wedge in(\beta, fdef(Y))) for Y
+                split 2 subset(\beta, Y) \wedge in(\beta, fdef(Y))
+                connect in(\beta, \alpha) \wedge L(\beta, Y) \wedge in(\beta, fdef(Y))
+                lift for \beta, Y conclude \exists \beta_1 \exists Y_1 (in(\beta_1, \alpha) \wedge L(\beta_1, Y_1) \wedge in(\beta, fdef(Y_1)))
+                apply invoke L_recurrence for \alpha, X, \beta
+                invoke leftward in(\beta, X) \leftrightarrow \exists \beta_1 \exists Y_1 (in(\beta_1, \alpha) \wedge L(\beta_1, Y_1) \wedge in(\beta, fdef(Y_1)))
+              }
+            }
+          }
+          fold for subset conclude subset(\alpha, X)
+          apply invoke leftward fpowerset_characterization for X, \alpha
+          apply law_of_excluded_middle for \lambda^P. equal(\alpha, emptyset)
+          divide equal(\alpha, emptyset) \vee neq(\alpha, emptyset)
+            case equal(\alpha, emptyset) {
+              pad equal(\alpha, emptyset) conclude equal(\alpha, emptyset) \vee \exists s \exists \phi \exists v (in(s, fmapset(omega, X)) \wedge in(\phi, setlang.formula) \wedge in(v, omega) \wedge sep(X, \lambda^P a. epstruct(X).sat(fupdate(s, v, a), \phi), \alpha))
+              fold for def_member conclude def_member(X, \alpha)
+              connect in(\alpha, fpowerset(X)) \wedge def_member(X, \alpha)
+              apply invoke leftward fdef_characterization for X, \alpha
+            }
+            case neq(\alpha, emptyset) {
+              assert emptyset_is_ordinal
+              connect ordinal(emptyset) \wedge ordinal(\alpha)
+              apply invoke ordinals_trichotomy_in for emptyset, \alpha
+              divide in(emptyset, \alpha) \vee equal(emptyset, \alpha) \vee in(\alpha, emptyset)
+                case in(emptyset, \alpha) {}
+                case equal(emptyset, \alpha) {
+                  substitute neq(\alpha, emptyset) for \alpha: emptyset
+                  contradict equal(emptyset, emptyset)
+                  explode in(emptyset, \alpha)
+                }
+                case in(\alpha, emptyset) {
+                  apply emptyset.existence for \alpha
+                  contradict in(\alpha, emptyset)
+                  explode in(emptyset, \alpha)
+                }
+              apply invoke subset(\alpha, X) for emptyset
+              apply invoke L_is_closed for \alpha, X
+              assert zero_in_omega
+              assert sf_ord_is_formula
+              apply invoke const_assignment_is_map for X, emptyset
+              apply invoke leftward fmapset_characterization for omega, X, ftimes(omega, singleton(emptyset))
+              any a {
+                assume in(a, \alpha) {
+                  apply invoke subset(\alpha, X) for a
+                  connect ordinal(\alpha) \wedge in(a, \alpha)
+                  apply invoke element_of_ordinal_is_ordinal for \alpha, a
+                  connect L(\alpha, X) \wedge in(a, X)
+                  lift for \alpha, X conclude \exists \gamma \exists Z (L(\gamma, Z) \wedge in(a, Z))
+                  fold for inL conclude inL(a)
+                  apply invoke inL_implies_regular for a
+                  connect epstruct(X).assignment(ftimes(omega, singleton(emptyset))) \wedge in(zero, omega) \wedge in(a, X)
+                  apply invoke fupdate_preserves_assignment for setlang, epstruct(X), ftimes(omega, singleton(emptyset)), zero, a
+                  apply op_in_fupdate_same for ftimes(omega, singleton(emptyset)), zero, a
+                  connect closed(X, in) \wedge epstruct(X).assignment(fupdate(ftimes(omega, singleton(emptyset)), zero, a)) \wedge in(a, X) \wedge regular(a, in) \wedge in(op(zero, a), fupdate(ftimes(omega, singleton(emptyset)), zero, a))
+                  apply invoke sf_ord_sat_iff for X, fupdate(ftimes(omega, singleton(emptyset)), zero, a), a
+                  invoke leftward epstruct(X).sat(fupdate(ftimes(omega, singleton(emptyset)), zero, a), sf_ord) \leftrightarrow ordinal(a)
+                  connect in(a, X) \wedge epstruct(X).sat(fupdate(ftimes(omega, singleton(emptyset)), zero, a), sf_ord)
+                }
+                assume in(a, X) \wedge epstruct(X).sat(fupdate(ftimes(omega, singleton(emptyset)), zero, a), sf_ord) {
+                  split in(a, X) \wedge epstruct(X).sat(fupdate(ftimes(omega, singleton(emptyset)), zero, a), sf_ord)
+                  connect L(\alpha, X) \wedge in(a, X)
+                  lift for \alpha, X conclude \exists \gamma \exists Z (L(\gamma, Z) \wedge in(a, Z))
+                  fold for inL conclude inL(a)
+                  apply invoke inL_implies_regular for a
+                  connect epstruct(X).assignment(ftimes(omega, singleton(emptyset))) \wedge in(zero, omega) \wedge in(a, X)
+                  apply invoke fupdate_preserves_assignment for setlang, epstruct(X), ftimes(omega, singleton(emptyset)), zero, a
+                  apply op_in_fupdate_same for ftimes(omega, singleton(emptyset)), zero, a
+                  connect closed(X, in) \wedge epstruct(X).assignment(fupdate(ftimes(omega, singleton(emptyset)), zero, a)) \wedge in(a, X) \wedge regular(a, in) \wedge in(op(zero, a), fupdate(ftimes(omega, singleton(emptyset)), zero, a))
+                  apply invoke sf_ord_sat_iff for X, fupdate(ftimes(omega, singleton(emptyset)), zero, a), a
+                  invoke rightward epstruct(X).sat(fupdate(ftimes(omega, singleton(emptyset)), zero, a), sf_ord) \leftrightarrow ordinal(a)
+                  connect L(\alpha, X) \wedge ordinal(a) \wedge in(a, X)
+                  apply invoke ordinal_in_L_implies_in_index for \alpha, X, a
+                }
+                connect in(a, \alpha) \leftrightarrow in(a, X) \wedge epstruct(X).sat(fupdate(ftimes(omega, singleton(emptyset)), zero, a), sf_ord)
+              }
+              fold for sep conclude sep(X, \lambda^P a. epstruct(X).sat(fupdate(ftimes(omega, singleton(emptyset)), zero, a), sf_ord), \alpha)
+              connect in(ftimes(omega, singleton(emptyset)), fmapset(omega, X)) \wedge in(sf_ord, setlang.formula) \wedge in(zero, omega) \wedge sep(X, \lambda^P a. epstruct(X).sat(fupdate(ftimes(omega, singleton(emptyset)), zero, a), sf_ord), \alpha)
+              lift for ftimes(omega, singleton(emptyset)), sf_ord, zero conclude \exists s \exists \phi \exists v (in(s, fmapset(omega, X)) \wedge in(\phi, setlang.formula) \wedge in(v, omega) \wedge sep(X, \lambda^P a. epstruct(X).sat(fupdate(s, v, a), \phi), \alpha))
+              pad \exists s \exists \phi \exists v (in(s, fmapset(omega, X)) \wedge in(\phi, setlang.formula) \wedge in(v, omega) \wedge sep(X, \lambda^P a. epstruct(X).sat(fupdate(s, v, a), \phi), \alpha)) conclude equal(\alpha, emptyset) \vee \exists s \exists \phi \exists v (in(s, fmapset(omega, X)) \wedge in(\phi, setlang.formula) \wedge in(v, omega) \wedge sep(X, \lambda^P a. epstruct(X).sat(fupdate(s, v, a), \phi), \alpha))
+              fold for def_member conclude def_member(X, \alpha)
+              connect in(\alpha, fpowerset(X)) \wedge def_member(X, \alpha)
+              apply invoke leftward fdef_characterization for X, \alpha
+            }
+          connect subset(\alpha, X) \wedge in(\alpha, fdef(X))
+        }
+      }
+    }
+  }
+  apply invoke ordinal_induction for \lambda^P \alpha. \forall X (L(\alpha, X) \to subset(\alpha, X) \wedge in(\alpha, fdef(X)))
+  any \alpha, X {
+    assume L(\alpha, X) {
+      apply invoke L_implies_ordinal for \alpha, X
+      apply invoke \forall \alpha (ordinal(\alpha) \to \forall X (L(\alpha, X) \to subset(\alpha, X) \wedge in(\alpha, fdef(X)))) for \alpha
+      apply invoke \forall X (L(\alpha, X) \to subset(\alpha, X) \wedge in(\alpha, fdef(X))) for X
+    }
+  }
+}
+
+theorem ordinal_inL \forall \alpha (ordinal(\alpha) \to inL(\alpha)) {
+  any \alpha {
+    assume ordinal(\alpha) {
+      apply invoke L_exists_uniquely for \alpha
+      some X such \exists! X (L(\alpha, X)) {
+        apply invoke ordinal_subset_L_and_in_fdef for \alpha, X
+        split 2 subset(\alpha, X) \wedge in(\alpha, fdef(X))
+        apply invoke L_suc for \alpha, X
+        connect L(suc(\alpha), fdef(X)) \wedge in(\alpha, fdef(X))
+        lift for suc(\alpha), fdef(X) conclude \exists \beta \exists Y (L(\beta, Y) \wedge in(\alpha, Y))
+        fold for inL conclude inL(\alpha)
+      }
+    }
+  }
+}
+
+theorem omega_is_ordinal ordinal(omega) {
+  any n {
+    assume in(n, omega) {
+      apply invoke rightward omega.existence for n
+      apply invoke natural_is_ordinal for n
+    }
+  }
+  apply invoke bigcup_of_ordinals_is_ordinal for omega
+  any n {
+    assume in(n, omega) {
+      apply invoke rightward omega.existence for n
+      apply invoke suc_of_natural_is_natural for n
+      apply invoke leftward omega.existence for suc(n)
+      apply in_suc for n
+      connect in(n, suc(n)) \wedge in(suc(n), omega)
+      lift for suc(n) conclude \exists m (in(n, m) \wedge in(m, omega))
+      apply invoke leftward fbigcup_characterization for omega, n
+    }
+    assume in(n, fbigcup(omega)) {
+      apply invoke rightward fbigcup_characterization for omega, n
+      some m such \exists m (in(n, m) \wedge in(m, omega)) {
+        split in(n, m) \wedge in(m, omega)
+        apply invoke rightward omega.existence for m
+        connect in(n, m) \wedge natural(m)
+        apply invoke element_of_natural_is_natural for m, n
+        apply invoke leftward omega.existence for n
+      }
+    }
+    connect in(n, omega) \leftrightarrow in(n, fbigcup(omega))
+  }
+  apply invoke axiom_of_extensionality for omega, fbigcup(omega)
+  substitute ordinal(fbigcup(omega)) for fbigcup(omega): omega
+}
+
+theorem omega_inL inL(omega) {
+  assert omega_is_ordinal
+  apply invoke ordinal_inL for omega
+}
+
+theorem L_satisfies_axiom_of_extensionality \forall x \forall y (inL(x) \wedge inL(y) \to (\forall z (inL(z) \to (in(z, x) \leftrightarrow in(z, y))) \to equal(x, y))) {
+  any x, y {
+    assume inL(x) \wedge inL(y) {
+      split inL(x) \wedge inL(y)
+      assert inL_is_pclosed
+      assume \forall z (inL(z) \to (in(z, x) \leftrightarrow in(z, y))) {
+        any z {
+          assume in(z, x) {
+            connect inL(x) \wedge in(z, x)
+            apply invoke pclosed(inL, in) for x, z
+            apply invoke \forall z (inL(z) \to (in(z, x) \leftrightarrow in(z, y))) for z
+            invoke rightward in(z, x) \leftrightarrow in(z, y)
+          }
+          assume in(z, y) {
+            connect inL(y) \wedge in(z, y)
+            apply invoke pclosed(inL, in) for y, z
+            apply invoke \forall z (inL(z) \to (in(z, x) \leftrightarrow in(z, y))) for z
+            invoke leftward in(z, x) \leftrightarrow in(z, y)
+          }
+          connect in(z, x) \leftrightarrow in(z, y)
+        }
+        apply invoke axiom_of_extensionality for x, y
+      }
+    }
+  }
+}
+
+theorem L_satisfies_axiom_of_emptyset \exists x (inL(x) \wedge \forall y (inL(y) \to notin(y, x))) {
+  assert emptyset_inL
+  any y {
+    assume inL(y) {
+      apply emptyset.existence for y
+    }
+  }
+  connect inL(emptyset) \wedge \forall y (inL(y) \to notin(y, emptyset))
+  lift for emptyset conclude \exists x (inL(x) \wedge \forall y (inL(y) \to notin(y, x)))
+}
+
+theorem L_satisfies_axiom_of_adjunction \forall x \forall y (inL(x) \wedge inL(y) \to \exists z (inL(z) \wedge \forall w (inL(w) \to (in(w, z) \leftrightarrow in(w, x) \vee equal(w, y))))) {
+  any x, y {
+    assume inL(x) \wedge inL(y) {
+      apply invoke adj_inL for x, y
+      any w {
+        assume inL(w) {
+          apply adj.existence for x, y, w
+        }
+      }
+      connect inL(adj(x, y)) \wedge \forall w (inL(w) \to (in(w, adj(x, y)) \leftrightarrow in(w, x) \vee equal(w, y)))
+      lift for adj(x, y) conclude \exists z (inL(z) \wedge \forall w (inL(w) \to (in(w, z) \leftrightarrow in(w, x) \vee equal(w, y))))
+    }
+  }
+}
+
+theorem L_satisfies_axiom_of_union \forall x (inL(x) \to \exists y (inL(y) \wedge \forall z (inL(z) \to (in(z, y) \leftrightarrow \exists w (inL(w) \wedge in(z, w) \wedge in(w, x)))))) {
+  any x {
+    assume inL(x) {
+      assert inL_is_pclosed
+      apply invoke fbigcup_inL for x
+      any z {
+        assume inL(z) {
+          assume in(z, fbigcup(x)) {
+            apply invoke rightward fbigcup_characterization for x, z
+            some w such \exists w (in(z, w) \wedge in(w, x)) {
+              split in(z, w) \wedge in(w, x)
+              connect inL(x) \wedge in(w, x)
+              apply invoke pclosed(inL, in) for x, w
+              connect inL(w) \wedge in(z, w) \wedge in(w, x)
+              lift for w conclude \exists w (inL(w) \wedge in(z, w) \wedge in(w, x))
+            }
+          }
+          assume \exists w (inL(w) \wedge in(z, w) \wedge in(w, x)) {
+            some w such \exists w (inL(w) \wedge in(z, w) \wedge in(w, x)) {
+              split inL(w) \wedge in(z, w) \wedge in(w, x)
+              connect in(z, w) \wedge in(w, x)
+              lift for w conclude \exists w (in(z, w) \wedge in(w, x))
+              apply invoke leftward fbigcup_characterization for x, z
+            }
+          }
+          connect in(z, fbigcup(x)) \leftrightarrow \exists w (inL(w) \wedge in(z, w) \wedge in(w, x))
+        }
+      }
+      connect inL(fbigcup(x)) \wedge \forall z (inL(z) \to (in(z, fbigcup(x)) \leftrightarrow \exists w (inL(w) \wedge in(z, w) \wedge in(w, x))))
+      lift for fbigcup(x) conclude \exists y (inL(y) \wedge \forall z (inL(z) \to (in(z, y) \leftrightarrow \exists w (inL(w) \wedge in(z, w) \wedge in(w, x)))))
+    }
+  }
+}
+
+theorem L_satisfies_axiom_of_powerset \forall x (inL(x) \to \exists y (inL(y) \wedge \forall z (inL(z) \to (in(z, y) \leftrightarrow \forall w (inL(w) \to (in(w, z) \to in(w, x))))))) {
+  any x {
+    assume inL(x) {
+      assert inL_is_pclosed
+      apply invoke powerset_cap_inL_exists for x
+      some y such \exists y (inL(y) \wedge \forall z (in(z, y) \leftrightarrow subset(z, x) \wedge inL(z))) {
+        split inL(y) \wedge \forall z (in(z, y) \leftrightarrow subset(z, x) \wedge inL(z))
+        any z {
+          assume inL(z) {
+            apply \forall z (in(z, y) \leftrightarrow subset(z, x) \wedge inL(z)) for z
+            assume in(z, y) {
+              invoke rightward in(z, y) \leftrightarrow subset(z, x) \wedge inL(z)
+              split 1 subset(z, x) \wedge inL(z)
+              any w {
+                assume inL(w) {
+                  assume in(w, z) {
+                    apply invoke subset(z, x) for w
+                  }
+                }
+              }
+            }
+            assume \forall w (inL(w) \to (in(w, z) \to in(w, x))) {
+              any w {
+                assume in(w, z) {
+                  connect inL(z) \wedge in(w, z)
+                  apply invoke pclosed(inL, in) for z, w
+                  apply invoke \forall w (inL(w) \to (in(w, z) \to in(w, x))) for w
+                  invoke in(w, z) \to in(w, x)
+                }
+              }
+              fold for subset conclude subset(z, x)
+              connect subset(z, x) \wedge inL(z)
+              invoke leftward in(z, y) \leftrightarrow subset(z, x) \wedge inL(z)
+            }
+            connect in(z, y) \leftrightarrow \forall w (inL(w) \to (in(w, z) \to in(w, x)))
+          }
+        }
+        connect inL(y) \wedge \forall z (inL(z) \to (in(z, y) \leftrightarrow \forall w (inL(w) \to (in(w, z) \to in(w, x)))))
+        lift for y conclude \exists y (inL(y) \wedge \forall z (inL(z) \to (in(z, y) \leftrightarrow \forall w (inL(w) \to (in(w, z) \to in(w, x))))))
+      }
+    }
+  }
+}
+
+theorem L_satisfies_axiom_of_foundation \forall x (inL(x) \to (neq(x, emptyset) \to \exists y (inL(y) \wedge in(y, x) \wedge \forall z (inL(z) \to (in(z, y) \to notin(z, x)))))) {
+  any x {
+    assume inL(x) {
+      assume neq(x, emptyset) {
+        assert inL_is_pclosed
+        apply invoke inL_implies_regular for x
+        apply invoke regular_satisfies_axiom_of_foundation for x
+        invoke neq(x, emptyset) \to \exists y (regular(y, in) \wedge in(y, x) \wedge \forall z (regular(z, in) \to (in(z, y) \to notin(z, x))))
+        some y such \exists y (regular(y, in) \wedge in(y, x) \wedge \forall z (regular(z, in) \to (in(z, y) \to notin(z, x)))) {
+          split regular(y, in) \wedge in(y, x) \wedge \forall z (regular(z, in) \to (in(z, y) \to notin(z, x)))
+          connect inL(x) \wedge in(y, x)
+          apply invoke pclosed(inL, in) for x, y
+          any z {
+            assume inL(z) {
+              apply invoke inL_implies_regular for z
+              apply invoke \forall z (regular(z, in) \to (in(z, y) \to notin(z, x))) for z
+            }
+          }
+          connect inL(y) \wedge in(y, x) \wedge \forall z (inL(z) \to (in(z, y) \to notin(z, x)))
+          lift for y conclude \exists y (inL(y) \wedge in(y, x) \wedge \forall z (inL(z) \to (in(z, y) \to notin(z, x))))
+        }
+      }
+    }
+  }
+}
+
+theorem L_satisfies_axiom_of_infinity \exists x (inL(x) \wedge \exists e (inL(e) \wedge in(e, x) \wedge \forall u (inL(u) \to notin(u, e))) \wedge \forall y (inL(y) \to (in(y, x) \to \exists z (inL(z) \wedge in(z, x) \wedge \forall w (inL(w) \to (in(w, z) \leftrightarrow in(w, y) \vee equal(w, y))))))) {
+  assert omega_inL
+  assert emptyset_inL
+  assert emptyset_is_natural
+  apply invoke leftward omega.existence for emptyset
+  any u {
+    assume inL(u) {
+      apply emptyset.existence for u
+    }
+  }
+  connect inL(emptyset) \wedge in(emptyset, omega) \wedge \forall u (inL(u) \to notin(u, emptyset))
+  lift for emptyset conclude \exists e (inL(e) \wedge in(e, omega) \wedge \forall u (inL(u) \to notin(u, e)))
+  any y {
+    assume inL(y) {
+      assume in(y, omega) {
+        apply invoke rightward omega.existence for y
+        apply invoke suc_of_natural_is_natural for y
+        apply invoke leftward omega.existence for suc(y)
+        apply invoke natural_is_ordinal for suc(y)
+        apply invoke ordinal_inL for suc(y)
+        any w {
+          assume inL(w) {
+            apply suc_characterization for y, w
+          }
+        }
+        connect inL(suc(y)) \wedge in(suc(y), omega) \wedge \forall w (inL(w) \to (in(w, suc(y)) \leftrightarrow in(w, y) \vee equal(w, y)))
+        lift for suc(y) conclude \exists z (inL(z) \wedge in(z, omega) \wedge \forall w (inL(w) \to (in(w, z) \leftrightarrow in(w, y) \vee equal(w, y))))
+      }
+    }
+  }
+  connect inL(omega) \wedge \exists e (inL(e) \wedge in(e, omega) \wedge \forall u (inL(u) \to notin(u, e))) \wedge \forall y (inL(y) \to (in(y, omega) \to \exists z (inL(z) \wedge in(z, omega) \wedge \forall w (inL(w) \to (in(w, z) \leftrightarrow in(w, y) \vee equal(w, y))))))
+  lift for omega conclude \exists x (inL(x) \wedge \exists e (inL(e) \wedge in(e, x) \wedge \forall u (inL(u) \to notin(u, e))) \wedge \forall y (inL(y) \to (in(y, x) \to \exists z (inL(z) \wedge in(z, x) \wedge \forall w (inL(w) \to (in(w, z) \leftrightarrow in(w, y) \vee equal(w, y)))))))
+}
