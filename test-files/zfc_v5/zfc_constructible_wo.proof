@@ -1,0 +1,1377 @@
+include "zfc_formula_wo.proof"
+
+theorem ordinal_cases \forall \alpha (ordinal(\alpha) \to equal(\alpha, emptyset) \vee (\exists \beta (ordinal(\beta) \wedge equal(\alpha, suc(\beta)))) \vee limit_ordinal(\alpha)) {
+  any \alpha {
+    assume ordinal(\alpha) {
+      apply law_of_excluded_middle for \lambda^P. equal(\alpha, emptyset)
+      divide equal(\alpha, emptyset) \vee neq(\alpha, emptyset)
+        case equal(\alpha, emptyset) {
+          pad equal(\alpha, emptyset) conclude equal(\alpha, emptyset) \vee (\exists \beta (ordinal(\beta) \wedge equal(\alpha, suc(\beta)))) \vee limit_ordinal(\alpha)
+        }
+        case neq(\alpha, emptyset) {
+          apply law_of_excluded_middle for \lambda^P. \exists \beta (ordinal(\beta) \wedge equal(\alpha, suc(\beta)))
+          divide (\exists \beta (ordinal(\beta) \wedge equal(\alpha, suc(\beta)))) \vee \neg(\exists \beta (ordinal(\beta) \wedge equal(\alpha, suc(\beta))))
+            case \exists \beta (ordinal(\beta) \wedge equal(\alpha, suc(\beta))) {
+              pad \exists \beta (ordinal(\beta) \wedge equal(\alpha, suc(\beta))) conclude equal(\alpha, emptyset) \vee (\exists \beta (ordinal(\beta) \wedge equal(\alpha, suc(\beta)))) \vee limit_ordinal(\alpha)
+            }
+            case \neg(\exists \beta (ordinal(\beta) \wedge equal(\alpha, suc(\beta)))) {
+              any \beta {
+                assume in(\beta, \alpha) {
+                  connect ordinal(\alpha) \wedge in(\beta, \alpha)
+                  apply invoke element_of_ordinal_is_ordinal for \alpha, \beta
+                  apply invoke suc_of_ordinal_is_ordinal for \beta
+                  connect ordinal(suc(\beta)) \wedge ordinal(\alpha)
+                  apply invoke ordinals_trichotomy_in for suc(\beta), \alpha
+                  divide in(suc(\beta), \alpha) \vee equal(suc(\beta), \alpha) \vee in(\alpha, suc(\beta))
+                    case in(suc(\beta), \alpha) {}
+                    case equal(suc(\beta), \alpha) {
+                      connect ordinal(\beta) \wedge equal(\alpha, suc(\beta))
+                      lift for \beta conclude \exists \gamma (ordinal(\gamma) \wedge equal(\alpha, suc(\gamma)))
+                      contradict \exists \gamma (ordinal(\gamma) \wedge equal(\alpha, suc(\gamma)))
+                      explode in(suc(\beta), \alpha)
+                    }
+                    case in(\alpha, suc(\beta)) {
+                      apply invoke rightward suc_characterization for \beta, \alpha
+                      divide in(\alpha, \beta) \vee equal(\alpha, \beta)
+                        case in(\alpha, \beta) {
+                          split 1 ordinal(\alpha)
+                          connect in(\beta, \alpha) \wedge in(\alpha, \beta)
+                          apply invoke closed(\alpha, in) for \beta, \alpha
+                          apply invoke ordinal_is_pirrefrel for \alpha
+                          contradict in(\alpha, \alpha)
+                          explode in(suc(\beta), \alpha)
+                        }
+                        case equal(\alpha, \beta) {
+                          substitute in(\beta, \alpha) for \beta: \alpha
+                          apply invoke ordinal_is_pirrefrel for \alpha
+                          contradict in(\alpha, \alpha)
+                          explode in(suc(\beta), \alpha)
+                        }
+                    }
+                }
+              }
+              connect limit_ordinal(\alpha)
+              pad limit_ordinal(\alpha) conclude equal(\alpha, emptyset) \vee (\exists \beta (ordinal(\beta) \wedge equal(\alpha, suc(\beta)))) \vee limit_ordinal(\alpha)
+            }
+        }
+    }
+  }
+}
+
+theorem finmap_family_exists_uniquely \forall p \exists! F \forall z (in(z, F) \leftrightarrow \exists n (in(n, omega) \wedge equal(z, op(n, wo_finmap(n, p))))) {
+  any p {
+    any n, z1, z2 {
+      assume equal(z1, op(n, wo_finmap(n, p))) \wedge equal(z2, op(n, wo_finmap(n, p))) {
+        split equal(z1, op(n, wo_finmap(n, p))) \wedge equal(z2, op(n, wo_finmap(n, p)))
+        substitute equal(z1, op(n, wo_finmap(n, p))) for op(n, wo_finmap(n, p)): z2
+      }
+    }
+    fold for functional conclude functional(\lambda^P n, z. equal(z, op(n, wo_finmap(n, p))))
+    apply invoke axiom_of_replacement for omega, \lambda^P n, z. equal(z, op(n, wo_finmap(n, p)))
+    expand \exists F (replacement(omega, \lambda^P n, z. equal(z, op(n, wo_finmap(n, p))), F)) for replacement
+    apply invoke set_exists_implies_set_exists_uniquely for \lambda^P z. \exists n (in(n, omega) \wedge equal(z, op(n, wo_finmap(n, p))))
+  }
+}
+
+definition function finmap_family by finmap_family_exists_uniquely
+
+theorem finmap_family_props \forall p (fun(finmap_family(p)) \wedge dom(finmap_family(p), omega) \wedge \forall n \forall q (in(op(n, q), finmap_family(p)) \leftrightarrow in(n, omega) \wedge equal(q, wo_finmap(n, p)))) {
+  any p {
+    any z {
+      assume in(z, finmap_family(p)) {
+        apply invoke rightward finmap_family.existence for p, z
+        some n such \exists n (in(n, omega) \wedge equal(z, op(n, wo_finmap(n, p)))) {
+          split 2 in(n, omega) \wedge equal(z, op(n, wo_finmap(n, p)))
+          lift for n, wo_finmap(n, p) conclude \exists x \exists y (equal(z, op(x, y)))
+        }
+      }
+    }
+    fold for rel conclude rel(finmap_family(p))
+    any n, q1, q2 {
+      assume in(op(n, q1), finmap_family(p)) \wedge in(op(n, q2), finmap_family(p)) {
+        split in(op(n, q1), finmap_family(p)) \wedge in(op(n, q2), finmap_family(p))
+        apply invoke rightward finmap_family.existence for p, op(n, q1)
+        apply invoke rightward finmap_family.existence for p, op(n, q2)
+        some n1 such \exists m (in(m, omega) \wedge equal(op(n, q1), op(m, wo_finmap(m, p)))) {
+          split 2 in(n1, omega) \wedge equal(op(n, q1), op(n1, wo_finmap(n1, p)))
+          some n2 such \exists m (in(m, omega) \wedge equal(op(n, q2), op(m, wo_finmap(m, p)))) {
+            split 2 in(n2, omega) \wedge equal(op(n, q2), op(n2, wo_finmap(n2, p)))
+            apply invoke op_characterization for n, q1, n1, wo_finmap(n1, p)
+            split equal(n, n1) \wedge equal(q1, wo_finmap(n1, p))
+            apply invoke op_characterization for n, q2, n2, wo_finmap(n2, p)
+            split equal(n, n2) \wedge equal(q2, wo_finmap(n2, p))
+            substitute equal(q1, wo_finmap(n1, p)) for n1: n
+            substitute equal(q2, wo_finmap(n2, p)) for n2: n
+            substitute equal(q1, wo_finmap(n, p)) for wo_finmap(n, p): q2
+          }
+        }
+      }
+    }
+    connect fun(finmap_family(p))
+    any n, q {
+      assume in(op(n, q), finmap_family(p)) {
+        apply invoke rightward finmap_family.existence for p, op(n, q)
+        some m such \exists m (in(m, omega) \wedge equal(op(n, q), op(m, wo_finmap(m, p)))) {
+          split in(m, omega) \wedge equal(op(n, q), op(m, wo_finmap(m, p)))
+          apply invoke op_characterization for n, q, m, wo_finmap(m, p)
+          split equal(n, m) \wedge equal(q, wo_finmap(m, p))
+          substitute in(m, omega) for m: n
+          substitute equal(q, wo_finmap(m, p)) for m: n
+          connect in(n, omega) \wedge equal(q, wo_finmap(n, p))
+        }
+      }
+      assume in(n, omega) \wedge equal(q, wo_finmap(n, p)) {
+        split in(n, omega) \wedge equal(q, wo_finmap(n, p))
+        substitute equal(op(n, q), op(n, q)) for q[2]: wo_finmap(n, p)
+        connect in(n, omega) \wedge equal(op(n, q), op(n, wo_finmap(n, p)))
+        lift for n conclude \exists m (in(m, omega) \wedge equal(op(n, q), op(m, wo_finmap(m, p))))
+        apply invoke leftward finmap_family.existence for p, op(n, q)
+      }
+      connect in(op(n, q), finmap_family(p)) \leftrightarrow in(n, omega) \wedge equal(q, wo_finmap(n, p))
+    }
+    any n {
+      assume in(n, omega) {
+        connect in(n, omega) \wedge equal(wo_finmap(n, p), wo_finmap(n, p))
+        apply invoke leftward \forall n \forall q (in(op(n, q), finmap_family(p)) \leftrightarrow in(n, omega) \wedge equal(q, wo_finmap(n, p))) for n, wo_finmap(n, p)
+        lift for wo_finmap(n, p) conclude \exists q (in(op(n, q), finmap_family(p)))
+      }
+      assume \exists q (in(op(n, q), finmap_family(p))) {
+        some q such \exists q (in(op(n, q), finmap_family(p))) {
+          apply invoke rightward \forall n \forall q (in(op(n, q), finmap_family(p)) \leftrightarrow in(n, omega) \wedge equal(q, wo_finmap(n, p))) for n, q
+          split 1 in(n, omega) \wedge equal(q, wo_finmap(n, p))
+        }
+      }
+      connect in(n, omega) \leftrightarrow \exists q (in(op(n, q), finmap_family(p)))
+    }
+    fold for dom conclude dom(finmap_family(p), omega)
+    connect fun(finmap_family(p)) \wedge dom(finmap_family(p), omega) \wedge \forall n \forall q (in(op(n, q), finmap_family(p)) \leftrightarrow in(n, omega) \wedge equal(q, wo_finmap(n, p)))
+  }
+}
+
+definition function wo_finmap_union(p) as wo_icup(wo_omega, finmap_family(p))
+
+theorem wo_finmap_union_is_wo \forall p (is_wo(p) \to is_wo(wo_finmap_union(p)) \wedge \forall r (in(r, ffield(wo_finmap_union(p))) \leftrightarrow \exists n (in(n, omega) \wedge in(r, fmapset(n, ffield(p)))))) {
+  any p {
+    assume is_wo(p) {
+      assert wo_omega_is_wo
+      split wo_omega_is_wo
+      apply finmap_family_props for p
+      split fun(finmap_family(p)) \wedge dom(finmap_family(p), omega) \wedge \forall n \forall q (in(op(n, q), finmap_family(p)) \leftrightarrow in(n, omega) \wedge equal(q, wo_finmap(n, p)))
+      any n, q {
+        assume in(op(n, q), finmap_family(p)) {
+          apply invoke rightward \forall n \forall q (in(op(n, q), finmap_family(p)) \leftrightarrow in(n, omega) \wedge equal(q, wo_finmap(n, p))) for n, q
+          split in(n, omega) \wedge equal(q, wo_finmap(n, p))
+          apply invoke rightward omega.existence for n
+          connect is_wo(p) \wedge natural(n)
+          apply invoke wo_finmap_is_wo for p, n
+          split 1 is_wo(wo_finmap(n, p)) \wedge is_refrel(wo_finmap(n, p)) \wedge equal(ffield(wo_finmap(n, p)), fmapset(n, ffield(p)))
+          substitute is_wo(wo_finmap(n, p)) for wo_finmap(n, p): q
+        }
+      }
+      substitute dom(finmap_family(p), omega) for omega: ffield(wo_omega)
+      connect is_wo(wo_omega) \wedge fun(finmap_family(p)) \wedge dom(finmap_family(p), ffield(wo_omega)) \wedge \forall n \forall q (in(op(n, q), finmap_family(p)) \to is_wo(q))
+      apply invoke wo_icup_is_wo for wo_omega, finmap_family(p)
+      fold for wo_finmap_union conclude is_wo(wo_finmap_union(p)) \wedge is_refrel(wo_finmap_union(p)) \wedge equal(ffield(wo_finmap_union(p)), ffield(fbigcup(fran(finmap_family(p)))))
+      split is_wo(wo_finmap_union(p)) \wedge is_refrel(wo_finmap_union(p)) \wedge equal(ffield(wo_finmap_union(p)), ffield(fbigcup(fran(finmap_family(p)))))
+      apply fran.existence for finmap_family(p)
+      any r {
+        assume in(r, ffield(wo_finmap_union(p))) {
+          substitute in(r, ffield(wo_finmap_union(p))) for ffield(wo_finmap_union(p)): ffield(fbigcup(fran(finmap_family(p))))
+          apply invoke rightward in_ffield_fbigcup for fran(finmap_family(p)), r
+          some q such \exists q (in(q, fran(finmap_family(p))) \wedge in(r, ffield(q))) {
+            split in(q, fran(finmap_family(p))) \wedge in(r, ffield(q))
+            apply invoke rightward ran(finmap_family(p), fran(finmap_family(p))) for q
+            some n such \exists n (in(op(n, q), finmap_family(p))) {
+              apply invoke rightward \forall n \forall q (in(op(n, q), finmap_family(p)) \leftrightarrow in(n, omega) \wedge equal(q, wo_finmap(n, p))) for n, q
+              split in(n, omega) \wedge equal(q, wo_finmap(n, p))
+              apply invoke rightward omega.existence for n
+              connect is_wo(p) \wedge natural(n)
+              apply invoke wo_finmap_is_wo for p, n
+              split 3 is_wo(wo_finmap(n, p)) \wedge is_refrel(wo_finmap(n, p)) \wedge equal(ffield(wo_finmap(n, p)), fmapset(n, ffield(p)))
+              substitute in(r, ffield(q)) for q: wo_finmap(n, p)
+              substitute in(r, ffield(wo_finmap(n, p))) for ffield(wo_finmap(n, p)): fmapset(n, ffield(p))
+              connect in(n, omega) \wedge in(r, fmapset(n, ffield(p)))
+              lift for n conclude \exists n (in(n, omega) \wedge in(r, fmapset(n, ffield(p))))
+            }
+          }
+        }
+        assume \exists n (in(n, omega) \wedge in(r, fmapset(n, ffield(p)))) {
+          some n such \exists n (in(n, omega) \wedge in(r, fmapset(n, ffield(p)))) {
+            split in(n, omega) \wedge in(r, fmapset(n, ffield(p)))
+            apply invoke rightward omega.existence for n
+            connect is_wo(p) \wedge natural(n)
+            apply invoke wo_finmap_is_wo for p, n
+            split 3 is_wo(wo_finmap(n, p)) \wedge is_refrel(wo_finmap(n, p)) \wedge equal(ffield(wo_finmap(n, p)), fmapset(n, ffield(p)))
+            connect in(n, omega) \wedge equal(wo_finmap(n, p), wo_finmap(n, p))
+            apply invoke leftward \forall n \forall q (in(op(n, q), finmap_family(p)) \leftrightarrow in(n, omega) \wedge equal(q, wo_finmap(n, p))) for n, wo_finmap(n, p)
+            lift for n conclude \exists m (in(op(m, wo_finmap(n, p)), finmap_family(p)))
+            apply invoke leftward ran(finmap_family(p), fran(finmap_family(p))) for wo_finmap(n, p)
+            substitute in(r, fmapset(n, ffield(p))) for fmapset(n, ffield(p)): ffield(wo_finmap(n, p))
+            connect in(wo_finmap(n, p), fran(finmap_family(p))) \wedge in(r, ffield(wo_finmap(n, p)))
+            lift for wo_finmap(n, p) conclude \exists q (in(q, fran(finmap_family(p))) \wedge in(r, ffield(q)))
+            apply invoke leftward in_ffield_fbigcup for fran(finmap_family(p)), r
+            substitute in(r, ffield(fbigcup(fran(finmap_family(p))))) for ffield(fbigcup(fran(finmap_family(p)))): ffield(wo_finmap_union(p))
+          }
+        }
+        connect in(r, ffield(wo_finmap_union(p))) \leftrightarrow \exists n (in(n, omega) \wedge in(r, fmapset(n, ffield(p))))
+      }
+      connect is_wo(wo_finmap_union(p)) \wedge \forall r (in(r, ffield(wo_finmap_union(p))) \leftrightarrow \exists n (in(n, omega) \wedge in(r, fmapset(n, ffield(p)))))
+    }
+  }
+}
+
+definition function wo_def_code(p) as wo_prod(wo_prod(wo_setformula, wo_omega), wo_finmap_union(p))
+
+theorem wo_def_code_is_wo \forall p (is_wo(p) \to is_wo(wo_def_code(p)) \wedge equal(ffield(wo_def_code(p)), ftimes(ftimes(setlang.formula, omega), ffield(wo_finmap_union(p))))) {
+  any p {
+    assume is_wo(p) {
+      assert wo_setformula_is_wo
+      split wo_setformula_is_wo
+      assert wo_omega_is_wo
+      split wo_omega_is_wo
+      connect is_wo(wo_setformula) \wedge is_wo(wo_omega)
+      apply invoke wo_prod_is_wo for wo_setformula, wo_omega
+      split is_wo(wo_prod(wo_setformula, wo_omega)) \wedge is_refrel(wo_prod(wo_setformula, wo_omega)) \wedge equal(ffield(wo_prod(wo_setformula, wo_omega)), ftimes(ffield(wo_setformula), ffield(wo_omega)))
+      substitute equal(ffield(wo_prod(wo_setformula, wo_omega)), ftimes(ffield(wo_setformula), ffield(wo_omega))) for ffield(wo_setformula): setlang.formula, ffield(wo_omega): omega
+      apply invoke wo_finmap_union_is_wo for p
+      split 1 is_wo(wo_finmap_union(p)) \wedge \forall r (in(r, ffield(wo_finmap_union(p))) \leftrightarrow \exists n (in(n, omega) \wedge in(r, fmapset(n, ffield(p)))))
+      connect is_wo(wo_prod(wo_setformula, wo_omega)) \wedge is_wo(wo_finmap_union(p))
+      apply invoke wo_prod_is_wo for wo_prod(wo_setformula, wo_omega), wo_finmap_union(p)
+      fold for wo_def_code conclude is_wo(wo_def_code(p)) \wedge is_refrel(wo_def_code(p)) \wedge equal(ffield(wo_def_code(p)), ftimes(ffield(wo_prod(wo_setformula, wo_omega)), ffield(wo_finmap_union(p))))
+      split is_wo(wo_def_code(p)) \wedge is_refrel(wo_def_code(p)) \wedge equal(ffield(wo_def_code(p)), ftimes(ffield(wo_prod(wo_setformula, wo_omega)), ffield(wo_finmap_union(p))))
+      substitute equal(ffield(wo_def_code(p)), ftimes(ffield(wo_prod(wo_setformula, wo_omega)), ffield(wo_finmap_union(p)))) for ffield(wo_prod(wo_setformula, wo_omega)): ftimes(setlang.formula, omega)
+      connect is_wo(wo_def_code(p)) \wedge equal(ffield(wo_def_code(p)), ftimes(ftimes(setlang.formula, omega), ffield(wo_finmap_union(p))))
+    }
+  }
+}
+
+theorem def_eval_exists_uniquely \forall p \forall a0 \exists! f \forall z (in(z, f) \leftrightarrow in(z, ftimes(ffield(wo_def_code(p)), fdef(ffield(p)))) \wedge \exists \phi \exists v \exists r \exists Y (in(\phi, setlang.formula) \wedge in(v, omega) \wedge in(r, ffield(wo_finmap_union(p))) \wedge in(Y, fdef(ffield(p))) \wedge equal(z, op(op(op(\phi, v), r), Y)) \wedge sep(ffield(p), \lambda^P x. epstruct(ffield(p)).sat(fupdate(pad_assign(r, fdom(r), a0), v, x), \phi), Y))) {
+  any p, a0 {
+    apply separation_exists_uniquely for ftimes(ffield(wo_def_code(p)), fdef(ffield(p))), \lambda^P z. \exists \phi \exists v \exists r \exists Y (in(\phi, setlang.formula) \wedge in(v, omega) \wedge in(r, ffield(wo_finmap_union(p))) \wedge in(Y, fdef(ffield(p))) \wedge equal(z, op(op(op(\phi, v), r), Y)) \wedge sep(ffield(p), \lambda^P x. epstruct(ffield(p)).sat(fupdate(pad_assign(r, fdom(r), a0), v, x), \phi), Y))
+    expand \exists! f (sep(ftimes(ffield(wo_def_code(p)), fdef(ffield(p))), \lambda^P z. \exists \phi \exists v \exists r \exists Y (in(\phi, setlang.formula) \wedge in(v, omega) \wedge in(r, ffield(wo_finmap_union(p))) \wedge in(Y, fdef(ffield(p))) \wedge equal(z, op(op(op(\phi, v), r), Y)) \wedge sep(ffield(p), \lambda^P x. epstruct(ffield(p)).sat(fupdate(pad_assign(r, fdom(r), a0), v, x), \phi), Y)), f)) for sep[1]
+  }
+}
+
+definition function def_eval by def_eval_exists_uniquely
+
+theorem def_eval_props \forall p \forall a0 (is_wo(p) \wedge in(a0, ffield(p)) \to fun(def_eval(p, a0)) \wedge dom(def_eval(p, a0), ffield(wo_def_code(p))) \wedge equal(fcup(singleton(emptyset), fran(def_eval(p, a0))), fdef(ffield(p)))) {
+  any p, a0 {
+    assume is_wo(p) \wedge in(a0, ffield(p)) {
+      split is_wo(p) \wedge in(a0, ffield(p))
+      apply invoke wo_finmap_union_is_wo for p
+      split is_wo(wo_finmap_union(p)) \wedge \forall r (in(r, ffield(wo_finmap_union(p))) \leftrightarrow \exists n (in(n, omega) \wedge in(r, fmapset(n, ffield(p)))))
+      apply invoke wo_def_code_is_wo for p
+      split is_wo(wo_def_code(p)) \wedge equal(ffield(wo_def_code(p)), ftimes(ftimes(setlang.formula, omega), ffield(wo_finmap_union(p))))
+      any z {
+        assume in(z, def_eval(p, a0)) {
+          apply invoke rightward def_eval.existence for p, a0, z
+          split 2 in(z, ftimes(ffield(wo_def_code(p)), fdef(ffield(p)))) \wedge \exists \phi \exists v \exists r \exists Y (in(\phi, setlang.formula) \wedge in(v, omega) \wedge in(r, ffield(wo_finmap_union(p))) \wedge in(Y, fdef(ffield(p))) \wedge equal(z, op(op(op(\phi, v), r), Y)) \wedge sep(ffield(p), \lambda^P x. epstruct(ffield(p)).sat(fupdate(pad_assign(r, fdom(r), a0), v, x), \phi), Y))
+          some \phi, v, r, Y such \exists \phi \exists v \exists r \exists Y (in(\phi, setlang.formula) \wedge in(v, omega) \wedge in(r, ffield(wo_finmap_union(p))) \wedge in(Y, fdef(ffield(p))) \wedge equal(z, op(op(op(\phi, v), r), Y)) \wedge sep(ffield(p), \lambda^P x. epstruct(ffield(p)).sat(fupdate(pad_assign(r, fdom(r), a0), v, x), \phi), Y)) {
+            split 5 in(\phi, setlang.formula) \wedge in(v, omega) \wedge in(r, ffield(wo_finmap_union(p))) \wedge in(Y, fdef(ffield(p))) \wedge equal(z, op(op(op(\phi, v), r), Y)) \wedge sep(ffield(p), \lambda^P x. epstruct(ffield(p)).sat(fupdate(pad_assign(r, fdom(r), a0), v, x), \phi), Y)
+            lift for op(op(\phi, v), r), Y conclude \exists c \exists y (equal(z, op(c, y)))
+          }
+        }
+      }
+      fold for rel conclude rel(def_eval(p, a0))
+      any c, Y1, Y2 {
+        assume in(op(c, Y1), def_eval(p, a0)) \wedge in(op(c, Y2), def_eval(p, a0)) {
+          split in(op(c, Y1), def_eval(p, a0)) \wedge in(op(c, Y2), def_eval(p, a0))
+          apply invoke rightward def_eval.existence for p, a0, op(c, Y1)
+          split 2 in(op(c, Y1), ftimes(ffield(wo_def_code(p)), fdef(ffield(p)))) \wedge \exists \phi \exists v \exists r \exists Y (in(\phi, setlang.formula) \wedge in(v, omega) \wedge in(r, ffield(wo_finmap_union(p))) \wedge in(Y, fdef(ffield(p))) \wedge equal(op(c, Y1), op(op(op(\phi, v), r), Y)) \wedge sep(ffield(p), \lambda^P x. epstruct(ffield(p)).sat(fupdate(pad_assign(r, fdom(r), a0), v, x), \phi), Y))
+          apply invoke rightward def_eval.existence for p, a0, op(c, Y2)
+          split 2 in(op(c, Y2), ftimes(ffield(wo_def_code(p)), fdef(ffield(p)))) \wedge \exists \phi \exists v \exists r \exists Y (in(\phi, setlang.formula) \wedge in(v, omega) \wedge in(r, ffield(wo_finmap_union(p))) \wedge in(Y, fdef(ffield(p))) \wedge equal(op(c, Y2), op(op(op(\phi, v), r), Y)) \wedge sep(ffield(p), \lambda^P x. epstruct(ffield(p)).sat(fupdate(pad_assign(r, fdom(r), a0), v, x), \phi), Y))
+          some \phi1, v1, r1, W1 such \exists \phi \exists v \exists r \exists Y (in(\phi, setlang.formula) \wedge in(v, omega) \wedge in(r, ffield(wo_finmap_union(p))) \wedge in(Y, fdef(ffield(p))) \wedge equal(op(c, Y1), op(op(op(\phi, v), r), Y)) \wedge sep(ffield(p), \lambda^P x. epstruct(ffield(p)).sat(fupdate(pad_assign(r, fdom(r), a0), v, x), \phi), Y)) {
+            split in(\phi1, setlang.formula) \wedge in(v1, omega) \wedge in(r1, ffield(wo_finmap_union(p))) \wedge in(W1, fdef(ffield(p))) \wedge equal(op(c, Y1), op(op(op(\phi1, v1), r1), W1)) \wedge sep(ffield(p), \lambda^P x. epstruct(ffield(p)).sat(fupdate(pad_assign(r1, fdom(r1), a0), v1, x), \phi1), W1)
+            some \phi2, v2, r2, W2 such \exists \phi \exists v \exists r \exists Y (in(\phi, setlang.formula) \wedge in(v, omega) \wedge in(r, ffield(wo_finmap_union(p))) \wedge in(Y, fdef(ffield(p))) \wedge equal(op(c, Y2), op(op(op(\phi, v), r), Y)) \wedge sep(ffield(p), \lambda^P x. epstruct(ffield(p)).sat(fupdate(pad_assign(r, fdom(r), a0), v, x), \phi), Y)) {
+              split in(\phi2, setlang.formula) \wedge in(v2, omega) \wedge in(r2, ffield(wo_finmap_union(p))) \wedge in(W2, fdef(ffield(p))) \wedge equal(op(c, Y2), op(op(op(\phi2, v2), r2), W2)) \wedge sep(ffield(p), \lambda^P x. epstruct(ffield(p)).sat(fupdate(pad_assign(r2, fdom(r2), a0), v2, x), \phi2), W2)
+              apply invoke op_characterization for c, Y1, op(op(\phi1, v1), r1), W1
+              split equal(c, op(op(\phi1, v1), r1)) \wedge equal(Y1, W1)
+              apply invoke op_characterization for c, Y2, op(op(\phi2, v2), r2), W2
+              split equal(c, op(op(\phi2, v2), r2)) \wedge equal(Y2, W2)
+              substitute equal(c, op(op(\phi1, v1), r1)) for c: op(op(\phi2, v2), r2)
+              apply invoke op_characterization for op(\phi2, v2), r2, op(\phi1, v1), r1
+              split equal(op(\phi2, v2), op(\phi1, v1)) \wedge equal(r2, r1)
+              apply invoke op_characterization for \phi2, v2, \phi1, v1
+              split equal(\phi2, \phi1) \wedge equal(v2, v1)
+              substitute sep(ffield(p), \lambda^P x. epstruct(ffield(p)).sat(fupdate(pad_assign(r1, fdom(r1), a0), v1, x), \phi1), W1) for W1: Y1
+              substitute sep(ffield(p), \lambda^P x. epstruct(ffield(p)).sat(fupdate(pad_assign(r2, fdom(r2), a0), v2, x), \phi2), W2) for \phi2: \phi1, v2: v1, r2: r1, W2: Y2
+              connect sep(ffield(p), \lambda^P x. epstruct(ffield(p)).sat(fupdate(pad_assign(r1, fdom(r1), a0), v1, x), \phi1), Y1) \wedge sep(ffield(p), \lambda^P x. epstruct(ffield(p)).sat(fupdate(pad_assign(r1, fdom(r1), a0), v1, x), \phi1), Y2)
+              apply invoke sep_is_unique for ffield(p), \lambda^P x. epstruct(ffield(p)).sat(fupdate(pad_assign(r1, fdom(r1), a0), v1, x), \phi1), Y1, Y2
+            }
+          }
+        }
+      }
+      connect fun(def_eval(p, a0))
+      any c {
+        assume in(c, ffield(wo_def_code(p))) {
+          substitute in(c, ffield(wo_def_code(p))) for ffield(wo_def_code(p)): ftimes(ftimes(setlang.formula, omega), ffield(wo_finmap_union(p)))
+          apply invoke rightward ftimes_characterization for ftimes(setlang.formula, omega), ffield(wo_finmap_union(p)), c
+          some fv, r such \exists fv \exists r (in(fv, ftimes(setlang.formula, omega)) \wedge in(r, ffield(wo_finmap_union(p))) \wedge equal(c, op(fv, r))) {
+            split in(fv, ftimes(setlang.formula, omega)) \wedge in(r, ffield(wo_finmap_union(p))) \wedge equal(c, op(fv, r))
+            apply invoke rightward ftimes_characterization for setlang.formula, omega, fv
+            some \phi, v such \exists \phi \exists v (in(\phi, setlang.formula) \wedge in(v, omega) \wedge equal(fv, op(\phi, v))) {
+              split in(\phi, setlang.formula) \wedge in(v, omega) \wedge equal(fv, op(\phi, v))
+              substitute equal(c, op(fv, r)) for fv: op(\phi, v)
+              apply invoke rightward \forall r (in(r, ffield(wo_finmap_union(p))) \leftrightarrow \exists n (in(n, omega) \wedge in(r, fmapset(n, ffield(p))))) for r
+              some n such \exists n (in(n, omega) \wedge in(r, fmapset(n, ffield(p)))) {
+                split in(n, omega) \wedge in(r, fmapset(n, ffield(p)))
+                apply invoke rightward fmapset_characterization for n, ffield(p), r
+                split 2 map(r, n, ffield(p))
+                substitute in(n, omega) for n: fdom(r)
+                substitute map(r, n, ffield(p)) for n: fdom(r)
+                connect in(fdom(r), omega) \wedge map(r, fdom(r), ffield(p)) \wedge in(a0, ffield(p))
+                apply invoke pad_assign_is_map for ffield(p), fdom(r), r, a0
+                split 1 epstruct(ffield(p)).assignment(pad_assign(r, fdom(r), a0)) \wedge \forall k \forall a (in(k, fdom(r)) \to (in(op(k, a), pad_assign(r, fdom(r), a0)) \leftrightarrow in(op(k, a), r)))
+                apply axiom_of_separation for ffield(p), \lambda^P x. epstruct(ffield(p)).sat(fupdate(pad_assign(r, fdom(r), a0), v, x), \phi)
+                some Y such \exists Y (sep(ffield(p), \lambda^P x. epstruct(ffield(p)).sat(fupdate(pad_assign(r, fdom(r), a0), v, x), \phi), Y)) {
+                  apply invoke sep_is_subset for ffield(p), \lambda^P x. epstruct(ffield(p)).sat(fupdate(pad_assign(r, fdom(r), a0), v, x), \phi), Y
+                  apply invoke leftward fpowerset_characterization for ffield(p), Y
+                  connect in(pad_assign(r, fdom(r), a0), fmapset(omega, ffield(p))) \wedge in(\phi, setlang.formula) \wedge in(v, omega) \wedge sep(ffield(p), \lambda^P x. epstruct(ffield(p)).sat(fupdate(pad_assign(r, fdom(r), a0), v, x), \phi), Y)
+                  lift for pad_assign(r, fdom(r), a0), \phi, v conclude \exists s \exists \phi \exists v (in(s, fmapset(setlang.var, ffield(p))) \wedge in(\phi, setlang.formula) \wedge in(v, setlang.var) \wedge sep(ffield(p), \lambda^P x. epstruct(ffield(p)).sat(fupdate(s, v, x), \phi), Y))
+                  pad \exists s \exists \phi \exists v (in(s, fmapset(setlang.var, ffield(p))) \wedge in(\phi, setlang.formula) \wedge in(v, setlang.var) \wedge sep(ffield(p), \lambda^P x. epstruct(ffield(p)).sat(fupdate(s, v, x), \phi), Y)) conclude def_member(ffield(p), Y)
+                  connect in(Y, fpowerset(ffield(p))) \wedge def_member(ffield(p), Y)
+                  apply invoke leftward fdef_characterization for ffield(p), Y
+                  connect in(c, ffield(wo_def_code(p))) \wedge in(Y, fdef(ffield(p))) \wedge equal(op(c, Y), op(c, Y))
+                  lift for c, Y conclude \exists a \exists b (in(a, ffield(wo_def_code(p))) \wedge in(b, fdef(ffield(p))) \wedge equal(op(c, Y), op(a, b)))
+                  apply invoke leftward ftimes_characterization for ffield(wo_def_code(p)), fdef(ffield(p)), op(c, Y)
+                  substitute equal(op(c, Y), op(c, Y)) for c[2]: op(op(\phi, v), r)
+                  connect in(\phi, setlang.formula) \wedge in(v, omega) \wedge in(r, ffield(wo_finmap_union(p))) \wedge in(Y, fdef(ffield(p))) \wedge equal(op(c, Y), op(op(op(\phi, v), r), Y)) \wedge sep(ffield(p), \lambda^P x. epstruct(ffield(p)).sat(fupdate(pad_assign(r, fdom(r), a0), v, x), \phi), Y)
+                  lift for \phi, v, r, Y conclude \exists \phi1 \exists v1 \exists r1 \exists W (in(\phi1, setlang.formula) \wedge in(v1, omega) \wedge in(r1, ffield(wo_finmap_union(p))) \wedge in(W, fdef(ffield(p))) \wedge equal(op(c, Y), op(op(op(\phi1, v1), r1), W)) \wedge sep(ffield(p), \lambda^P x. epstruct(ffield(p)).sat(fupdate(pad_assign(r1, fdom(r1), a0), v1, x), \phi1), W))
+                  connect in(op(c, Y), ftimes(ffield(wo_def_code(p)), fdef(ffield(p)))) \wedge \exists \phi1 \exists v1 \exists r1 \exists W (in(\phi1, setlang.formula) \wedge in(v1, omega) \wedge in(r1, ffield(wo_finmap_union(p))) \wedge in(W, fdef(ffield(p))) \wedge equal(op(c, Y), op(op(op(\phi1, v1), r1), W)) \wedge sep(ffield(p), \lambda^P x. epstruct(ffield(p)).sat(fupdate(pad_assign(r1, fdom(r1), a0), v1, x), \phi1), W))
+                  apply invoke leftward def_eval.existence for p, a0, op(c, Y)
+                  lift for Y conclude \exists Y (in(op(c, Y), def_eval(p, a0)))
+                }
+              }
+            }
+          }
+        }
+        assume \exists Y (in(op(c, Y), def_eval(p, a0))) {
+          some Y such \exists Y (in(op(c, Y), def_eval(p, a0))) {
+            apply invoke rightward def_eval.existence for p, a0, op(c, Y)
+            split 1 in(op(c, Y), ftimes(ffield(wo_def_code(p)), fdef(ffield(p)))) \wedge \exists \phi \exists v \exists r \exists W (in(\phi, setlang.formula) \wedge in(v, omega) \wedge in(r, ffield(wo_finmap_union(p))) \wedge in(W, fdef(ffield(p))) \wedge equal(op(c, Y), op(op(op(\phi, v), r), W)) \wedge sep(ffield(p), \lambda^P x. epstruct(ffield(p)).sat(fupdate(pad_assign(r, fdom(r), a0), v, x), \phi), W))
+            apply invoke rightward ftimes_characterization for ffield(wo_def_code(p)), fdef(ffield(p)), op(c, Y)
+            some c', Y' such \exists c' \exists Y' (in(c', ffield(wo_def_code(p))) \wedge in(Y', fdef(ffield(p))) \wedge equal(op(c, Y), op(c', Y'))) {
+              split in(c', ffield(wo_def_code(p))) \wedge in(Y', fdef(ffield(p))) \wedge equal(op(c, Y), op(c', Y'))
+              apply invoke op_characterization for c, Y, c', Y'
+              split 1 equal(c, c') \wedge equal(Y, Y')
+              substitute in(c', ffield(wo_def_code(p))) for c': c
+            }
+          }
+        }
+        connect in(c, ffield(wo_def_code(p))) \leftrightarrow \exists Y (in(op(c, Y), def_eval(p, a0)))
+      }
+      fold for dom conclude dom(def_eval(p, a0), ffield(wo_def_code(p)))
+      any Y {
+        apply fran.existence for def_eval(p, a0)
+        assume in(Y, fcup(singleton(emptyset), fran(def_eval(p, a0)))) {
+          apply invoke rightward fcup_characterization for singleton(emptyset), fran(def_eval(p, a0)), Y
+          divide in(Y, singleton(emptyset)) \vee in(Y, fran(def_eval(p, a0)))
+            case in(Y, singleton(emptyset)) {
+              apply invoke rightward singleton_characterization for emptyset, Y
+              apply emptyset_in_fdef for ffield(p)
+              substitute in(emptyset, fdef(ffield(p))) for emptyset: Y
+            }
+            case in(Y, fran(def_eval(p, a0))) {
+              apply invoke rightward ran(def_eval(p, a0), fran(def_eval(p, a0))) for Y
+              some c such \exists c (in(op(c, Y), def_eval(p, a0))) {
+                apply invoke rightward def_eval.existence for p, a0, op(c, Y)
+                split 1 in(op(c, Y), ftimes(ffield(wo_def_code(p)), fdef(ffield(p)))) \wedge \exists \phi \exists v \exists r \exists W (in(\phi, setlang.formula) \wedge in(v, omega) \wedge in(r, ffield(wo_finmap_union(p))) \wedge in(W, fdef(ffield(p))) \wedge equal(op(c, Y), op(op(op(\phi, v), r), W)) \wedge sep(ffield(p), \lambda^P x. epstruct(ffield(p)).sat(fupdate(pad_assign(r, fdom(r), a0), v, x), \phi), W))
+                apply invoke rightward ftimes_characterization for ffield(wo_def_code(p)), fdef(ffield(p)), op(c, Y)
+                some c', Y' such \exists c' \exists Y' (in(c', ffield(wo_def_code(p))) \wedge in(Y', fdef(ffield(p))) \wedge equal(op(c, Y), op(c', Y'))) {
+                  split in(c', ffield(wo_def_code(p))) \wedge in(Y', fdef(ffield(p))) \wedge equal(op(c, Y), op(c', Y'))
+                  apply invoke op_characterization for c, Y, c', Y'
+                  split 2 equal(c, c') \wedge equal(Y, Y')
+                  substitute in(Y', fdef(ffield(p))) for Y': Y
+                }
+              }
+            }
+        }
+        assume in(Y, fdef(ffield(p))) {
+          connect in(a0, ffield(p)) \wedge in(Y, fdef(ffield(p)))
+          apply invoke fdef_finite_support for ffield(p), a0, Y
+          divide equal(Y, emptyset) \vee \exists \phi \exists v \exists n \exists r (in(\phi, setlang.formula) \wedge in(v, omega) \wedge in(n, omega) \wedge in(r, fmapset(n, ffield(p))) \wedge sep(ffield(p), \lambda^P x. epstruct(ffield(p)).sat(fupdate(pad_assign(r, n, a0), v, x), \phi), Y))
+            case equal(Y, emptyset) {
+              apply invoke leftward singleton_characterization for emptyset, Y
+              pad in(Y, singleton(emptyset)) conclude in(Y, singleton(emptyset)) \vee in(Y, fran(def_eval(p, a0)))
+            }
+            case \exists \phi \exists v \exists n \exists r (in(\phi, setlang.formula) \wedge in(v, omega) \wedge in(n, omega) \wedge in(r, fmapset(n, ffield(p))) \wedge sep(ffield(p), \lambda^P x. epstruct(ffield(p)).sat(fupdate(pad_assign(r, n, a0), v, x), \phi), Y)) {
+              some \phi, v, n, r such \exists \phi \exists v \exists n \exists r (in(\phi, setlang.formula) \wedge in(v, omega) \wedge in(n, omega) \wedge in(r, fmapset(n, ffield(p))) \wedge sep(ffield(p), \lambda^P x. epstruct(ffield(p)).sat(fupdate(pad_assign(r, n, a0), v, x), \phi), Y)) {
+                split in(\phi, setlang.formula) \wedge in(v, omega) \wedge in(n, omega) \wedge in(r, fmapset(n, ffield(p))) \wedge sep(ffield(p), \lambda^P x. epstruct(ffield(p)).sat(fupdate(pad_assign(r, n, a0), v, x), \phi), Y)
+                apply invoke rightward fmapset_characterization for n, ffield(p), r
+                split 2 map(r, n, ffield(p))
+                substitute sep(ffield(p), \lambda^P x. epstruct(ffield(p)).sat(fupdate(pad_assign(r, n, a0), v, x), \phi), Y) for n: fdom(r)
+                connect in(n, omega) \wedge in(r, fmapset(n, ffield(p)))
+                lift for n conclude \exists n (in(n, omega) \wedge in(r, fmapset(n, ffield(p))))
+                apply invoke leftward \forall r (in(r, ffield(wo_finmap_union(p))) \leftrightarrow \exists n (in(n, omega) \wedge in(r, fmapset(n, ffield(p))))) for r
+                connect in(\phi, setlang.formula) \wedge in(v, omega) \wedge equal(op(\phi, v), op(\phi, v))
+                lift for \phi, v conclude \exists a \exists b (in(a, setlang.formula) \wedge in(b, omega) \wedge equal(op(\phi, v), op(a, b)))
+                apply invoke leftward ftimes_characterization for setlang.formula, omega, op(\phi, v)
+                connect in(op(\phi, v), ftimes(setlang.formula, omega)) \wedge in(r, ffield(wo_finmap_union(p))) \wedge equal(op(op(\phi, v), r), op(op(\phi, v), r))
+                lift for op(\phi, v), r conclude \exists a \exists b (in(a, ftimes(setlang.formula, omega)) \wedge in(b, ffield(wo_finmap_union(p))) \wedge equal(op(op(\phi, v), r), op(a, b)))
+                apply invoke leftward ftimes_characterization for ftimes(setlang.formula, omega), ffield(wo_finmap_union(p)), op(op(\phi, v), r)
+                substitute in(op(op(\phi, v), r), ftimes(ftimes(setlang.formula, omega), ffield(wo_finmap_union(p)))) for ftimes(ftimes(setlang.formula, omega), ffield(wo_finmap_union(p))): ffield(wo_def_code(p))
+                connect in(op(op(\phi, v), r), ffield(wo_def_code(p))) \wedge in(Y, fdef(ffield(p))) \wedge equal(op(op(op(\phi, v), r), Y), op(op(op(\phi, v), r), Y))
+                lift for op(op(\phi, v), r), Y conclude \exists a \exists b (in(a, ffield(wo_def_code(p))) \wedge in(b, fdef(ffield(p))) \wedge equal(op(op(op(\phi, v), r), Y), op(a, b)))
+                apply invoke leftward ftimes_characterization for ffield(wo_def_code(p)), fdef(ffield(p)), op(op(op(\phi, v), r), Y)
+                connect in(\phi, setlang.formula) \wedge in(v, omega) \wedge in(r, ffield(wo_finmap_union(p))) \wedge in(Y, fdef(ffield(p))) \wedge equal(op(op(op(\phi, v), r), Y), op(op(op(\phi, v), r), Y)) \wedge sep(ffield(p), \lambda^P x. epstruct(ffield(p)).sat(fupdate(pad_assign(r, fdom(r), a0), v, x), \phi), Y)
+                lift for \phi, v, r, Y conclude \exists \phi1 \exists v1 \exists r1 \exists W (in(\phi1, setlang.formula) \wedge in(v1, omega) \wedge in(r1, ffield(wo_finmap_union(p))) \wedge in(W, fdef(ffield(p))) \wedge equal(op(op(op(\phi, v), r), Y), op(op(op(\phi1, v1), r1), W)) \wedge sep(ffield(p), \lambda^P x. epstruct(ffield(p)).sat(fupdate(pad_assign(r1, fdom(r1), a0), v1, x), \phi1), W))
+                connect in(op(op(op(\phi, v), r), Y), ftimes(ffield(wo_def_code(p)), fdef(ffield(p)))) \wedge \exists \phi1 \exists v1 \exists r1 \exists W (in(\phi1, setlang.formula) \wedge in(v1, omega) \wedge in(r1, ffield(wo_finmap_union(p))) \wedge in(W, fdef(ffield(p))) \wedge equal(op(op(op(\phi, v), r), Y), op(op(op(\phi1, v1), r1), W)) \wedge sep(ffield(p), \lambda^P x. epstruct(ffield(p)).sat(fupdate(pad_assign(r1, fdom(r1), a0), v1, x), \phi1), W))
+                apply invoke leftward def_eval.existence for p, a0, op(op(op(\phi, v), r), Y)
+                lift for op(op(\phi, v), r) conclude \exists c (in(op(c, Y), def_eval(p, a0)))
+                apply invoke leftward ran(def_eval(p, a0), fran(def_eval(p, a0))) for Y
+                pad in(Y, fran(def_eval(p, a0))) conclude in(Y, singleton(emptyset)) \vee in(Y, fran(def_eval(p, a0)))
+              }
+            }
+          apply invoke leftward fcup_characterization for singleton(emptyset), fran(def_eval(p, a0)), Y
+        }
+        connect in(Y, fcup(singleton(emptyset), fran(def_eval(p, a0)))) \leftrightarrow in(Y, fdef(ffield(p)))
+      }
+      apply invoke axiom_of_extensionality for fcup(singleton(emptyset), fran(def_eval(p, a0))), fdef(ffield(p))
+      connect fun(def_eval(p, a0)) \wedge dom(def_eval(p, a0), ffield(wo_def_code(p))) \wedge equal(fcup(singleton(emptyset), fran(def_eval(p, a0))), fdef(ffield(p)))
+    }
+  }
+}
+
+definition function wo_def_nonempty_fn(p, a0) as wo_sum(p, wo_sum(wo_singleton(emptyset), wo_image(wo_def_code(p), def_eval(p, a0))))
+
+theorem wo_def_nonempty_props \forall p \forall a0 (is_wo(p) \wedge in(a0, ffield(p)) \to is_wo(wo_def_nonempty_fn(p, a0)) \wedge equal(ffield(wo_def_nonempty_fn(p, a0)), fcup(ffield(p), fdef(ffield(p)))) \wedge wo_end_ext(p, wo_def_nonempty_fn(p, a0))) {
+  any p, a0 {
+    assume is_wo(p) \wedge in(a0, ffield(p)) {
+      split is_wo(p) \wedge in(a0, ffield(p))
+      apply invoke wo_def_code_is_wo for p
+      split 1 is_wo(wo_def_code(p)) \wedge equal(ffield(wo_def_code(p)), ftimes(ftimes(setlang.formula, omega), ffield(wo_finmap_union(p))))
+      connect is_wo(p) \wedge in(a0, ffield(p))
+      apply invoke def_eval_props for p, a0
+      split fun(def_eval(p, a0)) \wedge dom(def_eval(p, a0), ffield(wo_def_code(p))) \wedge equal(fcup(singleton(emptyset), fran(def_eval(p, a0))), fdef(ffield(p)))
+      connect is_wo(wo_def_code(p)) \wedge fun(def_eval(p, a0)) \wedge dom(def_eval(p, a0), ffield(wo_def_code(p)))
+      apply invoke wo_image_is_wo for wo_def_code(p), def_eval(p, a0)
+      split is_wo(wo_image(wo_def_code(p), def_eval(p, a0))) \wedge is_refrel(wo_image(wo_def_code(p), def_eval(p, a0))) \wedge equal(ffield(wo_image(wo_def_code(p), def_eval(p, a0))), fran(def_eval(p, a0)))
+      apply wo_singleton_is_wo for emptyset
+      split is_wo(wo_singleton(emptyset)) \wedge is_refrel(wo_singleton(emptyset)) \wedge equal(ffield(wo_singleton(emptyset)), singleton(emptyset))
+      connect is_wo(wo_singleton(emptyset)) \wedge is_wo(wo_image(wo_def_code(p), def_eval(p, a0)))
+      apply invoke wo_sum_is_wo for wo_singleton(emptyset), wo_image(wo_def_code(p), def_eval(p, a0))
+      split is_wo(wo_sum(wo_singleton(emptyset), wo_image(wo_def_code(p), def_eval(p, a0)))) \wedge is_refrel(wo_sum(wo_singleton(emptyset), wo_image(wo_def_code(p), def_eval(p, a0)))) \wedge equal(ffield(wo_sum(wo_singleton(emptyset), wo_image(wo_def_code(p), def_eval(p, a0)))), fcup(ffield(wo_singleton(emptyset)), ffield(wo_image(wo_def_code(p), def_eval(p, a0))))) \wedge wo_end_ext(wo_singleton(emptyset), wo_sum(wo_singleton(emptyset), wo_image(wo_def_code(p), def_eval(p, a0))))
+      substitute equal(ffield(wo_sum(wo_singleton(emptyset), wo_image(wo_def_code(p), def_eval(p, a0)))), fcup(ffield(wo_singleton(emptyset)), ffield(wo_image(wo_def_code(p), def_eval(p, a0))))) for ffield(wo_singleton(emptyset)): singleton(emptyset), ffield(wo_image(wo_def_code(p), def_eval(p, a0))): fran(def_eval(p, a0))
+      substitute equal(ffield(wo_sum(wo_singleton(emptyset), wo_image(wo_def_code(p), def_eval(p, a0)))), fcup(singleton(emptyset), fran(def_eval(p, a0)))) for fcup(singleton(emptyset), fran(def_eval(p, a0))): fdef(ffield(p))
+      connect is_wo(p) \wedge is_wo(wo_sum(wo_singleton(emptyset), wo_image(wo_def_code(p), def_eval(p, a0))))
+      apply invoke wo_sum_is_wo for p, wo_sum(wo_singleton(emptyset), wo_image(wo_def_code(p), def_eval(p, a0)))
+      fold for wo_def_nonempty_fn conclude is_wo(wo_def_nonempty_fn(p, a0)) \wedge is_refrel(wo_def_nonempty_fn(p, a0)) \wedge equal(ffield(wo_def_nonempty_fn(p, a0)), fcup(ffield(p), ffield(wo_sum(wo_singleton(emptyset), wo_image(wo_def_code(p), def_eval(p, a0)))))) \wedge wo_end_ext(p, wo_def_nonempty_fn(p, a0))
+      split is_wo(wo_def_nonempty_fn(p, a0)) \wedge is_refrel(wo_def_nonempty_fn(p, a0)) \wedge equal(ffield(wo_def_nonempty_fn(p, a0)), fcup(ffield(p), ffield(wo_sum(wo_singleton(emptyset), wo_image(wo_def_code(p), def_eval(p, a0)))))) \wedge wo_end_ext(p, wo_def_nonempty_fn(p, a0))
+      substitute equal(ffield(wo_def_nonempty_fn(p, a0)), fcup(ffield(p), ffield(wo_sum(wo_singleton(emptyset), wo_image(wo_def_code(p), def_eval(p, a0)))))) for ffield(wo_sum(wo_singleton(emptyset), wo_image(wo_def_code(p), def_eval(p, a0)))): fdef(ffield(p))
+      connect is_wo(wo_def_nonempty_fn(p, a0)) \wedge equal(ffield(wo_def_nonempty_fn(p, a0)), fcup(ffield(p), fdef(ffield(p)))) \wedge wo_end_ext(p, wo_def_nonempty_fn(p, a0))
+    }
+  }
+}
+
+definition predicate wo_def_step(p, q) as (equal(ffield(p), emptyset) \wedge equal(q, wo_singleton(emptyset))) \vee (is_wo(p) \wedge \exists a0 (in(a0, ffield(p)) \wedge (\forall x (in(x, ffield(p)) \to in(op(a0, x), p) \vee equal(a0, x))) \wedge equal(q, wo_def_nonempty_fn(p, a0))))
+
+theorem wo_def_step_is_functional functional(wo_def_step) {
+  any p, q1, q2 {
+    assume wo_def_step(p, q1) \wedge wo_def_step(p, q2) {
+      split wo_def_step(p, q1) \wedge wo_def_step(p, q2)
+      divide wo_def_step(p, q1)
+        case equal(ffield(p), emptyset) \wedge equal(q1, wo_singleton(emptyset)) {
+          split equal(ffield(p), emptyset) \wedge equal(q1, wo_singleton(emptyset))
+          divide wo_def_step(p, q2)
+            case equal(ffield(p), emptyset) \wedge equal(q2, wo_singleton(emptyset)) {
+              split 2 equal(ffield(p), emptyset) \wedge equal(q2, wo_singleton(emptyset))
+              substitute equal(q1, wo_singleton(emptyset)) for wo_singleton(emptyset): q2
+            }
+            case is_wo(p) \wedge \exists a0 (in(a0, ffield(p)) \wedge (\forall x (in(x, ffield(p)) \to in(op(a0, x), p) \vee equal(a0, x))) \wedge equal(q2, wo_def_nonempty_fn(p, a0))) {
+              split 2 is_wo(p) \wedge \exists a0 (in(a0, ffield(p)) \wedge (\forall x (in(x, ffield(p)) \to in(op(a0, x), p) \vee equal(a0, x))) \wedge equal(q2, wo_def_nonempty_fn(p, a0)))
+              some a0 such \exists a0 (in(a0, ffield(p)) \wedge (\forall x (in(x, ffield(p)) \to in(op(a0, x), p) \vee equal(a0, x))) \wedge equal(q2, wo_def_nonempty_fn(p, a0))) {
+                split 1 in(a0, ffield(p)) \wedge (\forall x (in(x, ffield(p)) \to in(op(a0, x), p) \vee equal(a0, x))) \wedge equal(q2, wo_def_nonempty_fn(p, a0))
+                substitute in(a0, ffield(p)) for ffield(p): emptyset
+                apply emptyset.existence for a0
+                contradict in(a0, emptyset)
+                explode equal(q1, q2)
+              }
+            }
+        }
+        case is_wo(p) \wedge \exists a0 (in(a0, ffield(p)) \wedge (\forall x (in(x, ffield(p)) \to in(op(a0, x), p) \vee equal(a0, x))) \wedge equal(q1, wo_def_nonempty_fn(p, a0))) {
+          split is_wo(p) \wedge \exists a0 (in(a0, ffield(p)) \wedge (\forall x (in(x, ffield(p)) \to in(op(a0, x), p) \vee equal(a0, x))) \wedge equal(q1, wo_def_nonempty_fn(p, a0)))
+          some a1 such \exists a0 (in(a0, ffield(p)) \wedge (\forall x (in(x, ffield(p)) \to in(op(a0, x), p) \vee equal(a0, x))) \wedge equal(q1, wo_def_nonempty_fn(p, a0))) {
+            split in(a1, ffield(p)) \wedge (\forall x (in(x, ffield(p)) \to in(op(a1, x), p) \vee equal(a1, x))) \wedge equal(q1, wo_def_nonempty_fn(p, a1))
+            divide wo_def_step(p, q2)
+              case equal(ffield(p), emptyset) \wedge equal(q2, wo_singleton(emptyset)) {
+                split 1 equal(ffield(p), emptyset) \wedge equal(q2, wo_singleton(emptyset))
+                substitute in(a1, ffield(p)) for ffield(p): emptyset
+                apply emptyset.existence for a1
+                contradict in(a1, emptyset)
+                explode equal(q1, q2)
+              }
+              case is_wo(p) \wedge \exists a0 (in(a0, ffield(p)) \wedge (\forall x (in(x, ffield(p)) \to in(op(a0, x), p) \vee equal(a0, x))) \wedge equal(q2, wo_def_nonempty_fn(p, a0))) {
+                split 2 is_wo(p) \wedge \exists a0 (in(a0, ffield(p)) \wedge (\forall x (in(x, ffield(p)) \to in(op(a0, x), p) \vee equal(a0, x))) \wedge equal(q2, wo_def_nonempty_fn(p, a0)))
+                some a2 such \exists a0 (in(a0, ffield(p)) \wedge (\forall x (in(x, ffield(p)) \to in(op(a0, x), p) \vee equal(a0, x))) \wedge equal(q2, wo_def_nonempty_fn(p, a0))) {
+                  split in(a2, ffield(p)) \wedge (\forall x (in(x, ffield(p)) \to in(op(a2, x), p) \vee equal(a2, x))) \wedge equal(q2, wo_def_nonempty_fn(p, a2))
+                  apply subset_reflexivity for ffield(p)
+                  connect is_wo(p) \wedge subset(ffield(p), ffield(p)) \wedge in(a1, ffield(p)) \wedge (\forall x (in(x, ffield(p)) \to in(op(a1, x), p) \vee equal(a1, x))) \wedge in(a2, ffield(p)) \wedge (\forall x (in(x, ffield(p)) \to in(op(a2, x), p) \vee equal(a2, x)))
+                  apply invoke wo_min_unique for p, ffield(p), a1, a2
+                  substitute equal(q2, wo_def_nonempty_fn(p, a2)) for a2: a1
+                  substitute equal(q1, wo_def_nonempty_fn(p, a1)) for wo_def_nonempty_fn(p, a1): q2
+                }
+              }
+          }
+        }
+    }
+  }
+  fold for functional conclude functional(wo_def_step)
+}
+
+theorem wo_def_step_exists_and_props \forall p (is_wo(p) \wedge closed(ffield(p), in) \to \exists q (wo_def_step(p, q) \wedge is_wo(q) \wedge equal(ffield(q), fdef(ffield(p))) \wedge wo_end_ext(p, q) \wedge subset(p, q))) {
+  any p {
+    assume is_wo(p) \wedge closed(ffield(p), in) {
+      split is_wo(p) \wedge closed(ffield(p), in)
+      apply law_of_excluded_middle for \lambda^P. equal(ffield(p), emptyset)
+      divide equal(ffield(p), emptyset) \vee neq(ffield(p), emptyset)
+        case equal(ffield(p), emptyset) {
+          connect equal(ffield(p), emptyset) \wedge equal(wo_singleton(emptyset), wo_singleton(emptyset))
+          pad equal(ffield(p), emptyset) \wedge equal(wo_singleton(emptyset), wo_singleton(emptyset)) conclude wo_def_step(p, wo_singleton(emptyset))
+          apply wo_singleton_is_wo for emptyset
+          split is_wo(wo_singleton(emptyset)) \wedge is_refrel(wo_singleton(emptyset)) \wedge equal(ffield(wo_singleton(emptyset)), singleton(emptyset))
+          assert fdef_emptyset
+          substitute equal(ffield(wo_singleton(emptyset)), singleton(emptyset)) for singleton(emptyset): fdef(emptyset)
+          substitute equal(ffield(wo_singleton(emptyset)), fdef(emptyset)) for emptyset[2]: ffield(p)
+          split 1 is_wo(p)
+          any z {
+            deny in(z, p) {
+              apply invoke rel(p) for z
+              some u, v such \exists u \exists v (equal(z, op(u, v))) {
+                substitute in(z, p) for z: op(u, v)
+                apply invoke op_in_rel_implies_in_ffield for p, u, v
+                split 1 in(u, ffield(p)) \wedge in(v, ffield(p))
+                substitute in(u, ffield(p)) for ffield(p): emptyset
+                apply emptyset.existence for u
+                contradict in(u, emptyset)
+              }
+            }
+          }
+          apply invoke emptyset.uniqueness for p
+          apply emptyset_is_subset_of_any_set for wo_singleton(emptyset)
+          substitute subset(emptyset, wo_singleton(emptyset)) for emptyset[1]: p
+          any x, y {
+            assume in(x, ffield(p)) \wedge in(y, ffield(wo_singleton(emptyset))) \wedge notin(y, ffield(p)) {
+              split 1 in(x, ffield(p)) \wedge in(y, ffield(wo_singleton(emptyset))) \wedge notin(y, ffield(p))
+              substitute in(x, ffield(p)) for ffield(p): emptyset
+              apply emptyset.existence for x
+              contradict in(x, emptyset)
+              explode in(op(x, y), wo_singleton(emptyset))
+            }
+          }
+          connect wo_end_ext(p, wo_singleton(emptyset))
+          connect wo_def_step(p, wo_singleton(emptyset)) \wedge is_wo(wo_singleton(emptyset)) \wedge equal(ffield(wo_singleton(emptyset)), fdef(ffield(p))) \wedge wo_end_ext(p, wo_singleton(emptyset)) \wedge subset(p, wo_singleton(emptyset))
+          lift for wo_singleton(emptyset) conclude \exists q (wo_def_step(p, q) \wedge is_wo(q) \wedge equal(ffield(q), fdef(ffield(p))) \wedge wo_end_ext(p, q) \wedge subset(p, q))
+        }
+        case neq(ffield(p), emptyset) {
+          apply subset_reflexivity for ffield(p)
+          connect is_wo(p) \wedge subset(ffield(p), ffield(p)) \wedge neq(ffield(p), emptyset)
+          apply invoke wo_min_exists for p, ffield(p)
+          some a0 such \exists m (in(m, ffield(p)) \wedge \forall x (in(x, ffield(p)) \to in(op(m, x), p) \vee equal(m, x))) {
+            split in(a0, ffield(p)) \wedge \forall x (in(x, ffield(p)) \to in(op(a0, x), p) \vee equal(a0, x))
+            connect is_wo(p) \wedge in(a0, ffield(p))
+            apply invoke wo_def_nonempty_props for p, a0
+            split is_wo(wo_def_nonempty_fn(p, a0)) \wedge equal(ffield(wo_def_nonempty_fn(p, a0)), fcup(ffield(p), fdef(ffield(p)))) \wedge wo_end_ext(p, wo_def_nonempty_fn(p, a0))
+            apply invoke closed_in_implies_subset_fdef for ffield(p)
+            any y {
+              assume in(y, fcup(ffield(p), fdef(ffield(p)))) {
+                apply invoke rightward fcup_characterization for ffield(p), fdef(ffield(p)), y
+                divide in(y, ffield(p)) \vee in(y, fdef(ffield(p)))
+                  case in(y, ffield(p)) {
+                    apply invoke subset(ffield(p), fdef(ffield(p))) for y
+                  }
+                  case in(y, fdef(ffield(p))) {}
+              }
+              assume in(y, fdef(ffield(p))) {
+                pad in(y, fdef(ffield(p))) conclude in(y, ffield(p)) \vee in(y, fdef(ffield(p)))
+                apply invoke leftward fcup_characterization for ffield(p), fdef(ffield(p)), y
+              }
+              connect in(y, fcup(ffield(p), fdef(ffield(p)))) \leftrightarrow in(y, fdef(ffield(p)))
+            }
+            apply invoke axiom_of_extensionality for fcup(ffield(p), fdef(ffield(p))), fdef(ffield(p))
+            substitute equal(ffield(wo_def_nonempty_fn(p, a0)), fcup(ffield(p), fdef(ffield(p)))) for fcup(ffield(p), fdef(ffield(p))): fdef(ffield(p))
+            connect in(a0, ffield(p)) \wedge (\forall x (in(x, ffield(p)) \to in(op(a0, x), p) \vee equal(a0, x))) \wedge equal(wo_def_nonempty_fn(p, a0), wo_def_nonempty_fn(p, a0))
+            lift for a0 conclude \exists a0' (in(a0', ffield(p)) \wedge (\forall x (in(x, ffield(p)) \to in(op(a0', x), p) \vee equal(a0', x))) \wedge equal(wo_def_nonempty_fn(p, a0), wo_def_nonempty_fn(p, a0')))
+            connect is_wo(p) \wedge \exists a0' (in(a0', ffield(p)) \wedge (\forall x (in(x, ffield(p)) \to in(op(a0', x), p) \vee equal(a0', x))) \wedge equal(wo_def_nonempty_fn(p, a0), wo_def_nonempty_fn(p, a0')))
+            pad is_wo(p) \wedge \exists a0' (in(a0', ffield(p)) \wedge (\forall x (in(x, ffield(p)) \to in(op(a0', x), p) \vee equal(a0', x))) \wedge equal(wo_def_nonempty_fn(p, a0), wo_def_nonempty_fn(p, a0'))) conclude wo_def_step(p, wo_def_nonempty_fn(p, a0))
+            split 1 wo_end_ext(p, wo_def_nonempty_fn(p, a0))
+            connect wo_def_step(p, wo_def_nonempty_fn(p, a0)) \wedge is_wo(wo_def_nonempty_fn(p, a0)) \wedge equal(ffield(wo_def_nonempty_fn(p, a0)), fdef(ffield(p))) \wedge wo_end_ext(p, wo_def_nonempty_fn(p, a0)) \wedge subset(p, wo_def_nonempty_fn(p, a0))
+            lift for wo_def_nonempty_fn(p, a0) conclude \exists q (wo_def_step(p, q) \wedge is_wo(q) \wedge equal(ffield(q), fdef(ffield(p))) \wedge wo_end_ext(p, q) \wedge subset(p, q))
+          }
+        }
+    }
+  }
+}
+
+
+definition predicate Lwo(\alpha, p) as hier(wo_def_step, \alpha, p)
+
+theorem Lwo_implies_ordinal \forall \alpha \forall p (Lwo(\alpha, p) \to ordinal(\alpha)) {
+  any \alpha, p {
+    assume Lwo(\alpha, p) {
+      expand Lwo(\alpha, p) for Lwo
+      expand hier(wo_def_step, \alpha, p) for hier
+      expand ordrec(\lambda^P u, v. hierstep(wo_def_step, u, v), \alpha, p) for ordrec
+      split 1 ordinal(\alpha) \wedge \exists h (in(op(\alpha, p), h) \wedge approx(in, \lambda^P u, v. hierstep(wo_def_step, u, v), \alpha, h))
+    }
+  }
+}
+
+theorem Lwo_exists_uniquely \forall \alpha (ordinal(\alpha) \to \exists! p (Lwo(\alpha, p))) {
+  assert wo_def_step_is_functional
+  apply invoke hier_exists_uniquely for wo_def_step
+  fold for Lwo conclude \forall \alpha (ordinal(\alpha) \to \exists! p (Lwo(\alpha, p)))
+}
+
+theorem Lwo_is_unique \forall \alpha \forall p \forall q (Lwo(\alpha, p) \wedge Lwo(\alpha, q) \to equal(p, q)) {
+  any \alpha, p, q {
+    assume Lwo(\alpha, p) \wedge Lwo(\alpha, q) {
+      split Lwo(\alpha, p) \wedge Lwo(\alpha, q)
+      apply invoke Lwo_implies_ordinal for \alpha, p
+      apply invoke Lwo_exists_uniquely for \alpha
+      some r such \exists! r (Lwo(\alpha, r)) {
+        apply invoke \forall r' (Lwo(\alpha, r') \to equal(r', r)) for p
+        apply invoke \forall r' (Lwo(\alpha, r') \to equal(r', r)) for q
+        substitute equal(p, r) for r: q
+      }
+    }
+  }
+}
+
+theorem Lwo_recurrence \forall \alpha \forall p \forall z (Lwo(\alpha, p) \to (in(z, p) \leftrightarrow \exists \beta \exists q \exists r (in(\beta, \alpha) \wedge Lwo(\beta, q) \wedge wo_def_step(q, r) \wedge in(z, r)))) {
+  any \alpha, p, z {
+    assume Lwo(\alpha, p) {
+      assert wo_def_step_is_functional
+      expand Lwo(\alpha, p) for Lwo
+      connect functional(wo_def_step) \wedge hier(wo_def_step, \alpha, p)
+      apply invoke hier_recurrence for wo_def_step, \alpha, p, z
+      fold for Lwo conclude in(z, p) \leftrightarrow \exists \beta \exists q \exists r (in(\beta, \alpha) \wedge Lwo(\beta, q) \wedge wo_def_step(q, r) \wedge in(z, r))
+    }
+  }
+}
+
+theorem Lwo_emptyset Lwo(emptyset, emptyset) {
+  assert emptyset_is_ordinal
+  apply invoke Lwo_exists_uniquely for emptyset
+  some p such \exists! p (Lwo(emptyset, p)) {
+    any z {
+      deny in(z, p) {
+        apply invoke Lwo_recurrence for emptyset, p, z
+        invoke rightward in(z, p) \leftrightarrow \exists \beta \exists q \exists r (in(\beta, emptyset) \wedge Lwo(\beta, q) \wedge wo_def_step(q, r) \wedge in(z, r))
+        some \beta, q, r such \exists \beta \exists q \exists r (in(\beta, emptyset) \wedge Lwo(\beta, q) \wedge wo_def_step(q, r) \wedge in(z, r)) {
+          split 1 in(\beta, emptyset) \wedge Lwo(\beta, q) \wedge wo_def_step(q, r) \wedge in(z, r)
+          apply emptyset.existence for \beta
+          contradict in(\beta, emptyset)
+        }
+      }
+    }
+    apply invoke emptyset.uniqueness for p
+    substitute Lwo(emptyset, p) for p: emptyset
+  }
+}
+
+theorem Lwo_suc \forall \alpha \forall p \forall r (Lwo(\alpha, p) \wedge wo_def_step(p, r) \wedge subset(p, r) \to Lwo(suc(\alpha), r)) {
+  any \alpha, p, r {
+    assume Lwo(\alpha, p) \wedge wo_def_step(p, r) \wedge subset(p, r) {
+      split Lwo(\alpha, p) \wedge wo_def_step(p, r) \wedge subset(p, r)
+      apply invoke Lwo_implies_ordinal for \alpha, p
+      apply invoke suc_of_ordinal_is_ordinal for \alpha
+      apply invoke Lwo_exists_uniquely for suc(\alpha)
+      some w such \exists! w (Lwo(suc(\alpha), w)) {
+        any z {
+          assume in(z, w) {
+            apply invoke Lwo_recurrence for suc(\alpha), w, z
+            invoke rightward in(z, w) \leftrightarrow \exists \beta \exists q \exists s (in(\beta, suc(\alpha)) \wedge Lwo(\beta, q) \wedge wo_def_step(q, s) \wedge in(z, s))
+            some \beta, q, s such \exists \beta \exists q \exists s (in(\beta, suc(\alpha)) \wedge Lwo(\beta, q) \wedge wo_def_step(q, s) \wedge in(z, s)) {
+              split in(\beta, suc(\alpha)) \wedge Lwo(\beta, q) \wedge wo_def_step(q, s) \wedge in(z, s)
+              apply invoke rightward suc_characterization for \alpha, \beta
+              divide in(\beta, \alpha) \vee equal(\beta, \alpha)
+                case in(\beta, \alpha) {
+                  connect in(\beta, \alpha) \wedge Lwo(\beta, q) \wedge wo_def_step(q, s) \wedge in(z, s)
+                  lift for \beta, q, s conclude \exists \beta \exists q \exists s (in(\beta, \alpha) \wedge Lwo(\beta, q) \wedge wo_def_step(q, s) \wedge in(z, s))
+                  apply invoke Lwo_recurrence for \alpha, p, z
+                  invoke leftward in(z, p) \leftrightarrow \exists \beta \exists q \exists s (in(\beta, \alpha) \wedge Lwo(\beta, q) \wedge wo_def_step(q, s) \wedge in(z, s))
+                  apply invoke subset(p, r) for z
+                }
+                case equal(\beta, \alpha) {
+                  substitute Lwo(\beta, q) for \beta: \alpha
+                  connect Lwo(\alpha, q) \wedge Lwo(\alpha, p)
+                  apply invoke Lwo_is_unique for \alpha, q, p
+                  substitute wo_def_step(q, s) for q: p
+                  assert wo_def_step_is_functional
+                  connect wo_def_step(p, s) \wedge wo_def_step(p, r)
+                  apply invoke functional(wo_def_step) for p, s, r
+                  substitute in(z, s) for s: r
+                }
+            }
+          }
+          assume in(z, r) {
+            apply in_suc for \alpha
+            connect in(\alpha, suc(\alpha)) \wedge Lwo(\alpha, p) \wedge wo_def_step(p, r) \wedge in(z, r)
+            lift for \alpha, p, r conclude \exists \beta \exists q \exists s (in(\beta, suc(\alpha)) \wedge Lwo(\beta, q) \wedge wo_def_step(q, s) \wedge in(z, s))
+            apply invoke Lwo_recurrence for suc(\alpha), w, z
+            invoke leftward in(z, w) \leftrightarrow \exists \beta \exists q \exists s (in(\beta, suc(\alpha)) \wedge Lwo(\beta, q) \wedge wo_def_step(q, s) \wedge in(z, s))
+          }
+          connect in(z, w) \leftrightarrow in(z, r)
+        }
+        apply invoke axiom_of_extensionality for w, r
+        substitute Lwo(suc(\alpha), w) for w: r
+      }
+    }
+  }
+}
+
+theorem Lwo_props \forall \alpha \forall p (Lwo(\alpha, p) \to is_wo(p) \wedge L(\alpha, ffield(p)) \wedge \forall \beta \forall q (in(\beta, \alpha) \wedge Lwo(\beta, q) \to wo_end_ext(q, p))) {
+  any \alpha {
+    assume ordinal(\alpha) \wedge \forall \gamma (in(\gamma, \alpha) \to \forall p (Lwo(\gamma, p) \to is_wo(p) \wedge L(\gamma, ffield(p)) \wedge \forall \beta \forall q (in(\beta, \gamma) \wedge Lwo(\beta, q) \to wo_end_ext(q, p)))) {
+      split ordinal(\alpha) \wedge \forall \gamma (in(\gamma, \alpha) \to \forall p (Lwo(\gamma, p) \to is_wo(p) \wedge L(\gamma, ffield(p)) \wedge \forall \beta \forall q (in(\beta, \gamma) \wedge Lwo(\beta, q) \to wo_end_ext(q, p))))
+      any p {
+        assume Lwo(\alpha, p) {
+          apply invoke ordinal_cases for \alpha
+          divide equal(\alpha, emptyset) \vee (\exists \gamma (ordinal(\gamma) \wedge equal(\alpha, suc(\gamma)))) \vee limit_ordinal(\alpha)
+            case equal(\alpha, emptyset) {
+              substitute Lwo(\alpha, p) for \alpha: emptyset
+              assert Lwo_emptyset
+              connect Lwo(emptyset, p) \wedge Lwo(emptyset, emptyset)
+              apply invoke Lwo_is_unique for emptyset, p, emptyset
+              assert wo_emptyset_is_wo
+              split wo_emptyset_is_wo
+              substitute is_wo(emptyset) for emptyset: p
+              assert L_emptyset
+              substitute L(emptyset, emptyset) for emptyset[2]: ffield(emptyset)
+              substitute L(emptyset, ffield(emptyset)) for emptyset[1]: \alpha
+              substitute L(\alpha, ffield(emptyset)) for emptyset: p
+              any \beta, q {
+                assume in(\beta, \alpha) \wedge Lwo(\beta, q) {
+                  split 1 in(\beta, \alpha) \wedge Lwo(\beta, q)
+                  substitute in(\beta, \alpha) for \alpha: emptyset
+                  apply emptyset.existence for \beta
+                  contradict in(\beta, emptyset)
+                  explode wo_end_ext(q, p)
+                }
+              }
+              connect is_wo(p) \wedge L(\alpha, ffield(p)) \wedge \forall \beta \forall q (in(\beta, \alpha) \wedge Lwo(\beta, q) \to wo_end_ext(q, p))
+            }
+            case \exists \gamma (ordinal(\gamma) \wedge equal(\alpha, suc(\gamma))) {
+              some \gamma such \exists \gamma (ordinal(\gamma) \wedge equal(\alpha, suc(\gamma))) {
+                split ordinal(\gamma) \wedge equal(\alpha, suc(\gamma))
+                apply in_suc for \gamma
+                substitute in(\gamma, suc(\gamma)) for suc(\gamma): \alpha
+                apply invoke Lwo_exists_uniquely for \gamma
+                some p0 such \exists! p0 (Lwo(\gamma, p0)) {
+                  apply invoke \forall \gamma (in(\gamma, \alpha) \to \forall p (Lwo(\gamma, p) \to is_wo(p) \wedge L(\gamma, ffield(p)) \wedge \forall \beta \forall q (in(\beta, \gamma) \wedge Lwo(\beta, q) \to wo_end_ext(q, p)))) for \gamma
+                  apply invoke \forall p (Lwo(\gamma, p) \to is_wo(p) \wedge L(\gamma, ffield(p)) \wedge \forall \beta \forall q (in(\beta, \gamma) \wedge Lwo(\beta, q) \to wo_end_ext(q, p))) for p0
+                  split is_wo(p0) \wedge L(\gamma, ffield(p0)) \wedge \forall \beta \forall q (in(\beta, \gamma) \wedge Lwo(\beta, q) \to wo_end_ext(q, p0))
+                  apply invoke L_is_closed for \gamma, ffield(p0)
+                  connect is_wo(p0) \wedge closed(ffield(p0), in)
+                  apply invoke wo_def_step_exists_and_props for p0
+                  some r such \exists r (wo_def_step(p0, r) \wedge is_wo(r) \wedge equal(ffield(r), fdef(ffield(p0))) \wedge wo_end_ext(p0, r) \wedge subset(p0, r)) {
+                    split wo_def_step(p0, r) \wedge is_wo(r) \wedge equal(ffield(r), fdef(ffield(p0))) \wedge wo_end_ext(p0, r) \wedge subset(p0, r)
+                    connect Lwo(\gamma, p0) \wedge wo_def_step(p0, r) \wedge subset(p0, r)
+                    apply invoke Lwo_suc for \gamma, p0, r
+                    substitute Lwo(suc(\gamma), r) for suc(\gamma): \alpha
+                    connect Lwo(\alpha, p) \wedge Lwo(\alpha, r)
+                    apply invoke Lwo_is_unique for \alpha, p, r
+                    substitute is_wo(r) for r: p
+                    apply invoke L_suc for \gamma, ffield(p0)
+                    substitute L(suc(\gamma), fdef(ffield(p0))) for suc(\gamma): \alpha, fdef(ffield(p0)): ffield(r)
+                    substitute L(\alpha, ffield(r)) for r: p
+                    substitute wo_end_ext(p0, r) for r: p
+                    any \beta, q {
+                      assume in(\beta, \alpha) \wedge Lwo(\beta, q) {
+                        split in(\beta, \alpha) \wedge Lwo(\beta, q)
+                        substitute in(\beta, \alpha) for \alpha: suc(\gamma)
+                        apply invoke rightward suc_characterization for \gamma, \beta
+                        divide in(\beta, \gamma) \vee equal(\beta, \gamma)
+                          case in(\beta, \gamma) {
+                            connect in(\beta, \gamma) \wedge Lwo(\beta, q)
+                            apply invoke \forall \beta \forall q (in(\beta, \gamma) \wedge Lwo(\beta, q) \to wo_end_ext(q, p0)) for \beta, q
+                            connect wo_end_ext(q, p0) \wedge wo_end_ext(p0, p)
+                            apply invoke wo_end_ext_trans for q, p0, p
+                          }
+                          case equal(\beta, \gamma) {
+                            substitute Lwo(\beta, q) for \beta: \gamma
+                            connect Lwo(\gamma, q) \wedge Lwo(\gamma, p0)
+                            apply invoke Lwo_is_unique for \gamma, q, p0
+                            substitute wo_end_ext(p0, p) for p0: q
+                          }
+                      }
+                    }
+                    connect is_wo(p) \wedge L(\alpha, ffield(p)) \wedge \forall \beta \forall q (in(\beta, \alpha) \wedge Lwo(\beta, q) \to wo_end_ext(q, p))
+                  }
+                }
+              }
+            }
+            case limit_ordinal(\alpha) {
+              split limit_ordinal(\alpha)
+              any \beta, q1, q2 {
+                assume Lwo(\beta, q1) \wedge Lwo(\beta, q2) {
+                  apply invoke Lwo_is_unique for \beta, q1, q2
+                }
+              }
+              fold for functional conclude functional(Lwo)
+              apply invoke axiom_of_replacement for \alpha, Lwo
+              some C such \exists C (replacement(\alpha, Lwo, C)) {
+                any q {
+                  assume in(q, C) {
+                    apply invoke rightward replacement(\alpha, Lwo, C) for q
+                    some \beta such \exists \beta (in(\beta, \alpha) \wedge Lwo(\beta, q)) {
+                      split in(\beta, \alpha) \wedge Lwo(\beta, q)
+                      apply invoke \forall \gamma (in(\gamma, \alpha) \to \forall p (Lwo(\gamma, p) \to is_wo(p) \wedge L(\gamma, ffield(p)) \wedge \forall \beta \forall q (in(\beta, \gamma) \wedge Lwo(\beta, q) \to wo_end_ext(q, p)))) for \beta
+                      apply invoke \forall p (Lwo(\beta, p) \to is_wo(p) \wedge L(\beta, ffield(p)) \wedge \forall \delta \forall r (in(\delta, \beta) \wedge Lwo(\delta, r) \to wo_end_ext(r, p))) for q
+                      split 1 is_wo(q) \wedge L(\beta, ffield(q)) \wedge \forall \delta \forall r (in(\delta, \beta) \wedge Lwo(\delta, r) \to wo_end_ext(r, q))
+                    }
+                  }
+                }
+                any q1, q2 {
+                  assume in(q1, C) \wedge in(q2, C) {
+                    split in(q1, C) \wedge in(q2, C)
+                    apply invoke rightward replacement(\alpha, Lwo, C) for q1
+                    apply invoke rightward replacement(\alpha, Lwo, C) for q2
+                    some \beta1 such \exists \beta (in(\beta, \alpha) \wedge Lwo(\beta, q1)) {
+                      split in(\beta1, \alpha) \wedge Lwo(\beta1, q1)
+                      some \beta2 such \exists \beta (in(\beta, \alpha) \wedge Lwo(\beta, q2)) {
+                        split in(\beta2, \alpha) \wedge Lwo(\beta2, q2)
+                        connect ordinal(\alpha) \wedge in(\beta1, \alpha)
+                        apply invoke element_of_ordinal_is_ordinal for \alpha, \beta1
+                        connect ordinal(\alpha) \wedge in(\beta2, \alpha)
+                        apply invoke element_of_ordinal_is_ordinal for \alpha, \beta2
+                        connect ordinal(\beta1) \wedge ordinal(\beta2)
+                        apply invoke ordinals_trichotomy_in for \beta1, \beta2
+                        divide in(\beta1, \beta2) \vee equal(\beta1, \beta2) \vee in(\beta2, \beta1)
+                          case in(\beta1, \beta2) {
+                            apply invoke \forall \gamma (in(\gamma, \alpha) \to \forall p (Lwo(\gamma, p) \to is_wo(p) \wedge L(\gamma, ffield(p)) \wedge \forall \beta \forall q (in(\beta, \gamma) \wedge Lwo(\beta, q) \to wo_end_ext(q, p)))) for \beta2
+                            apply invoke \forall p (Lwo(\beta2, p) \to is_wo(p) \wedge L(\beta2, ffield(p)) \wedge \forall \delta \forall r (in(\delta, \beta2) \wedge Lwo(\delta, r) \to wo_end_ext(r, p))) for q2
+                            split 3 is_wo(q2) \wedge L(\beta2, ffield(q2)) \wedge \forall \delta \forall r (in(\delta, \beta2) \wedge Lwo(\delta, r) \to wo_end_ext(r, q2))
+                            connect in(\beta1, \beta2) \wedge Lwo(\beta1, q1)
+                            apply invoke \forall \delta \forall r (in(\delta, \beta2) \wedge Lwo(\delta, r) \to wo_end_ext(r, q2)) for \beta1, q1
+                            pad wo_end_ext(q1, q2) conclude wo_end_ext(q1, q2) \vee wo_end_ext(q2, q1)
+                          }
+                          case equal(\beta1, \beta2) {
+                            substitute Lwo(\beta1, q1) for \beta1: \beta2
+                            connect Lwo(\beta2, q1) \wedge Lwo(\beta2, q2)
+                            apply invoke Lwo_is_unique for \beta2, q1, q2
+                            apply wo_end_ext_refl for q1
+                            substitute wo_end_ext(q1, q1) for q1[2]: q2
+                            pad wo_end_ext(q1, q2) conclude wo_end_ext(q1, q2) \vee wo_end_ext(q2, q1)
+                          }
+                          case in(\beta2, \beta1) {
+                            apply invoke \forall \gamma (in(\gamma, \alpha) \to \forall p (Lwo(\gamma, p) \to is_wo(p) \wedge L(\gamma, ffield(p)) \wedge \forall \beta \forall q (in(\beta, \gamma) \wedge Lwo(\beta, q) \to wo_end_ext(q, p)))) for \beta1
+                            apply invoke \forall p (Lwo(\beta1, p) \to is_wo(p) \wedge L(\beta1, ffield(p)) \wedge \forall \delta \forall r (in(\delta, \beta1) \wedge Lwo(\delta, r) \to wo_end_ext(r, p))) for q1
+                            split 3 is_wo(q1) \wedge L(\beta1, ffield(q1)) \wedge \forall \delta \forall r (in(\delta, \beta1) \wedge Lwo(\delta, r) \to wo_end_ext(r, q1))
+                            connect in(\beta2, \beta1) \wedge Lwo(\beta2, q2)
+                            apply invoke \forall \delta \forall r (in(\delta, \beta1) \wedge Lwo(\delta, r) \to wo_end_ext(r, q1)) for \beta2, q2
+                            pad wo_end_ext(q2, q1) conclude wo_end_ext(q1, q2) \vee wo_end_ext(q2, q1)
+                          }
+                      }
+                    }
+                  }
+                }
+                connect (\forall q (in(q, C) \to is_wo(q))) \wedge (\forall q1 \forall q2 (in(q1, C) \wedge in(q2, C) \to wo_end_ext(q1, q2) \vee wo_end_ext(q2, q1)))
+                apply invoke wo_chain_bigcup_is_wo for C
+                split is_wo(fbigcup(C)) \wedge \forall q (in(q, C) \to wo_end_ext(q, fbigcup(C)))
+                any z {
+                  assume in(z, p) {
+                    apply invoke Lwo_recurrence for \alpha, p, z
+                    invoke rightward in(z, p) \leftrightarrow \exists \beta \exists q \exists r (in(\beta, \alpha) \wedge Lwo(\beta, q) \wedge wo_def_step(q, r) \wedge in(z, r))
+                    some \beta, q, r such \exists \beta \exists q \exists r (in(\beta, \alpha) \wedge Lwo(\beta, q) \wedge wo_def_step(q, r) \wedge in(z, r)) {
+                      split in(\beta, \alpha) \wedge Lwo(\beta, q) \wedge wo_def_step(q, r) \wedge in(z, r)
+                      apply invoke \forall \gamma (in(\gamma, \alpha) \to \forall p (Lwo(\gamma, p) \to is_wo(p) \wedge L(\gamma, ffield(p)) \wedge \forall \beta \forall q (in(\beta, \gamma) \wedge Lwo(\beta, q) \to wo_end_ext(q, p)))) for \beta
+                      apply invoke \forall p (Lwo(\beta, p) \to is_wo(p) \wedge L(\beta, ffield(p)) \wedge \forall \delta \forall s (in(\delta, \beta) \wedge Lwo(\delta, s) \to wo_end_ext(s, p))) for q
+                      split is_wo(q) \wedge L(\beta, ffield(q)) \wedge \forall \delta \forall s (in(\delta, \beta) \wedge Lwo(\delta, s) \to wo_end_ext(s, q))
+                      apply invoke L_is_closed for \beta, ffield(q)
+                      connect is_wo(q) \wedge closed(ffield(q), in)
+                      apply invoke wo_def_step_exists_and_props for q
+                      some r' such \exists r' (wo_def_step(q, r') \wedge is_wo(r') \wedge equal(ffield(r'), fdef(ffield(q))) \wedge wo_end_ext(q, r') \wedge subset(q, r')) {
+                        split wo_def_step(q, r') \wedge is_wo(r') \wedge equal(ffield(r'), fdef(ffield(q))) \wedge wo_end_ext(q, r') \wedge subset(q, r')
+                        assert wo_def_step_is_functional
+                        connect wo_def_step(q, r) \wedge wo_def_step(q, r')
+                        apply invoke functional(wo_def_step) for q, r, r'
+                        substitute subset(q, r') for r': r
+                        connect Lwo(\beta, q) \wedge wo_def_step(q, r) \wedge subset(q, r)
+                        apply invoke Lwo_suc for \beta, q, r
+                        apply invoke \forall \beta (in(\beta, \alpha) \to in(suc(\beta), \alpha)) for \beta
+                        connect in(suc(\beta), \alpha) \wedge Lwo(suc(\beta), r)
+                        lift for suc(\beta) conclude \exists \delta (in(\delta, \alpha) \wedge Lwo(\delta, r))
+                        apply invoke leftward replacement(\alpha, Lwo, C) for r
+                        connect in(z, r) \wedge in(r, C)
+                        lift for r conclude \exists w (in(z, w) \wedge in(w, C))
+                        apply invoke leftward fbigcup_characterization for C, z
+                      }
+                    }
+                  }
+                  assume in(z, fbigcup(C)) {
+                    apply invoke rightward fbigcup_characterization for C, z
+                    some q such \exists q (in(z, q) \wedge in(q, C)) {
+                      split in(z, q) \wedge in(q, C)
+                      apply invoke rightward replacement(\alpha, Lwo, C) for q
+                      some \beta such \exists \beta (in(\beta, \alpha) \wedge Lwo(\beta, q)) {
+                        split in(\beta, \alpha) \wedge Lwo(\beta, q)
+                        apply invoke \forall \gamma (in(\gamma, \alpha) \to \forall p (Lwo(\gamma, p) \to is_wo(p) \wedge L(\gamma, ffield(p)) \wedge \forall \beta \forall q (in(\beta, \gamma) \wedge Lwo(\beta, q) \to wo_end_ext(q, p)))) for \beta
+                        apply invoke \forall p (Lwo(\beta, p) \to is_wo(p) \wedge L(\beta, ffield(p)) \wedge \forall \delta \forall s (in(\delta, \beta) \wedge Lwo(\delta, s) \to wo_end_ext(s, p))) for q
+                        split is_wo(q) \wedge L(\beta, ffield(q)) \wedge \forall \delta \forall s (in(\delta, \beta) \wedge Lwo(\delta, s) \to wo_end_ext(s, q))
+                        apply invoke L_is_closed for \beta, ffield(q)
+                        connect is_wo(q) \wedge closed(ffield(q), in)
+                        apply invoke wo_def_step_exists_and_props for q
+                        some r such \exists r (wo_def_step(q, r) \wedge is_wo(r) \wedge equal(ffield(r), fdef(ffield(q))) \wedge wo_end_ext(q, r) \wedge subset(q, r)) {
+                          split wo_def_step(q, r) \wedge is_wo(r) \wedge equal(ffield(r), fdef(ffield(q))) \wedge wo_end_ext(q, r) \wedge subset(q, r)
+                          apply invoke subset(q, r) for z
+                          connect in(\beta, \alpha) \wedge Lwo(\beta, q) \wedge wo_def_step(q, r) \wedge in(z, r)
+                          lift for \beta, q, r conclude \exists \beta \exists q \exists r (in(\beta, \alpha) \wedge Lwo(\beta, q) \wedge wo_def_step(q, r) \wedge in(z, r))
+                          apply invoke Lwo_recurrence for \alpha, p, z
+                          invoke leftward in(z, p) \leftrightarrow \exists \beta \exists q \exists r (in(\beta, \alpha) \wedge Lwo(\beta, q) \wedge wo_def_step(q, r) \wedge in(z, r))
+                        }
+                      }
+                    }
+                  }
+                  connect in(z, p) \leftrightarrow in(z, fbigcup(C))
+                }
+                apply invoke axiom_of_extensionality for p, fbigcup(C)
+                substitute is_wo(fbigcup(C)) for fbigcup(C): p
+                apply invoke L_exists_uniquely for \alpha
+                some X such \exists! X (L(\alpha, X)) {
+                  connect limit_ordinal(\alpha) \wedge L(\alpha, X)
+                  apply invoke L_limit for \alpha, X
+                  any x {
+                    assume in(x, ffield(p)) {
+                      substitute in(x, ffield(p)) for p: fbigcup(C)
+                      apply invoke rightward in_ffield_fbigcup for C, x
+                      some q such \exists q (in(q, C) \wedge in(x, ffield(q))) {
+                        split in(q, C) \wedge in(x, ffield(q))
+                        apply invoke rightward replacement(\alpha, Lwo, C) for q
+                        some \beta such \exists \beta (in(\beta, \alpha) \wedge Lwo(\beta, q)) {
+                          split in(\beta, \alpha) \wedge Lwo(\beta, q)
+                          apply invoke \forall \gamma (in(\gamma, \alpha) \to \forall p (Lwo(\gamma, p) \to is_wo(p) \wedge L(\gamma, ffield(p)) \wedge \forall \beta \forall q (in(\beta, \gamma) \wedge Lwo(\beta, q) \to wo_end_ext(q, p)))) for \beta
+                          apply invoke \forall p (Lwo(\beta, p) \to is_wo(p) \wedge L(\beta, ffield(p)) \wedge \forall \delta \forall s (in(\delta, \beta) \wedge Lwo(\delta, s) \to wo_end_ext(s, p))) for q
+                          split 2 is_wo(q) \wedge L(\beta, ffield(q)) \wedge \forall \delta \forall s (in(\delta, \beta) \wedge Lwo(\delta, s) \to wo_end_ext(s, q))
+                          connect in(\beta, \alpha) \wedge L(\beta, ffield(q)) \wedge in(x, ffield(q))
+                          lift for \beta, ffield(q) conclude \exists \beta \exists Y (in(\beta, \alpha) \wedge L(\beta, Y) \wedge in(x, Y))
+                          apply invoke leftward \forall z (in(z, X) \leftrightarrow \exists \beta \exists Y (in(\beta, \alpha) \wedge L(\beta, Y) \wedge in(z, Y))) for x
+                        }
+                      }
+                    }
+                    assume in(x, X) {
+                      apply invoke rightward \forall z (in(z, X) \leftrightarrow \exists \beta \exists Y (in(\beta, \alpha) \wedge L(\beta, Y) \wedge in(z, Y))) for x
+                      some \beta, Y such \exists \beta \exists Y (in(\beta, \alpha) \wedge L(\beta, Y) \wedge in(x, Y)) {
+                        split in(\beta, \alpha) \wedge L(\beta, Y) \wedge in(x, Y)
+                        connect ordinal(\alpha) \wedge in(\beta, \alpha)
+                        apply invoke element_of_ordinal_is_ordinal for \alpha, \beta
+                        apply invoke Lwo_exists_uniquely for \beta
+                        some q such \exists! q (Lwo(\beta, q)) {
+                          apply invoke \forall \gamma (in(\gamma, \alpha) \to \forall p (Lwo(\gamma, p) \to is_wo(p) \wedge L(\gamma, ffield(p)) \wedge \forall \beta \forall q (in(\beta, \gamma) \wedge Lwo(\beta, q) \to wo_end_ext(q, p)))) for \beta
+                          apply invoke \forall p (Lwo(\beta, p) \to is_wo(p) \wedge L(\beta, ffield(p)) \wedge \forall \delta \forall s (in(\delta, \beta) \wedge Lwo(\delta, s) \to wo_end_ext(s, p))) for q
+                          split 2 is_wo(q) \wedge L(\beta, ffield(q)) \wedge \forall \delta \forall s (in(\delta, \beta) \wedge Lwo(\delta, s) \to wo_end_ext(s, q))
+                          connect L(\beta, Y) \wedge L(\beta, ffield(q))
+                          apply invoke L_is_unique for \beta, Y, ffield(q)
+                          substitute in(x, Y) for Y: ffield(q)
+                          connect in(\beta, \alpha) \wedge Lwo(\beta, q)
+                          lift for \beta conclude \exists \beta (in(\beta, \alpha) \wedge Lwo(\beta, q))
+                          apply invoke leftward replacement(\alpha, Lwo, C) for q
+                          connect in(q, C) \wedge in(x, ffield(q))
+                          lift for q conclude \exists q (in(q, C) \wedge in(x, ffield(q)))
+                          apply invoke leftward in_ffield_fbigcup for C, x
+                          substitute in(x, ffield(fbigcup(C))) for fbigcup(C): p
+                        }
+                      }
+                    }
+                    connect in(x, ffield(p)) \leftrightarrow in(x, X)
+                  }
+                  apply invoke axiom_of_extensionality for ffield(p), X
+                  substitute L(\alpha, X) for X: ffield(p)
+                }
+                any \beta, q {
+                  assume in(\beta, \alpha) \wedge Lwo(\beta, q) {
+                    lift for \beta conclude \exists \beta (in(\beta, \alpha) \wedge Lwo(\beta, q))
+                    apply invoke leftward replacement(\alpha, Lwo, C) for q
+                    apply invoke \forall q (in(q, C) \to wo_end_ext(q, fbigcup(C))) for q
+                    substitute wo_end_ext(q, fbigcup(C)) for fbigcup(C): p
+                  }
+                }
+                connect is_wo(p) \wedge L(\alpha, ffield(p)) \wedge \forall \beta \forall q (in(\beta, \alpha) \wedge Lwo(\beta, q) \to wo_end_ext(q, p))
+              }
+            }
+        }
+      }
+    }
+  }
+  apply invoke ordinal_induction for \lambda^P \alpha. \forall p (Lwo(\alpha, p) \to is_wo(p) \wedge L(\alpha, ffield(p)) \wedge \forall \beta \forall q (in(\beta, \alpha) \wedge Lwo(\beta, q) \to wo_end_ext(q, p)))
+  any \alpha, p {
+    assume Lwo(\alpha, p) {
+      apply invoke Lwo_implies_ordinal for \alpha, p
+      apply invoke \forall \alpha (ordinal(\alpha) \to \forall p (Lwo(\alpha, p) \to is_wo(p) \wedge L(\alpha, ffield(p)) \wedge \forall \beta \forall q (in(\beta, \alpha) \wedge Lwo(\beta, q) \to wo_end_ext(q, p)))) for \alpha
+      apply invoke \forall p (Lwo(\alpha, p) \to is_wo(p) \wedge L(\alpha, ffield(p)) \wedge \forall \beta \forall q (in(\beta, \alpha) \wedge Lwo(\beta, q) \to wo_end_ext(q, p))) for p
+    }
+  }
+}
+
+definition predicate L_lt(x, y) as \exists \alpha \exists p (Lwo(\alpha, p) \wedge in(op(x, y), p) \wedge neq(x, y))
+
+theorem L_lt_in_stage \forall \alpha \forall p \forall x \forall y (Lwo(\alpha, p) \wedge in(x, ffield(p)) \wedge in(y, ffield(p)) \to (L_lt(x, y) \leftrightarrow in(op(x, y), p) \wedge neq(x, y))) {
+  any \alpha, p, x, y {
+    assume Lwo(\alpha, p) \wedge in(x, ffield(p)) \wedge in(y, ffield(p)) {
+      split Lwo(\alpha, p) \wedge in(x, ffield(p)) \wedge in(y, ffield(p))
+      apply invoke Lwo_implies_ordinal for \alpha, p
+      apply invoke Lwo_props for \alpha, p
+      split is_wo(p) \wedge L(\alpha, ffield(p)) \wedge \forall \beta \forall q (in(\beta, \alpha) \wedge Lwo(\beta, q) \to wo_end_ext(q, p))
+      assume L_lt(x, y) {
+        expand L_lt(x, y) for L_lt
+        some \beta, q such \exists \beta \exists q (Lwo(\beta, q) \wedge in(op(x, y), q) \wedge neq(x, y)) {
+          split Lwo(\beta, q) \wedge in(op(x, y), q) \wedge neq(x, y)
+          apply invoke Lwo_implies_ordinal for \beta, q
+          apply invoke Lwo_props for \beta, q
+          split is_wo(q) \wedge L(\beta, ffield(q)) \wedge \forall \gamma \forall r (in(\gamma, \beta) \wedge Lwo(\gamma, r) \to wo_end_ext(r, q))
+          connect ordinal(\alpha) \wedge ordinal(\beta)
+          apply invoke ordinals_trichotomy_in for \alpha, \beta
+          divide in(\alpha, \beta) \vee equal(\alpha, \beta) \vee in(\beta, \alpha)
+            case in(\alpha, \beta) {
+              connect in(\alpha, \beta) \wedge Lwo(\alpha, p)
+              apply invoke \forall \gamma \forall r (in(\gamma, \beta) \wedge Lwo(\gamma, r) \to wo_end_ext(r, q)) for \alpha, p
+              connect is_wo(p) \wedge is_wo(q) \wedge wo_end_ext(p, q)
+              apply invoke wo_end_ext_rel_agrees for p, q
+              connect in(x, ffield(p)) \wedge in(y, ffield(p)) \wedge neq(x, y)
+              apply invoke \forall u \forall v (in(u, ffield(p)) \wedge in(v, ffield(p)) \wedge neq(u, v) \to (in(op(u, v), p) \leftrightarrow in(op(u, v), q))) for x, y
+              invoke leftward in(op(x, y), p) \leftrightarrow in(op(x, y), q)
+              connect in(op(x, y), p) \wedge neq(x, y)
+            }
+            case equal(\alpha, \beta) {
+              substitute Lwo(\beta, q) for \beta: \alpha
+              connect Lwo(\alpha, p) \wedge Lwo(\alpha, q)
+              apply invoke Lwo_is_unique for \alpha, p, q
+              substitute in(op(x, y), q) for q: p
+              connect in(op(x, y), p) \wedge neq(x, y)
+            }
+            case in(\beta, \alpha) {
+              connect in(\beta, \alpha) \wedge Lwo(\beta, q)
+              apply invoke \forall \beta \forall q (in(\beta, \alpha) \wedge Lwo(\beta, q) \to wo_end_ext(q, p)) for \beta, q
+              split 1 wo_end_ext(q, p)
+              apply invoke subset(q, p) for op(x, y)
+              connect in(op(x, y), p) \wedge neq(x, y)
+            }
+        }
+      }
+      assume in(op(x, y), p) \wedge neq(x, y) {
+        split in(op(x, y), p) \wedge neq(x, y)
+        connect Lwo(\alpha, p) \wedge in(op(x, y), p) \wedge neq(x, y)
+        lift for \alpha, p conclude \exists \alpha \exists p (Lwo(\alpha, p) \wedge in(op(x, y), p) \wedge neq(x, y))
+        fold for L_lt conclude L_lt(x, y)
+      }
+      connect L_lt(x, y) \leftrightarrow in(op(x, y), p) \wedge neq(x, y)
+    }
+  }
+}
+
+theorem L_lt_irref pirrefrel(inL, L_lt) {
+  any x {
+    assume inL(x) {
+      deny L_lt(x, x) {
+        expand L_lt(x, x) for L_lt
+        some \alpha, p such \exists \alpha \exists p (Lwo(\alpha, p) \wedge in(op(x, x), p) \wedge neq(x, x)) {
+          split 3 Lwo(\alpha, p) \wedge in(op(x, x), p) \wedge neq(x, x)
+          contradict equal(x, x)
+        }
+      }
+    }
+  }
+  fold for pirrefrel conclude pirrefrel(inL, L_lt)
+}
+
+theorem L_lt_trans \forall x \forall y \forall z (L_lt(x, y) \wedge L_lt(y, z) \to L_lt(x, z)) {
+  any x, y, z {
+    assume L_lt(x, y) \wedge L_lt(y, z) {
+      split L_lt(x, y) \wedge L_lt(y, z)
+      expand L_lt(x, y) for L_lt
+      expand L_lt(y, z) for L_lt
+      some \alpha, p such \exists \alpha \exists p (Lwo(\alpha, p) \wedge in(op(x, y), p) \wedge neq(x, y)) {
+        split Lwo(\alpha, p) \wedge in(op(x, y), p) \wedge neq(x, y)
+        some \beta, q such \exists \beta \exists q (Lwo(\beta, q) \wedge in(op(y, z), q) \wedge neq(y, z)) {
+          split Lwo(\beta, q) \wedge in(op(y, z), q) \wedge neq(y, z)
+          apply invoke Lwo_implies_ordinal for \alpha, p
+          apply invoke Lwo_implies_ordinal for \beta, q
+          apply invoke Lwo_props for \alpha, p
+          split is_wo(p) \wedge L(\alpha, ffield(p)) \wedge \forall \gamma \forall r (in(\gamma, \alpha) \wedge Lwo(\gamma, r) \to wo_end_ext(r, p))
+          apply invoke Lwo_props for \beta, q
+          split is_wo(q) \wedge L(\beta, ffield(q)) \wedge \forall \gamma \forall r (in(\gamma, \beta) \wedge Lwo(\gamma, r) \to wo_end_ext(r, q))
+          connect ordinal(\alpha) \wedge ordinal(\beta)
+          apply invoke ordinals_trichotomy_in for \alpha, \beta
+          divide in(\alpha, \beta) \vee equal(\alpha, \beta) \vee in(\beta, \alpha)
+            case in(\alpha, \beta) {
+              connect in(\alpha, \beta) \wedge Lwo(\alpha, p)
+              apply invoke \forall \gamma \forall r (in(\gamma, \beta) \wedge Lwo(\gamma, r) \to wo_end_ext(r, q)) for \alpha, p
+              split 1 wo_end_ext(p, q)
+              apply invoke subset(p, q) for op(x, y)
+              connect is_wo(q) \wedge in(op(x, y), q) \wedge neq(x, y) \wedge in(op(y, z), q) \wedge neq(y, z)
+              apply invoke wo_strict_trans for q, x, y, z
+              split in(op(x, z), q) \wedge neq(x, z)
+              connect Lwo(\beta, q) \wedge in(op(x, z), q) \wedge neq(x, z)
+              lift for \beta, q conclude \exists \gamma \exists r (Lwo(\gamma, r) \wedge in(op(x, z), r) \wedge neq(x, z))
+              fold for L_lt conclude L_lt(x, z)
+            }
+            case equal(\alpha, \beta) {
+              substitute Lwo(\beta, q) for \beta: \alpha
+              connect Lwo(\alpha, p) \wedge Lwo(\alpha, q)
+              apply invoke Lwo_is_unique for \alpha, p, q
+              substitute in(op(y, z), q) for q: p
+              connect is_wo(p) \wedge in(op(x, y), p) \wedge neq(x, y) \wedge in(op(y, z), p) \wedge neq(y, z)
+              apply invoke wo_strict_trans for p, x, y, z
+              split in(op(x, z), p) \wedge neq(x, z)
+              connect Lwo(\alpha, p) \wedge in(op(x, z), p) \wedge neq(x, z)
+              lift for \alpha, p conclude \exists \gamma \exists r (Lwo(\gamma, r) \wedge in(op(x, z), r) \wedge neq(x, z))
+              fold for L_lt conclude L_lt(x, z)
+            }
+            case in(\beta, \alpha) {
+              connect in(\beta, \alpha) \wedge Lwo(\beta, q)
+              apply invoke \forall \gamma \forall r (in(\gamma, \alpha) \wedge Lwo(\gamma, r) \to wo_end_ext(r, p)) for \beta, q
+              split 1 wo_end_ext(q, p)
+              apply invoke subset(q, p) for op(y, z)
+              connect is_wo(p) \wedge in(op(x, y), p) \wedge neq(x, y) \wedge in(op(y, z), p) \wedge neq(y, z)
+              apply invoke wo_strict_trans for p, x, y, z
+              split in(op(x, z), p) \wedge neq(x, z)
+              connect Lwo(\alpha, p) \wedge in(op(x, z), p) \wedge neq(x, z)
+              lift for \alpha, p conclude \exists \gamma \exists r (Lwo(\gamma, r) \wedge in(op(x, z), r) \wedge neq(x, z))
+              fold for L_lt conclude L_lt(x, z)
+            }
+        }
+      }
+    }
+  }
+}
+
+theorem L_lt_trichotomy \forall x \forall y (inL(x) \wedge inL(y) \to L_lt(x, y) \vee equal(x, y) \vee L_lt(y, x)) {
+  any x, y {
+    assume inL(x) \wedge inL(y) {
+      apply law_of_excluded_middle for \lambda^P. equal(x, y)
+      divide equal(x, y) \vee neq(x, y)
+        case equal(x, y) {
+          pad equal(x, y) conclude L_lt(x, y) \vee equal(x, y) \vee L_lt(y, x)
+        }
+        case neq(x, y) {
+          split inL(x) \wedge inL(y)
+          expand inL(x) for inL
+          expand inL(y) for inL
+          some \alpha, X such \exists \alpha \exists X (L(\alpha, X) \wedge in(x, X)) {
+            split L(\alpha, X) \wedge in(x, X)
+            some \beta, Y such \exists \beta \exists Y (L(\beta, Y) \wedge in(y, Y)) {
+              split L(\beta, Y) \wedge in(y, Y)
+              apply invoke L_implies_ordinal for \alpha, X
+              apply invoke L_implies_ordinal for \beta, Y
+              apply invoke Lwo_exists_uniquely for \alpha
+              apply invoke Lwo_exists_uniquely for \beta
+              some p such \exists! p (Lwo(\alpha, p)) {
+                some q such \exists! q (Lwo(\beta, q)) {
+                  apply invoke Lwo_props for \alpha, p
+                  split is_wo(p) \wedge L(\alpha, ffield(p)) \wedge \forall \gamma \forall r (in(\gamma, \alpha) \wedge Lwo(\gamma, r) \to wo_end_ext(r, p))
+                  apply invoke Lwo_props for \beta, q
+                  split is_wo(q) \wedge L(\beta, ffield(q)) \wedge \forall \gamma \forall r (in(\gamma, \beta) \wedge Lwo(\gamma, r) \to wo_end_ext(r, q))
+                  connect L(\alpha, X) \wedge L(\alpha, ffield(p))
+                  apply invoke L_is_unique for \alpha, X, ffield(p)
+                  substitute in(x, X) for X: ffield(p)
+                  connect L(\beta, Y) \wedge L(\beta, ffield(q))
+                  apply invoke L_is_unique for \beta, Y, ffield(q)
+                  substitute in(y, Y) for Y: ffield(q)
+                  connect ordinal(\alpha) \wedge ordinal(\beta)
+                  apply invoke ordinals_trichotomy_in for \alpha, \beta
+                  divide in(\alpha, \beta) \vee equal(\alpha, \beta) \vee in(\beta, \alpha)
+                    case in(\alpha, \beta) {
+                      connect in(\alpha, \beta) \wedge Lwo(\alpha, p)
+                      apply invoke \forall \gamma \forall r (in(\gamma, \beta) \wedge Lwo(\gamma, r) \to wo_end_ext(r, q)) for \alpha, p
+                      split 1 wo_end_ext(p, q)
+                      apply invoke subset_implies_ffield_subset for p, q
+                      apply invoke subset(ffield(p), ffield(q)) for x
+                      split 2 is_wo(q)
+                      split wellorder(ffield(q), \lambda^P u, v. in(op(u, v), q))
+                      split linorder(ffield(q), \lambda^P u, v. in(op(u, v), q))
+                      connect in(x, ffield(q)) \wedge in(y, ffield(q))
+                      apply invoke linorder_core(ffield(q), \lambda^P u, v. in(op(u, v), q)) for x, y
+                      divide in(op(x, y), q) \vee equal(x, y) \vee in(op(y, x), q)
+                        case in(op(x, y), q) {
+                          connect Lwo(\beta, q) \wedge in(op(x, y), q) \wedge neq(x, y)
+                          lift for \beta, q conclude \exists \gamma \exists r (Lwo(\gamma, r) \wedge in(op(x, y), r) \wedge neq(x, y))
+                          fold for L_lt conclude L_lt(x, y)
+                          pad L_lt(x, y) conclude L_lt(x, y) \vee equal(x, y) \vee L_lt(y, x)
+                        }
+                        case equal(x, y) {
+                          pad equal(x, y) conclude L_lt(x, y) \vee equal(x, y) \vee L_lt(y, x)
+                        }
+                        case in(op(y, x), q) {
+                          connect Lwo(\beta, q) \wedge in(op(y, x), q) \wedge neq(y, x)
+                          lift for \beta, q conclude \exists \gamma \exists r (Lwo(\gamma, r) \wedge in(op(y, x), r) \wedge neq(y, x))
+                          fold for L_lt conclude L_lt(y, x)
+                          pad L_lt(y, x) conclude L_lt(x, y) \vee equal(x, y) \vee L_lt(y, x)
+                        }
+                    }
+                    case equal(\alpha, \beta) {
+                      substitute Lwo(\beta, q) for \beta: \alpha
+                      connect Lwo(\alpha, p) \wedge Lwo(\alpha, q)
+                      apply invoke Lwo_is_unique for \alpha, p, q
+                      substitute in(y, ffield(q)) for q: p
+                      split 2 is_wo(p)
+                      split wellorder(ffield(p), \lambda^P u, v. in(op(u, v), p))
+                      split linorder(ffield(p), \lambda^P u, v. in(op(u, v), p))
+                      connect in(x, ffield(p)) \wedge in(y, ffield(p))
+                      apply invoke linorder_core(ffield(p), \lambda^P u, v. in(op(u, v), p)) for x, y
+                      divide in(op(x, y), p) \vee equal(x, y) \vee in(op(y, x), p)
+                        case in(op(x, y), p) {
+                          connect Lwo(\alpha, p) \wedge in(op(x, y), p) \wedge neq(x, y)
+                          lift for \alpha, p conclude \exists \gamma \exists r (Lwo(\gamma, r) \wedge in(op(x, y), r) \wedge neq(x, y))
+                          fold for L_lt conclude L_lt(x, y)
+                          pad L_lt(x, y) conclude L_lt(x, y) \vee equal(x, y) \vee L_lt(y, x)
+                        }
+                        case equal(x, y) {
+                          pad equal(x, y) conclude L_lt(x, y) \vee equal(x, y) \vee L_lt(y, x)
+                        }
+                        case in(op(y, x), p) {
+                          connect Lwo(\alpha, p) \wedge in(op(y, x), p) \wedge neq(y, x)
+                          lift for \alpha, p conclude \exists \gamma \exists r (Lwo(\gamma, r) \wedge in(op(y, x), r) \wedge neq(y, x))
+                          fold for L_lt conclude L_lt(y, x)
+                          pad L_lt(y, x) conclude L_lt(x, y) \vee equal(x, y) \vee L_lt(y, x)
+                        }
+                    }
+                    case in(\beta, \alpha) {
+                      connect in(\beta, \alpha) \wedge Lwo(\beta, q)
+                      apply invoke \forall \gamma \forall r (in(\gamma, \alpha) \wedge Lwo(\gamma, r) \to wo_end_ext(r, p)) for \beta, q
+                      split 1 wo_end_ext(q, p)
+                      apply invoke subset_implies_ffield_subset for q, p
+                      apply invoke subset(ffield(q), ffield(p)) for y
+                      split 2 is_wo(p)
+                      split wellorder(ffield(p), \lambda^P u, v. in(op(u, v), p))
+                      split linorder(ffield(p), \lambda^P u, v. in(op(u, v), p))
+                      connect in(x, ffield(p)) \wedge in(y, ffield(p))
+                      apply invoke linorder_core(ffield(p), \lambda^P u, v. in(op(u, v), p)) for x, y
+                      divide in(op(x, y), p) \vee equal(x, y) \vee in(op(y, x), p)
+                        case in(op(x, y), p) {
+                          connect Lwo(\alpha, p) \wedge in(op(x, y), p) \wedge neq(x, y)
+                          lift for \alpha, p conclude \exists \gamma \exists r (Lwo(\gamma, r) \wedge in(op(x, y), r) \wedge neq(x, y))
+                          fold for L_lt conclude L_lt(x, y)
+                          pad L_lt(x, y) conclude L_lt(x, y) \vee equal(x, y) \vee L_lt(y, x)
+                        }
+                        case equal(x, y) {
+                          pad equal(x, y) conclude L_lt(x, y) \vee equal(x, y) \vee L_lt(y, x)
+                        }
+                        case in(op(y, x), p) {
+                          connect Lwo(\alpha, p) \wedge in(op(y, x), p) \wedge neq(y, x)
+                          lift for \alpha, p conclude \exists \gamma \exists r (Lwo(\gamma, r) \wedge in(op(y, x), r) \wedge neq(y, x))
+                          fold for L_lt conclude L_lt(y, x)
+                          pad L_lt(y, x) conclude L_lt(x, y) \vee equal(x, y) \vee L_lt(y, x)
+                        }
+                    }
+                }
+              }
+            }
+          }
+        }
+    }
+  }
+}
+
+theorem L_lt_pwellfounded pwellfounded(inL, L_lt) {
+  any A {
+    assume (\forall x (in(x, A) \to inL(x))) \wedge neq(A, emptyset) {
+      split (\forall x (in(x, A) \to inL(x))) \wedge neq(A, emptyset)
+      apply invoke not_emptyset_has_a_member for A
+      some a0 such \exists a0 (in(a0, A)) {
+        apply invoke \forall x (in(x, A) \to inL(x)) for a0
+        expand inL(a0) for inL
+        some \alpha, X such \exists \alpha \exists X (L(\alpha, X) \wedge in(a0, X)) {
+          split L(\alpha, X) \wedge in(a0, X)
+          apply invoke L_implies_ordinal for \alpha, X
+          apply invoke Lwo_exists_uniquely for \alpha
+          some p such \exists! p (Lwo(\alpha, p)) {
+            apply invoke Lwo_props for \alpha, p
+            split is_wo(p) \wedge L(\alpha, ffield(p)) \wedge \forall \beta \forall q (in(\beta, \alpha) \wedge Lwo(\beta, q) \to wo_end_ext(q, p))
+            connect L(\alpha, X) \wedge L(\alpha, ffield(p))
+            apply invoke L_is_unique for \alpha, X, ffield(p)
+            substitute in(a0, X) for X: ffield(p)
+            apply cap_is_subset_right for A, ffield(p)
+            connect in(a0, A) \wedge in(a0, ffield(p))
+            apply invoke leftward cap.existence for A, ffield(p), a0
+            lift for a0 conclude \exists x (in(x, cap(A, ffield(p))))
+            apply invoke has_a_member_not_emptyset for cap(A, ffield(p))
+            split 2 is_wo(p)
+            split wellorder(ffield(p), \lambda^P u, v. in(op(u, v), p))
+            connect subset(cap(A, ffield(p)), ffield(p)) \wedge neq(cap(A, ffield(p)), emptyset)
+            apply invoke wellfounded(ffield(p), \lambda^P u, v. in(op(u, v), p)) for cap(A, ffield(p))
+            some m such \exists m (minimal(\lambda^P u, v. in(op(u, v), p), cap(A, ffield(p)), m)) {
+              split minimal(\lambda^P u, v. in(op(u, v), p), cap(A, ffield(p)), m)
+              apply invoke rightward cap.existence for A, ffield(p), m
+              split in(m, A) \wedge in(m, ffield(p))
+              any x {
+                assume in(x, A) \wedge neq(x, m) {
+                  split in(x, A) \wedge neq(x, m)
+                  deny L_lt(x, m) {
+                    expand L_lt(x, m) for L_lt
+                    some \beta, q such \exists \beta \exists q (Lwo(\beta, q) \wedge in(op(x, m), q) \wedge neq(x, m)) {
+                      split Lwo(\beta, q) \wedge in(op(x, m), q) \wedge neq(x, m)
+                      apply invoke Lwo_implies_ordinal for \beta, q
+                      apply invoke Lwo_props for \beta, q
+                      split is_wo(q) \wedge L(\beta, ffield(q)) \wedge \forall \gamma \forall r (in(\gamma, \beta) \wedge Lwo(\gamma, r) \to wo_end_ext(r, q))
+                      connect ordinal(\alpha) \wedge ordinal(\beta)
+                      apply invoke ordinals_trichotomy_in for \alpha, \beta
+                      divide in(\alpha, \beta) \vee equal(\alpha, \beta) \vee in(\beta, \alpha)
+                        case in(\alpha, \beta) {
+                          connect in(\alpha, \beta) \wedge Lwo(\alpha, p)
+                          apply invoke \forall \gamma \forall r (in(\gamma, \beta) \wedge Lwo(\gamma, r) \to wo_end_ext(r, q)) for \alpha, p
+                          apply invoke op_in_rel_implies_in_ffield for q, x, m
+                          split in(x, ffield(q)) \wedge in(m, ffield(q))
+                          apply law_of_excluded_middle for \lambda^P. in(x, ffield(p))
+                          divide in(x, ffield(p)) \vee notin(x, ffield(p))
+                            case notin(x, ffield(p)) {
+                              split 2 wo_end_ext(p, q)
+                              connect in(m, ffield(p)) \wedge in(x, ffield(q)) \wedge notin(x, ffield(p))
+                              apply invoke \forall u \forall v (in(u, ffield(p)) \wedge in(v, ffield(q)) \wedge notin(v, ffield(p)) \to in(op(u, v), q)) for m, x
+                              connect is_wo(q) \wedge in(op(x, m), q) \wedge neq(x, m)
+                              apply invoke wo_strict_asym for q, x, m
+                              contradict in(op(m, x), q)
+                              explode in(x, ffield(p))
+                            }
+                            case in(x, ffield(p)) {}
+                          connect is_wo(p) \wedge is_wo(q) \wedge wo_end_ext(p, q)
+                          apply invoke wo_end_ext_rel_agrees for p, q
+                          connect in(x, ffield(p)) \wedge in(m, ffield(p)) \wedge neq(x, m)
+                          apply invoke \forall u \forall v (in(u, ffield(p)) \wedge in(v, ffield(p)) \wedge neq(u, v) \to (in(op(u, v), p) \leftrightarrow in(op(u, v), q))) for x, m
+                          invoke leftward in(op(x, m), p) \leftrightarrow in(op(x, m), q)
+                          connect in(x, A) \wedge in(x, ffield(p))
+                          apply invoke leftward cap.existence for A, ffield(p), x
+                          connect in(x, cap(A, ffield(p))) \wedge neq(x, m)
+                          apply invoke minimal_core(\lambda^P u, v. in(op(u, v), p), cap(A, ffield(p)), m) for x
+                          contradict in(op(x, m), p)
+                        }
+                        case equal(\alpha, \beta) {
+                          substitute Lwo(\beta, q) for \beta: \alpha
+                          connect Lwo(\alpha, p) \wedge Lwo(\alpha, q)
+                          apply invoke Lwo_is_unique for \alpha, p, q
+                          substitute in(op(x, m), q) for q: p
+                          apply invoke op_in_rel_implies_in_ffield for p, x, m
+                          split 1 in(x, ffield(p)) \wedge in(m, ffield(p))
+                          connect in(x, A) \wedge in(x, ffield(p))
+                          apply invoke leftward cap.existence for A, ffield(p), x
+                          connect in(x, cap(A, ffield(p))) \wedge neq(x, m)
+                          apply invoke minimal_core(\lambda^P u, v. in(op(u, v), p), cap(A, ffield(p)), m) for x
+                          contradict in(op(x, m), p)
+                        }
+                        case in(\beta, \alpha) {
+                          connect in(\beta, \alpha) \wedge Lwo(\beta, q)
+                          apply invoke \forall \beta \forall q (in(\beta, \alpha) \wedge Lwo(\beta, q) \to wo_end_ext(q, p)) for \beta, q
+                          split 1 wo_end_ext(q, p)
+                          apply invoke subset(q, p) for op(x, m)
+                          apply invoke op_in_rel_implies_in_ffield for p, x, m
+                          split 1 in(x, ffield(p)) \wedge in(m, ffield(p))
+                          connect in(x, A) \wedge in(x, ffield(p))
+                          apply invoke leftward cap.existence for A, ffield(p), x
+                          connect in(x, cap(A, ffield(p))) \wedge neq(x, m)
+                          apply invoke minimal_core(\lambda^P u, v. in(op(u, v), p), cap(A, ffield(p)), m) for x
+                          contradict in(op(x, m), p)
+                        }
+                    }
+                  }
+                }
+              }
+              fold for minimal_core conclude minimal_core(L_lt, A, m)
+              connect minimal(L_lt, A, m)
+              lift for m conclude \exists m (minimal(L_lt, A, m))
+            }
+          }
+        }
+      }
+    }
+  }
+  fold for pwellfounded conclude pwellfounded(inL, L_lt)
+}
