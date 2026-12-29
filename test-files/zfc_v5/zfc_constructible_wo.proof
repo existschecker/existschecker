@@ -1375,3 +1375,106 @@ theorem L_lt_pwellfounded pwellfounded(inL, L_lt) {
   }
   fold for pwellfounded conclude pwellfounded(inL, L_lt)
 }
+
+theorem L_lt_minimal_unique \forall A \forall m1 \forall m2 ((\forall x (in(x, A) \to inL(x))) \wedge minimal(L_lt, A, m1) \wedge minimal(L_lt, A, m2) \to equal(m1, m2)) {
+  any A, m1, m2 {
+    assume (\forall x (in(x, A) \to inL(x))) \wedge minimal(L_lt, A, m1) \wedge minimal(L_lt, A, m2) {
+      split (\forall x (in(x, A) \to inL(x))) \wedge minimal(L_lt, A, m1) \wedge minimal(L_lt, A, m2)
+      split minimal(L_lt, A, m1)
+      split minimal(L_lt, A, m2)
+      apply invoke \forall x (in(x, A) \to inL(x)) for m1
+      apply invoke \forall x (in(x, A) \to inL(x)) for m2
+      connect inL(m1) \wedge inL(m2)
+      apply invoke L_lt_trichotomy for m1, m2
+      divide L_lt(m1, m2) \vee equal(m1, m2) \vee L_lt(m2, m1)
+        case equal(m1, m2) {}
+        case L_lt(m1, m2) {
+          apply law_of_excluded_middle for \lambda^P. equal(m1, m2)
+          divide equal(m1, m2) \vee neq(m1, m2)
+            case equal(m1, m2) {}
+            case neq(m1, m2) {
+              connect in(m1, A) \wedge neq(m1, m2)
+              apply invoke minimal_core(L_lt, A, m2) for m1
+              contradict L_lt(m1, m2)
+              explode equal(m1, m2)
+            }
+        }
+        case L_lt(m2, m1) {
+          apply law_of_excluded_middle for \lambda^P. equal(m2, m1)
+          divide equal(m2, m1) \vee neq(m2, m1)
+            case equal(m2, m1) {}
+            case neq(m2, m1) {
+              connect in(m2, A) \wedge neq(m2, m1)
+              apply invoke minimal_core(L_lt, A, m1) for m2
+              contradict L_lt(m2, m1)
+              explode equal(m1, m2)
+            }
+        }
+    }
+  }
+}
+
+theorem V_eq_L_implies_AC (\forall x (inL(x))) \to \forall A ((\forall x (in(x, A) \to neq(x, emptyset))) \wedge (\forall x \forall y (in(x, A) \wedge in(y, A) \wedge neq(x, y) \to \forall z (in(z, x) \to notin(z, y)))) \to \exists c \forall x (in(x, A) \to \exists! y (in(y, x) \wedge in(y, c)))) {
+  assume \forall x (inL(x)) {
+    any A {
+      assume (\forall x (in(x, A) \to neq(x, emptyset))) \wedge (\forall x \forall y (in(x, A) \wedge in(y, A) \wedge neq(x, y) \to \forall z (in(z, x) \to notin(z, y)))) {
+        split (\forall x (in(x, A) \to neq(x, emptyset))) \wedge (\forall x \forall y (in(x, A) \wedge in(y, A) \wedge neq(x, y) \to \forall z (in(z, x) \to notin(z, y))))
+        apply axiom_of_separation for fbigcup(A), \lambda^P y. \exists x (in(x, A) \wedge minimal(L_lt, x, y))
+        some c such \exists c (sep(fbigcup(A), \lambda^P y. \exists x (in(x, A) \wedge minimal(L_lt, x, y)), c)) {
+          any x {
+            assume in(x, A) {
+              apply invoke \forall x (in(x, A) \to neq(x, emptyset)) for x
+              any w {
+                assume in(w, x) {
+                  apply \forall t (inL(t)) for w
+                }
+              }
+              assert L_lt_pwellfounded
+              connect (\forall w (in(w, x) \to inL(w))) \wedge neq(x, emptyset)
+              apply invoke pwellfounded(inL, L_lt) for x
+              some y such \exists y (minimal(L_lt, x, y)) {
+                split 1 minimal(L_lt, x, y)
+                connect in(y, x) \wedge in(x, A)
+                lift for x conclude \exists w (in(y, w) \wedge in(w, A))
+                apply invoke leftward fbigcup_characterization for A, y
+                connect in(x, A) \wedge minimal(L_lt, x, y)
+                lift for x conclude \exists x' (in(x', A) \wedge minimal(L_lt, x', y))
+                connect in(y, fbigcup(A)) \wedge \exists x' (in(x', A) \wedge minimal(L_lt, x', y))
+                apply invoke leftward sep(fbigcup(A), \lambda^P y. \exists x' (in(x', A) \wedge minimal(L_lt, x', y)), c) for y
+                connect in(y, x) \wedge in(y, c)
+                any z {
+                  assume in(z, x) \wedge in(z, c) {
+                    split in(z, x) \wedge in(z, c)
+                    apply invoke rightward sep(fbigcup(A), \lambda^P y. \exists x' (in(x', A) \wedge minimal(L_lt, x', y)), c) for z
+                    split 2 in(z, fbigcup(A)) \wedge \exists x' (in(x', A) \wedge minimal(L_lt, x', z))
+                    some x1 such \exists x' (in(x', A) \wedge minimal(L_lt, x', z)) {
+                      split in(x1, A) \wedge minimal(L_lt, x1, z)
+                      split 1 minimal(L_lt, x1, z)
+                      apply law_of_excluded_middle for \lambda^P. equal(x, x1)
+                      divide equal(x, x1) \vee neq(x, x1)
+                        case equal(x, x1) {
+                          substitute minimal(L_lt, x1, z) for x1: x
+                          connect (\forall w (in(w, x) \to inL(w))) \wedge minimal(L_lt, x, z) \wedge minimal(L_lt, x, y)
+                          apply invoke L_lt_minimal_unique for x, z, y
+                        }
+                        case neq(x, x1) {
+                          connect in(x, A) \wedge in(x1, A) \wedge neq(x, x1)
+                          apply invoke \forall x \forall y (in(x, A) \wedge in(y, A) \wedge neq(x, y) \to \forall z (in(z, x) \to notin(z, y))) for x, x1
+                          apply invoke \forall z (in(z, x) \to notin(z, x1)) for z
+                          contradict in(z, x1)
+                          explode equal(z, y)
+                        }
+                    }
+                  }
+                }
+                connect (in(y, x) \wedge in(y, c)) \wedge \forall z (in(z, x) \wedge in(z, c) \to equal(z, y))
+                characterize for y conclude \exists! y (in(y, x) \wedge in(y, c))
+              }
+            }
+          }
+          lift for c conclude \exists c \forall x (in(x, A) \to \exists! y (in(y, x) \wedge in(y, c)))
+        }
+      }
+    }
+  }
+}
