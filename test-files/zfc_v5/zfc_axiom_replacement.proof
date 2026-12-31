@@ -430,6 +430,99 @@ theorem pair_two_is_map \forall X \forall x \forall y (in(x, X) \wedge in(y, X) 
   }
 }
 
+theorem const_map_is_map \forall A \forall X \forall a (in(a, X) \to map(ftimes(A, singleton(a)), A, X)) {
+  any A, X, a {
+    assume in(a, X) {
+      any z {
+        assume in(z, ftimes(A, singleton(a))) {
+          apply invoke rightward ftimes_characterization for A, singleton(a), z
+          some u, w such \exists u \exists w (in(u, A) \wedge in(w, singleton(a)) \wedge equal(z, op(u, w))) {
+            split 3 in(u, A) \wedge in(w, singleton(a)) \wedge equal(z, op(u, w))
+            lift for u, w conclude \exists u \exists w (equal(z, op(u, w)))
+          }
+        }
+      }
+      fold for rel conclude rel(ftimes(A, singleton(a)))
+      any u, v1, v2 {
+        assume in(op(u, v1), ftimes(A, singleton(a))) \wedge in(op(u, v2), ftimes(A, singleton(a))) {
+          split in(op(u, v1), ftimes(A, singleton(a))) \wedge in(op(u, v2), ftimes(A, singleton(a)))
+          apply invoke rightward ftimes_characterization for A, singleton(a), op(u, v1)
+          some x1, y1 such \exists x1 \exists y1 (in(x1, A) \wedge in(y1, singleton(a)) \wedge equal(op(u, v1), op(x1, y1))) {
+            split in(x1, A) \wedge in(y1, singleton(a)) \wedge equal(op(u, v1), op(x1, y1))
+            apply invoke op_characterization for u, v1, x1, y1
+            split 2 equal(u, x1) \wedge equal(v1, y1)
+            apply invoke rightward singleton_characterization for a, y1
+            substitute equal(v1, y1) for y1: a
+          }
+          apply invoke rightward ftimes_characterization for A, singleton(a), op(u, v2)
+          some x2, y2 such \exists x2 \exists y2 (in(x2, A) \wedge in(y2, singleton(a)) \wedge equal(op(u, v2), op(x2, y2))) {
+            split in(x2, A) \wedge in(y2, singleton(a)) \wedge equal(op(u, v2), op(x2, y2))
+            apply invoke op_characterization for u, v2, x2, y2
+            split 2 equal(u, x2) \wedge equal(v2, y2)
+            apply invoke rightward singleton_characterization for a, y2
+            substitute equal(v2, y2) for y2: a
+          }
+          substitute equal(v1, a) for a: v2
+        }
+      }
+      connect fun(ftimes(A, singleton(a)))
+      any u {
+        assume in(u, A) {
+          apply invoke leftward singleton_characterization for a, a
+          connect in(u, A) \wedge in(a, singleton(a)) \wedge equal(op(u, a), op(u, a))
+          lift for u, a conclude \exists x \exists y (in(x, A) \wedge in(y, singleton(a)) \wedge equal(op(u, a), op(x, y)))
+          apply invoke leftward ftimes_characterization for A, singleton(a), op(u, a)
+          lift for a conclude \exists v (in(op(u, v), ftimes(A, singleton(a))))
+        }
+        assume \exists v (in(op(u, v), ftimes(A, singleton(a)))) {
+          some v such \exists v (in(op(u, v), ftimes(A, singleton(a)))) {
+            apply invoke rightward ftimes_characterization for A, singleton(a), op(u, v)
+            some x, y such \exists x \exists y (in(x, A) \wedge in(y, singleton(a)) \wedge equal(op(u, v), op(x, y))) {
+              split in(x, A) \wedge in(y, singleton(a)) \wedge equal(op(u, v), op(x, y))
+              apply invoke op_characterization for u, v, x, y
+              split 1 equal(u, x) \wedge equal(v, y)
+              substitute in(x, A) for x: u
+            }
+          }
+        }
+        connect in(u, A) \leftrightarrow \exists v (in(op(u, v), ftimes(A, singleton(a))))
+      }
+      fold for dom conclude dom(ftimes(A, singleton(a)), A)
+      apply invoke fdom.uniqueness for ftimes(A, singleton(a)), A
+      any w {
+        assume in(w, fran(ftimes(A, singleton(a)))) {
+          apply fran.existence for ftimes(A, singleton(a))
+          apply invoke rightward ran(ftimes(A, singleton(a)), fran(ftimes(A, singleton(a)))) for w
+          some u such \exists u (in(op(u, w), ftimes(A, singleton(a)))) {
+            apply invoke rightward ftimes_characterization for A, singleton(a), op(u, w)
+            some x, y such \exists x \exists y (in(x, A) \wedge in(y, singleton(a)) \wedge equal(op(u, w), op(x, y))) {
+              split in(x, A) \wedge in(y, singleton(a)) \wedge equal(op(u, w), op(x, y))
+              apply invoke op_characterization for u, w, x, y
+              split 2 equal(u, x) \wedge equal(w, y)
+              apply invoke rightward singleton_characterization for a, y
+              substitute equal(w, y) for y: a
+              substitute in(a, X) for a: w
+            }
+          }
+        }
+      }
+      fold for subset conclude subset(fran(ftimes(A, singleton(a))), X)
+      connect map(ftimes(A, singleton(a)), A, X)
+    }
+  }
+}
+
+theorem op_in_const_map \forall A \forall a \forall v (in(v, A) \to in(op(v, a), ftimes(A, singleton(a)))) {
+  any A, a, v {
+    assume in(v, A) {
+      apply invoke leftward singleton_characterization for a, a
+      connect in(v, A) \wedge in(a, singleton(a)) \wedge equal(op(v, a), op(v, a))
+      lift for v, a conclude \exists x \exists y (in(x, A) \wedge in(y, singleton(a)) \wedge equal(op(v, a), op(x, y)))
+      apply invoke leftward ftimes_characterization for A, singleton(a), op(v, a)
+    }
+  }
+}
+
 definition predicate mapset(X, Y, F) as \forall f (in(f, F) \leftrightarrow map(f, X, Y))
 
 theorem mapset_from_natural_exists \forall X \forall n (natural(n) \to \exists F (mapset(n, X, F))) {

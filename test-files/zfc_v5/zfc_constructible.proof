@@ -47,88 +47,6 @@ theorem ep_atom_in_formula in(form_atom(emptyset, pair(op(zero, term_var(zero)),
   apply invoke \forall n \forall p \forall t (in(n, rem(omega, emptyset)) \wedge in(p, singleton(emptyset)) \wedge map(t, n, setlang.term) \wedge in(op(p, n), singleton(op(emptyset, two))) \to in(form_atom(p, t), setlang.formula)) for two, emptyset, pair(op(zero, term_var(zero)), op(one, term_var(one)))
 }
 
-theorem const_assignment_is_map \forall X \forall a (in(a, X) \to map(ftimes(omega, singleton(a)), omega, X)) {
-  any X, a {
-    assume in(a, X) {
-      any z {
-        assume in(z, ftimes(omega, singleton(a))) {
-          apply invoke rightward ftimes_characterization for omega, singleton(a), z
-          some u, w such \exists u \exists w (in(u, omega) \wedge in(w, singleton(a)) \wedge equal(z, op(u, w))) {
-            split 3 in(u, omega) \wedge in(w, singleton(a)) \wedge equal(z, op(u, w))
-            lift for u, w conclude \exists u \exists w (equal(z, op(u, w)))
-          }
-        }
-      }
-      fold for rel conclude rel(ftimes(omega, singleton(a)))
-      any u, v1, v2 {
-        assume in(op(u, v1), ftimes(omega, singleton(a))) \wedge in(op(u, v2), ftimes(omega, singleton(a))) {
-          split in(op(u, v1), ftimes(omega, singleton(a))) \wedge in(op(u, v2), ftimes(omega, singleton(a)))
-          apply invoke rightward ftimes_characterization for omega, singleton(a), op(u, v1)
-          some x1, y1 such \exists x1 \exists y1 (in(x1, omega) \wedge in(y1, singleton(a)) \wedge equal(op(u, v1), op(x1, y1))) {
-            split in(x1, omega) \wedge in(y1, singleton(a)) \wedge equal(op(u, v1), op(x1, y1))
-            apply invoke op_characterization for u, v1, x1, y1
-            split 2 equal(u, x1) \wedge equal(v1, y1)
-            apply invoke rightward singleton_characterization for a, y1
-            substitute equal(v1, y1) for y1: a
-          }
-          apply invoke rightward ftimes_characterization for omega, singleton(a), op(u, v2)
-          some x2, y2 such \exists x2 \exists y2 (in(x2, omega) \wedge in(y2, singleton(a)) \wedge equal(op(u, v2), op(x2, y2))) {
-            split in(x2, omega) \wedge in(y2, singleton(a)) \wedge equal(op(u, v2), op(x2, y2))
-            apply invoke op_characterization for u, v2, x2, y2
-            split 2 equal(u, x2) \wedge equal(v2, y2)
-            apply invoke rightward singleton_characterization for a, y2
-            substitute equal(v2, y2) for y2: a
-          }
-          substitute equal(v1, a) for a: v2
-        }
-      }
-      connect fun(ftimes(omega, singleton(a)))
-      any u {
-        assume in(u, omega) {
-          apply invoke leftward singleton_characterization for a, a
-          connect in(u, omega) \wedge in(a, singleton(a)) \wedge equal(op(u, a), op(u, a))
-          lift for u, a conclude \exists x \exists y (in(x, omega) \wedge in(y, singleton(a)) \wedge equal(op(u, a), op(x, y)))
-          apply invoke leftward ftimes_characterization for omega, singleton(a), op(u, a)
-          lift for a conclude \exists v (in(op(u, v), ftimes(omega, singleton(a))))
-        }
-        assume \exists v (in(op(u, v), ftimes(omega, singleton(a)))) {
-          some v such \exists v (in(op(u, v), ftimes(omega, singleton(a)))) {
-            apply invoke rightward ftimes_characterization for omega, singleton(a), op(u, v)
-            some x, y such \exists x \exists y (in(x, omega) \wedge in(y, singleton(a)) \wedge equal(op(u, v), op(x, y))) {
-              split in(x, omega) \wedge in(y, singleton(a)) \wedge equal(op(u, v), op(x, y))
-              apply invoke op_characterization for u, v, x, y
-              split 1 equal(u, x) \wedge equal(v, y)
-              substitute in(x, omega) for x: u
-            }
-          }
-        }
-        connect in(u, omega) \leftrightarrow \exists v (in(op(u, v), ftimes(omega, singleton(a))))
-      }
-      fold for dom conclude dom(ftimes(omega, singleton(a)), omega)
-      apply invoke fdom.uniqueness for ftimes(omega, singleton(a)), omega
-      any w {
-        assume in(w, fran(ftimes(omega, singleton(a)))) {
-          apply fran.existence for ftimes(omega, singleton(a))
-          apply invoke rightward ran(ftimes(omega, singleton(a)), fran(ftimes(omega, singleton(a)))) for w
-          some u such \exists u (in(op(u, w), ftimes(omega, singleton(a)))) {
-            apply invoke rightward ftimes_characterization for omega, singleton(a), op(u, w)
-            some x, y such \exists x \exists y (in(x, omega) \wedge in(y, singleton(a)) \wedge equal(op(u, w), op(x, y))) {
-              split in(x, omega) \wedge in(y, singleton(a)) \wedge equal(op(u, w), op(x, y))
-              apply invoke op_characterization for u, w, x, y
-              split 2 equal(u, x) \wedge equal(w, y)
-              apply invoke rightward singleton_characterization for a, y
-              substitute equal(w, y) for y: a
-              substitute in(a, X) for a: w
-            }
-          }
-        }
-      }
-      fold for subset conclude subset(fran(ftimes(omega, singleton(a))), X)
-      connect map(ftimes(omega, singleton(a)), omega, X)
-    }
-  }
-}
-
 theorem ep_atom_sat_iff_in \forall X \forall a \forall x (in(a, X) \wedge in(x, X) \to (epstruct(X).sat(fupdate(ftimes(omega, singleton(a)), zero, x), form_atom(emptyset, pair(op(zero, term_var(zero)), op(one, term_var(one))))) \leftrightarrow in(x, a))) {
   any X, a, x {
     assume in(a, X) \wedge in(x, X) {
@@ -137,7 +55,7 @@ theorem ep_atom_sat_iff_in \forall X \forall a \forall x (in(a, X) \wedge in(x, 
       assert one_is_natural
       apply invoke leftward omega.existence for zero
       apply invoke leftward omega.existence for one
-      apply invoke const_assignment_is_map for X, a
+      apply invoke const_map_is_map for omega, X, a
       apply invoke leftward fmapset_characterization for omega, X, ftimes(omega, singleton(a))
       connect epstruct(X).assignment(ftimes(omega, singleton(a))) \wedge in(zero, omega) \wedge in(x, X)
       apply invoke fupdate_preserves_assignment for setlang, epstruct(X), ftimes(omega, singleton(a)), zero, x
@@ -298,7 +216,7 @@ theorem closed_in_implies_subset_fdef \forall X (closed(X, in) \to subset(X, fde
           apply invoke rightward closed_in_iff_element_is_subset for X
           apply invoke \forall y (in(y, X) \to subset(y, X)) for a
           apply invoke leftward fpowerset_characterization for X, a
-          apply invoke const_assignment_is_map for X, a
+          apply invoke const_map_is_map for omega, X, a
           apply invoke leftward fmapset_characterization for omega, X, ftimes(omega, singleton(a))
           assert ep_atom_in_formula
           assert zero_is_natural

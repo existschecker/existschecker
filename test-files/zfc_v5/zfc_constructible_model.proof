@@ -1,16 +1,5 @@
 include "zfc_constructible.proof"
 
-theorem op_in_const_assignment \forall a \forall v (in(v, omega) \to in(op(v, a), ftimes(omega, singleton(a)))) {
-  any a, v {
-    assume in(v, omega) {
-      apply invoke leftward singleton_characterization for a, a
-      connect in(v, omega) \wedge in(a, singleton(a)) \wedge equal(op(v, a), op(v, a))
-      lift for v, a conclude \exists x \exists y (in(x, omega) \wedge in(y, singleton(a)) \wedge equal(op(v, a), op(x, y)))
-      apply invoke leftward ftimes_characterization for omega, singleton(a), op(v, a)
-    }
-  }
-}
-
 definition function sf_in(u, v) as form_atom(emptyset, pair(op(zero, term_var(u)), op(one, term_var(v))))
 
 definition function sf_eq(u, v) as form_eq(term_var(u), term_var(v))
@@ -347,11 +336,11 @@ theorem adj_inL \forall x \forall y (inL(x) \wedge inL(y) \to inL(adj(x, y))) {
         apply invoke sf_eq_is_formula for zero, two
         connect in(sf_in(zero, one), setlang.formula) \wedge in(sf_eq(zero, two), setlang.formula)
         apply invoke form_or_is_formula for setlang, sf_in(zero, one), sf_eq(zero, two)
-        apply invoke const_assignment_is_map for X, x
+        apply invoke const_map_is_map for omega, X, x
         apply invoke leftward fmapset_characterization for omega, X, ftimes(omega, singleton(x))
         connect epstruct(X).assignment(ftimes(omega, singleton(x))) \wedge in(two, omega) \wedge in(y, X)
         apply invoke fupdate_preserves_assignment for setlang, epstruct(X), ftimes(omega, singleton(x)), two, y
-        apply invoke op_in_const_assignment for x, one
+        apply invoke op_in_const_map for omega, x, one
         connect neq(one, two) \wedge in(op(one, x), ftimes(omega, singleton(x)))
         apply invoke op_in_fupdate_other for ftimes(omega, singleton(x)), two, y, one, x
         apply op_in_fupdate_same for ftimes(omega, singleton(x)), two, y
@@ -464,9 +453,9 @@ theorem fbigcup_inL \forall x (inL(x) \to inL(fbigcup(x))) {
         apply invoke form_and_is_formula for setlang, sf_in(zero, two), sf_in(two, one)
         connect in(two, omega) \wedge in(form_and(sf_in(zero, two), sf_in(two, one)), setlang.formula)
         apply invoke form_exists_is_formula for setlang, two, form_and(sf_in(zero, two), sf_in(two, one))
-        apply invoke const_assignment_is_map for X, x
+        apply invoke const_map_is_map for omega, X, x
         apply invoke leftward fmapset_characterization for omega, X, ftimes(omega, singleton(x))
-        apply invoke op_in_const_assignment for x, one
+        apply invoke op_in_const_map for omega, x, one
         any z {
           assume in(z, fbigcup(x)) {
             apply invoke subset(fbigcup(x), X) for z
@@ -757,9 +746,9 @@ theorem powerset_cap_inL_exists \forall x (inL(x) \to \exists y (inL(y) \wedge \
                 apply invoke form_imp_is_formula for setlang, sf_in(two, zero), sf_in(two, one)
                 connect in(two, omega) \wedge in(form_imp(sf_in(two, zero), sf_in(two, one)), setlang.formula)
                 apply invoke form_forall_is_formula for setlang, two, form_imp(sf_in(two, zero), sf_in(two, one))
-                apply invoke const_assignment_is_map for X, x
+                apply invoke const_map_is_map for omega, X, x
                 apply invoke leftward fmapset_characterization for omega, X, ftimes(omega, singleton(x))
-                apply invoke op_in_const_assignment for x, one
+                apply invoke op_in_const_map for omega, x, one
                 any z {
                   assume in(z, P) {
                     apply invoke subset(P, X) for z
@@ -1545,7 +1534,7 @@ theorem ordinal_subset_L_and_in_fdef \forall \alpha \forall X (L(\alpha, X) \to 
               apply invoke L_is_closed for \alpha, X
               assert zero_in_omega
               assert sf_ord_is_formula
-              apply invoke const_assignment_is_map for X, emptyset
+              apply invoke const_map_is_map for omega, X, emptyset
               apply invoke leftward fmapset_characterization for omega, X, ftimes(omega, singleton(emptyset))
               any a {
                 assume in(a, \alpha) {
