@@ -144,3 +144,74 @@ theorem seven_in_omega in(seven, omega) {
   assert seven_is_natural
   apply invoke leftward omega.existence for seven
 }
+
+theorem omega_is_ordinal ordinal(omega) {
+  any n {
+    assume in(n, omega) {
+      apply invoke rightward omega.existence for n
+      apply invoke natural_is_ordinal for n
+    }
+  }
+  apply invoke bigcup_of_ordinals_is_ordinal for omega
+  any n {
+    assume in(n, omega) {
+      apply invoke rightward omega.existence for n
+      apply invoke suc_of_natural_is_natural for n
+      apply invoke leftward omega.existence for suc(n)
+      apply in_suc for n
+      connect in(n, suc(n)) \wedge in(suc(n), omega)
+      lift for suc(n) conclude \exists m (in(n, m) \wedge in(m, omega))
+      apply invoke leftward fbigcup_characterization for omega, n
+    }
+    assume in(n, fbigcup(omega)) {
+      apply invoke rightward fbigcup_characterization for omega, n
+      some m such \exists m (in(n, m) \wedge in(m, omega)) {
+        split in(n, m) \wedge in(m, omega)
+        apply invoke rightward omega.existence for m
+        connect in(n, m) \wedge natural(m)
+        apply invoke element_of_natural_is_natural for m, n
+        apply invoke leftward omega.existence for n
+      }
+    }
+    connect in(n, omega) \leftrightarrow in(n, fbigcup(omega))
+  }
+  apply invoke axiom_of_extensionality for omega, fbigcup(omega)
+  substitute ordinal(fbigcup(omega)) for fbigcup(omega): omega
+}
+
+theorem omega_pair_upper_bound \forall u \forall v (in(u, omega) \wedge in(v, omega) \to \exists n (in(n, omega) \wedge in(u, n) \wedge in(v, n))) {
+  any u, v {
+    assume in(u, omega) \wedge in(v, omega) {
+      split in(u, omega) \wedge in(v, omega)
+      apply invoke rightward omega.existence for u
+      apply invoke rightward omega.existence for v
+      connect natural(u) \wedge natural(v)
+      apply invoke natural_trichotomy_in for u, v
+      divide in(u, v) \vee equal(u, v) \vee in(v, u)
+        case in(u, v) {
+          apply invoke suc_of_natural_is_natural for v
+          apply invoke leftward omega.existence for suc(v)
+          apply invoke in_implies_in_suc for u, v
+          apply in_suc for v
+          connect in(suc(v), omega) \wedge in(u, suc(v)) \wedge in(v, suc(v))
+          lift for suc(v) conclude \exists n (in(n, omega) \wedge in(u, n) \wedge in(v, n))
+        }
+        case equal(u, v) {
+          apply invoke suc_of_natural_is_natural for u
+          apply invoke leftward omega.existence for suc(u)
+          apply in_suc for u
+          substitute in(u, suc(u)) for u[1]: v
+          connect in(suc(u), omega) \wedge in(u, suc(u)) \wedge in(v, suc(u))
+          lift for suc(u) conclude \exists n (in(n, omega) \wedge in(u, n) \wedge in(v, n))
+        }
+        case in(v, u) {
+          apply invoke suc_of_natural_is_natural for u
+          apply invoke leftward omega.existence for suc(u)
+          apply in_suc for u
+          apply invoke in_implies_in_suc for v, u
+          connect in(suc(u), omega) \wedge in(u, suc(u)) \wedge in(v, suc(u))
+          lift for suc(u) conclude \exists n (in(n, omega) \wedge in(u, n) \wedge in(v, n))
+        }
+    }
+  }
+}

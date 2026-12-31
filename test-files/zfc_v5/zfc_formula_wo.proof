@@ -1355,43 +1355,6 @@ theorem sf_bounded_sat_mono \forall \phi \forall n1 \forall n2 (sf_bounded_sat(\
   }
 }
 
-theorem omega_pair_upper_bound \forall u \forall v (in(u, omega) \wedge in(v, omega) \to \exists n (in(n, omega) \wedge in(u, n) \wedge in(v, n))) {
-  any u, v {
-    assume in(u, omega) \wedge in(v, omega) {
-      split in(u, omega) \wedge in(v, omega)
-      apply invoke rightward omega.existence for u
-      apply invoke rightward omega.existence for v
-      connect natural(u) \wedge natural(v)
-      apply invoke natural_trichotomy_in for u, v
-      divide in(u, v) \vee equal(u, v) \vee in(v, u)
-        case in(u, v) {
-          apply invoke suc_of_natural_is_natural for v
-          apply invoke leftward omega.existence for suc(v)
-          apply invoke in_implies_in_suc for u, v
-          apply in_suc for v
-          connect in(suc(v), omega) \wedge in(u, suc(v)) \wedge in(v, suc(v))
-          lift for suc(v) conclude \exists n (in(n, omega) \wedge in(u, n) \wedge in(v, n))
-        }
-        case equal(u, v) {
-          apply invoke suc_of_natural_is_natural for u
-          apply invoke leftward omega.existence for suc(u)
-          apply in_suc for u
-          substitute in(u, suc(u)) for u[1]: v
-          connect in(suc(u), omega) \wedge in(u, suc(u)) \wedge in(v, suc(u))
-          lift for suc(u) conclude \exists n (in(n, omega) \wedge in(u, n) \wedge in(v, n))
-        }
-        case in(v, u) {
-          apply invoke suc_of_natural_is_natural for u
-          apply invoke leftward omega.existence for suc(u)
-          apply in_suc for u
-          apply invoke in_implies_in_suc for v, u
-          connect in(suc(u), omega) \wedge in(u, suc(u)) \wedge in(v, suc(u))
-          lift for suc(u) conclude \exists n (in(n, omega) \wedge in(u, n) \wedge in(v, n))
-        }
-    }
-  }
-}
-
 theorem setlang_coincidence \forall \phi (in(\phi, setlang.formula) \to \exists n (sf_bounded_sat(\phi, n))) {
   assert setlang.formula.existence
   split setlang.formulaset(setlang.formula)

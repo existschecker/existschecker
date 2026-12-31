@@ -68,3 +68,85 @@ theorem fcup_characterization \forall x \forall y \forall z (in(z, fcup(x, y)) \
     }
   }
 }
+
+theorem bigcup_of_ordinals_is_ordinal \forall A (\forall \alpha (in(\alpha, A) \to ordinal(\alpha)) \to ordinal(fbigcup(A))) {
+  any A {
+    assume \forall \alpha (in(\alpha, A) \to ordinal(\alpha)) {
+      any x, y {
+        assume in(x, fbigcup(A)) \wedge in(y, x) {
+          split in(x, fbigcup(A)) \wedge in(y, x)
+          apply invoke rightward fbigcup_characterization for A, x
+          some \alpha such \exists \alpha (in(x, \alpha) \wedge in(\alpha, A)) {
+            split in(x, \alpha) \wedge in(\alpha, A)
+            apply invoke \forall \alpha (in(\alpha, A) \to ordinal(\alpha)) for \alpha
+            split 1 ordinal(\alpha)
+            connect in(x, \alpha) \wedge in(y, x)
+            apply invoke closed(\alpha, in) for x, y
+            connect in(y, \alpha) \wedge in(\alpha, A)
+            lift for \alpha conclude \exists \alpha (in(y, \alpha) \wedge in(\alpha, A))
+            apply invoke leftward fbigcup_characterization for A, y
+          }
+        }
+      }
+      fold for closed conclude closed(fbigcup(A), in)
+      any x {
+        assume in(x, fbigcup(A)) {
+          apply invoke rightward fbigcup_characterization for A, x
+          some \alpha such \exists \alpha (in(x, \alpha) \wedge in(\alpha, A)) {
+            split in(x, \alpha) \wedge in(\alpha, A)
+            apply invoke \forall \alpha (in(\alpha, A) \to ordinal(\alpha)) for \alpha
+            connect ordinal(\alpha) \wedge in(x, \alpha)
+            apply invoke element_of_ordinal_is_ordinal for \alpha, x
+          }
+        }
+      }
+      any x {
+        assume in(x, fbigcup(A)) {
+          apply invoke \forall x (in(x, fbigcup(A)) \to ordinal(x)) for x
+          apply invoke ordinal_not_contain_itself for x
+        }
+      }
+      fold for irrefrel conclude irrefrel(fbigcup(A), in)
+      any B {
+        assume subset(B, fbigcup(A)) \wedge neq(B, emptyset) {
+          split subset(B, fbigcup(A)) \wedge neq(B, emptyset)
+          any x {
+            assume in(x, B) {
+              apply invoke subset(B, fbigcup(A)) for x
+              apply invoke \forall x (in(x, fbigcup(A)) \to ordinal(x)) for x
+            }
+          }
+          assert ordinal_is_pwellfounded
+          connect \forall x (in(x, B) \to ordinal(x)) \wedge neq(B, emptyset)
+          apply invoke pwellfounded(ordinal, in) for B
+        }
+      }
+      fold for wellfounded conclude wellfounded(fbigcup(A), in)
+      any x, y, z {
+        assume in(x, fbigcup(A)) \wedge in(y, fbigcup(A)) \wedge in(z, fbigcup(A)) \wedge in(x, y) \wedge in(y, z) {
+          split in(x, fbigcup(A)) \wedge in(y, fbigcup(A)) \wedge in(z, fbigcup(A)) \wedge in(x, y) \wedge in(y, z)
+          apply invoke \forall x (in(x, fbigcup(A)) \to ordinal(x)) for z
+          split 1 ordinal(z)
+          connect in(y, z) \wedge in(x, y)
+          apply invoke closed(z, in) for y, x
+        }
+      }
+      fold for transrel conclude transrel(fbigcup(A), in)
+      connect irrefrel(fbigcup(A), in) \wedge transrel(fbigcup(A), in)
+      apply invoke irrefrel_and_transrel_implies_order for fbigcup(A), in
+      any x, y {
+        assume in(x, fbigcup(A)) \wedge in(y, fbigcup(A)) {
+          split in(x, fbigcup(A)) \wedge in(y, fbigcup(A))
+          apply invoke \forall x (in(x, fbigcup(A)) \to ordinal(x)) for x
+          apply invoke \forall x (in(x, fbigcup(A)) \to ordinal(x)) for y
+          connect ordinal(x) \wedge ordinal(y)
+          apply invoke ordinals_trichotomy_in for x, y
+        }
+      }
+      fold for linorder_core conclude linorder_core(fbigcup(A), in)
+      connect linorder(fbigcup(A), in)
+      connect wellorder(fbigcup(A), in)
+      connect ordinal(fbigcup(A))
+    }
+  }
+}
