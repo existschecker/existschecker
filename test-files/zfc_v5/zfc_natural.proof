@@ -1,7 +1,5 @@
 include "zfc_regular_in.proof"
 
-definition predicate sucordinal(\alpha) as ordinal(\alpha) \wedge \exists \beta (equal(\alpha, suc(\beta)))
-
 definition predicate pnatural(n) as sucordinal(n) \wedge \forall m (in(m, n) \to equal(m, emptyset) \vee sucordinal(m))
 
 definition predicate natural(n) as equal(n, emptyset) \vee pnatural(n)

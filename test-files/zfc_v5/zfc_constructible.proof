@@ -275,18 +275,18 @@ theorem L_suc \forall \alpha \forall X (L(\alpha, X) \to L(suc(\alpha), fdef(X))
   }
 }
 
-theorem L_limit \forall \lambda \forall X (limit_ordinal(\lambda) \wedge L(\lambda, X) \to \forall z (in(z, X) \leftrightarrow \exists \beta \exists Y (in(\beta, \lambda) \wedge L(\beta, Y) \wedge in(z, Y)))) {
+theorem L_limit \forall \lambda \forall X (limitordinal(\lambda) \wedge L(\lambda, X) \to \forall z (in(z, X) \leftrightarrow \exists \beta \exists Y (in(\beta, \lambda) \wedge L(\beta, Y) \wedge in(z, Y)))) {
   any \lambda, X {
-    assume limit_ordinal(\lambda) \wedge L(\lambda, X) {
-      split limit_ordinal(\lambda) \wedge L(\lambda, X)
-      split limit_ordinal(\lambda)
+    assume limitordinal(\lambda) \wedge L(\lambda, X) {
+      split limitordinal(\lambda) \wedge L(\lambda, X)
       any z {
         assume in(z, X) {
           apply invoke L_recurrence for \lambda, X, z
           invoke rightward in(z, X) \leftrightarrow \exists \beta \exists Y (in(\beta, \lambda) \wedge L(\beta, Y) \wedge in(z, fdef(Y)))
           some \beta, Y such \exists \beta \exists Y (in(\beta, \lambda) \wedge L(\beta, Y) \wedge in(z, fdef(Y))) {
             split in(\beta, \lambda) \wedge L(\beta, Y) \wedge in(z, fdef(Y))
-            apply invoke \forall \beta (in(\beta, \lambda) \to in(suc(\beta), \lambda)) for \beta
+            connect limitordinal(\lambda) \wedge in(\beta, \lambda)
+            apply invoke limitordinal_suc_closed for \lambda, \beta
             apply invoke L_suc for \beta, Y
             connect in(suc(\beta), \lambda) \wedge L(suc(\beta), fdef(Y)) \wedge in(z, fdef(Y))
             lift for suc(\beta), fdef(Y) conclude \exists \beta \exists Y (in(\beta, \lambda) \wedge L(\beta, Y) \wedge in(z, Y))

@@ -1,63 +1,5 @@
 include "zfc_formula_wo.proof"
 
-theorem ordinal_cases \forall \alpha (ordinal(\alpha) \to equal(\alpha, emptyset) \vee (\exists \beta (ordinal(\beta) \wedge equal(\alpha, suc(\beta)))) \vee limit_ordinal(\alpha)) {
-  any \alpha {
-    assume ordinal(\alpha) {
-      apply law_of_excluded_middle for \lambda^P. equal(\alpha, emptyset)
-      divide equal(\alpha, emptyset) \vee neq(\alpha, emptyset)
-        case equal(\alpha, emptyset) {
-          pad equal(\alpha, emptyset) conclude equal(\alpha, emptyset) \vee (\exists \beta (ordinal(\beta) \wedge equal(\alpha, suc(\beta)))) \vee limit_ordinal(\alpha)
-        }
-        case neq(\alpha, emptyset) {
-          apply law_of_excluded_middle for \lambda^P. \exists \beta (ordinal(\beta) \wedge equal(\alpha, suc(\beta)))
-          divide (\exists \beta (ordinal(\beta) \wedge equal(\alpha, suc(\beta)))) \vee \neg(\exists \beta (ordinal(\beta) \wedge equal(\alpha, suc(\beta))))
-            case \exists \beta (ordinal(\beta) \wedge equal(\alpha, suc(\beta))) {
-              pad \exists \beta (ordinal(\beta) \wedge equal(\alpha, suc(\beta))) conclude equal(\alpha, emptyset) \vee (\exists \beta (ordinal(\beta) \wedge equal(\alpha, suc(\beta)))) \vee limit_ordinal(\alpha)
-            }
-            case \neg(\exists \beta (ordinal(\beta) \wedge equal(\alpha, suc(\beta)))) {
-              any \beta {
-                assume in(\beta, \alpha) {
-                  connect ordinal(\alpha) \wedge in(\beta, \alpha)
-                  apply invoke element_of_ordinal_is_ordinal for \alpha, \beta
-                  apply invoke suc_of_ordinal_is_ordinal for \beta
-                  connect ordinal(suc(\beta)) \wedge ordinal(\alpha)
-                  apply invoke ordinals_trichotomy_in for suc(\beta), \alpha
-                  divide in(suc(\beta), \alpha) \vee equal(suc(\beta), \alpha) \vee in(\alpha, suc(\beta))
-                    case in(suc(\beta), \alpha) {}
-                    case equal(suc(\beta), \alpha) {
-                      connect ordinal(\beta) \wedge equal(\alpha, suc(\beta))
-                      lift for \beta conclude \exists \gamma (ordinal(\gamma) \wedge equal(\alpha, suc(\gamma)))
-                      contradict \exists \gamma (ordinal(\gamma) \wedge equal(\alpha, suc(\gamma)))
-                      explode in(suc(\beta), \alpha)
-                    }
-                    case in(\alpha, suc(\beta)) {
-                      apply invoke rightward suc_characterization for \beta, \alpha
-                      divide in(\alpha, \beta) \vee equal(\alpha, \beta)
-                        case in(\alpha, \beta) {
-                          split 1 ordinal(\alpha)
-                          connect in(\beta, \alpha) \wedge in(\alpha, \beta)
-                          apply invoke closed(\alpha, in) for \beta, \alpha
-                          apply invoke ordinal_is_pirrefrel for \alpha
-                          contradict in(\alpha, \alpha)
-                          explode in(suc(\beta), \alpha)
-                        }
-                        case equal(\alpha, \beta) {
-                          substitute in(\beta, \alpha) for \beta: \alpha
-                          apply invoke ordinal_is_pirrefrel for \alpha
-                          contradict in(\alpha, \alpha)
-                          explode in(suc(\beta), \alpha)
-                        }
-                    }
-                }
-              }
-              connect limit_ordinal(\alpha)
-              pad limit_ordinal(\alpha) conclude equal(\alpha, emptyset) \vee (\exists \beta (ordinal(\beta) \wedge equal(\alpha, suc(\beta)))) \vee limit_ordinal(\alpha)
-            }
-        }
-    }
-  }
-}
-
 theorem finmap_family_exists_uniquely \forall p \exists! F \forall z (in(z, F) \leftrightarrow \exists n (in(n, omega) \wedge equal(z, op(n, wo_finmap(n, p))))) {
   any p {
     any n, z1, z2 {
@@ -727,7 +669,7 @@ theorem Lwo_props \forall \alpha \forall p (Lwo(\alpha, p) \to is_wo(p) \wedge L
       any p {
         assume Lwo(\alpha, p) {
           apply invoke ordinal_cases for \alpha
-          divide equal(\alpha, emptyset) \vee (\exists \gamma (ordinal(\gamma) \wedge equal(\alpha, suc(\gamma)))) \vee limit_ordinal(\alpha)
+          divide equal(\alpha, emptyset) \vee sucordinal(\alpha) \vee limitordinal(\alpha)
             case equal(\alpha, emptyset) {
               substitute Lwo(\alpha, p) for \alpha: emptyset
               assert Lwo_emptyset
@@ -751,9 +693,11 @@ theorem Lwo_props \forall \alpha \forall p (Lwo(\alpha, p) \to is_wo(p) \wedge L
               }
               connect is_wo(p) \wedge L(\alpha, ffield(p)) \wedge \forall \beta \forall q (in(\beta, \alpha) \wedge Lwo(\beta, q) \to wo_end_ext(q, p))
             }
-            case \exists \gamma (ordinal(\gamma) \wedge equal(\alpha, suc(\gamma))) {
-              some \gamma such \exists \gamma (ordinal(\gamma) \wedge equal(\alpha, suc(\gamma))) {
-                split ordinal(\gamma) \wedge equal(\alpha, suc(\gamma))
+            case sucordinal(\alpha) {
+              split sucordinal(\alpha)
+              some \gamma such \exists \gamma (equal(\alpha, suc(\gamma))) {
+                connect ordinal(\alpha) \wedge equal(\alpha, suc(\gamma))
+                apply invoke sucordinal_pred_is_ordinal for \alpha, \gamma
                 apply in_suc for \gamma
                 substitute in(\gamma, suc(\gamma)) for suc(\gamma): \alpha
                 apply invoke Lwo_exists_uniquely for \gamma
@@ -801,8 +745,7 @@ theorem Lwo_props \forall \alpha \forall p (Lwo(\alpha, p) \to is_wo(p) \wedge L
                 }
               }
             }
-            case limit_ordinal(\alpha) {
-              split limit_ordinal(\alpha)
+            case limitordinal(\alpha) {
               any \beta, q1, q2 {
                 assume Lwo(\beta, q1) \wedge Lwo(\beta, q2) {
                   apply invoke Lwo_is_unique for \beta, q1, q2
@@ -889,7 +832,8 @@ theorem Lwo_props \forall \alpha \forall p (Lwo(\alpha, p) \to is_wo(p) \wedge L
                         substitute subset(q, r') for r': r
                         connect Lwo(\beta, q) \wedge wo_def_step(q, r) \wedge subset(q, r)
                         apply invoke Lwo_suc for \beta, q, r
-                        apply invoke \forall \beta (in(\beta, \alpha) \to in(suc(\beta), \alpha)) for \beta
+                        connect limitordinal(\alpha) \wedge in(\beta, \alpha)
+                        apply invoke limitordinal_suc_closed for \alpha, \beta
                         connect in(suc(\beta), \alpha) \wedge Lwo(suc(\beta), r)
                         lift for suc(\beta) conclude \exists \delta (in(\delta, \alpha) \wedge Lwo(\delta, r))
                         apply invoke leftward replacement(\alpha, Lwo, C) for r
@@ -929,7 +873,7 @@ theorem Lwo_props \forall \alpha \forall p (Lwo(\alpha, p) \to is_wo(p) \wedge L
                 substitute is_wo(fbigcup(C)) for fbigcup(C): p
                 apply invoke L_exists_uniquely for \alpha
                 some X such \exists! X (L(\alpha, X)) {
-                  connect limit_ordinal(\alpha) \wedge L(\alpha, X)
+                  connect limitordinal(\alpha) \wedge L(\alpha, X)
                   apply invoke L_limit for \alpha, X
                   any x {
                     assume in(x, ffield(p)) {

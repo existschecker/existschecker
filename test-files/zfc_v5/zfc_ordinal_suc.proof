@@ -212,3 +212,17 @@ theorem ordinal_implies_suc_is_injection \forall \alpha \forall \beta (ordinal(\
     }
   }
 }
+
+definition predicate sucordinal(\alpha) as ordinal(\alpha) \wedge \exists \beta (equal(\alpha, suc(\beta)))
+
+theorem sucordinal_pred_is_ordinal \forall \alpha \forall \beta (ordinal(\alpha) \wedge equal(\alpha, suc(\beta)) \to ordinal(\beta)) {
+  any \alpha, \beta {
+    assume ordinal(\alpha) \wedge equal(\alpha, suc(\beta)) {
+      split ordinal(\alpha) \wedge equal(\alpha, suc(\beta))
+      apply in_suc for \beta
+      substitute in(\beta, suc(\beta)) for suc(\beta): \alpha
+      connect ordinal(\alpha) \wedge in(\beta, \alpha)
+      apply invoke element_of_ordinal_is_ordinal for \alpha, \beta
+    }
+  }
+}

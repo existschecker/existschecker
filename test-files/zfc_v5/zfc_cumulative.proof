@@ -244,20 +244,18 @@ theorem V_in_monotone \forall \alpha \forall \beta \forall X \forall Y (in(\alph
   }
 }
 
-definition predicate limit_ordinal(\lambda) as ordinal(\lambda) \wedge neq(\lambda, emptyset) \wedge \forall \beta (in(\beta, \lambda) \to in(suc(\beta), \lambda))
-
-theorem V_limit \forall \lambda \forall X (limit_ordinal(\lambda) \wedge V(\lambda, X) \to \forall z (in(z, X) \leftrightarrow \exists \beta \exists Y (in(\beta, \lambda) \wedge V(\beta, Y) \wedge in(z, Y)))) {
+theorem V_limit \forall \lambda \forall X (limitordinal(\lambda) \wedge V(\lambda, X) \to \forall z (in(z, X) \leftrightarrow \exists \beta \exists Y (in(\beta, \lambda) \wedge V(\beta, Y) \wedge in(z, Y)))) {
   any \lambda, X {
-    assume limit_ordinal(\lambda) \wedge V(\lambda, X) {
-      split limit_ordinal(\lambda) \wedge V(\lambda, X)
-      split limit_ordinal(\lambda)
+    assume limitordinal(\lambda) \wedge V(\lambda, X) {
+      split limitordinal(\lambda) \wedge V(\lambda, X)
       any z {
         assume in(z, X) {
           apply invoke V_recurrence for \lambda, X, z
           invoke rightward in(z, X) \leftrightarrow \exists \beta \exists Y (in(\beta, \lambda) \wedge V(\beta, Y) \wedge subset(z, Y))
           some \beta, Y such \exists \beta \exists Y (in(\beta, \lambda) \wedge V(\beta, Y) \wedge subset(z, Y)) {
             split in(\beta, \lambda) \wedge V(\beta, Y) \wedge subset(z, Y)
-            apply invoke \forall \beta (in(\beta, \lambda) \to in(suc(\beta), \lambda)) for \beta
+            connect limitordinal(\lambda) \wedge in(\beta, \lambda)
+            apply invoke limitordinal_suc_closed for \lambda, \beta
             apply invoke V_suc for \beta, Y
             apply invoke leftward fpowerset_characterization for Y, z
             connect in(suc(\beta), \lambda) \wedge V(suc(\beta), fpowerset(Y)) \wedge in(z, fpowerset(Y))

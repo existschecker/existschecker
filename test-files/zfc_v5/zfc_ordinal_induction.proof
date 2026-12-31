@@ -1,4 +1,4 @@
-include "zfc_ordinal_suc.proof"
+include "zfc_ordinal_limit.proof"
 
 theorem ordinal_is_pirrefrel pirrefrel(ordinal, in) {
   assert ordinal_not_contain_itself

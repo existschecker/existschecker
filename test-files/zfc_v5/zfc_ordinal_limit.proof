@@ -1,0 +1,76 @@
+include "zfc_ordinal_suc.proof"
+
+definition predicate limitordinal(\lambda) as ordinal(\lambda) \wedge neq(\lambda, emptyset) \wedge \neg(sucordinal(\lambda))
+
+theorem ordinal_cases \forall \alpha (ordinal(\alpha) \to equal(\alpha, emptyset) \vee sucordinal(\alpha) \vee limitordinal(\alpha)) {
+  any \alpha {
+    assume ordinal(\alpha) {
+      apply law_of_excluded_middle for \lambda^P. equal(\alpha, emptyset)
+      divide equal(\alpha, emptyset) \vee neq(\alpha, emptyset)
+        case equal(\alpha, emptyset) {
+          pad equal(\alpha, emptyset) conclude equal(\alpha, emptyset) \vee sucordinal(\alpha) \vee limitordinal(\alpha)
+        }
+        case neq(\alpha, emptyset) {
+          apply law_of_excluded_middle for \lambda^P. sucordinal(\alpha)
+          divide sucordinal(\alpha) \vee \neg(sucordinal(\alpha))
+            case sucordinal(\alpha) {
+              pad sucordinal(\alpha) conclude equal(\alpha, emptyset) \vee sucordinal(\alpha) \vee limitordinal(\alpha)
+            }
+            case \neg(sucordinal(\alpha)) {
+              connect limitordinal(\alpha)
+              pad limitordinal(\alpha) conclude equal(\alpha, emptyset) \vee sucordinal(\alpha) \vee limitordinal(\alpha)
+            }
+        }
+    }
+  }
+}
+
+theorem limitordinal_contains_emptyset \forall \lambda (limitordinal(\lambda) \to in(emptyset, \lambda)) {
+  any \lambda {
+    assume limitordinal(\lambda) {
+      split limitordinal(\lambda)
+      connect ordinal(\lambda) \wedge neq(\lambda, emptyset)
+      apply invoke ordinal_not_emptyset_contains_emptyset for \lambda
+    }
+  }
+}
+
+theorem limitordinal_suc_closed \forall \lambda \forall \beta (limitordinal(\lambda) \wedge in(\beta, \lambda) \to in(suc(\beta), \lambda)) {
+  any \lambda, \beta {
+    assume limitordinal(\lambda) \wedge in(\beta, \lambda) {
+      split limitordinal(\lambda) \wedge in(\beta, \lambda)
+      split limitordinal(\lambda)
+      connect ordinal(\lambda) \wedge in(\beta, \lambda)
+      apply invoke element_of_ordinal_is_ordinal for \lambda, \beta
+      apply invoke suc_of_ordinal_is_ordinal for \beta
+      connect ordinal(suc(\beta)) \wedge ordinal(\lambda)
+      apply invoke ordinals_trichotomy_in for suc(\beta), \lambda
+      divide in(suc(\beta), \lambda) \vee equal(suc(\beta), \lambda) \vee in(\lambda, suc(\beta))
+        case in(suc(\beta), \lambda) {}
+        case equal(suc(\beta), \lambda) {
+          lift for \beta conclude \exists \gamma (equal(\lambda, suc(\gamma)))
+          connect sucordinal(\lambda)
+          contradict sucordinal(\lambda)
+          explode in(suc(\beta), \lambda)
+        }
+        case in(\lambda, suc(\beta)) {
+          apply invoke rightward suc_characterization for \beta, \lambda
+          divide in(\lambda, \beta) \vee equal(\lambda, \beta)
+            case in(\lambda, \beta) {
+              split 1 ordinal(\lambda)
+              connect in(\beta, \lambda) \wedge in(\lambda, \beta)
+              apply invoke closed(\lambda, in) for \beta, \lambda
+              apply invoke ordinal_not_contain_itself for \lambda
+              contradict in(\lambda, \lambda)
+              explode in(suc(\beta), \lambda)
+            }
+            case equal(\lambda, \beta) {
+              substitute in(\beta, \lambda) for \beta: \lambda
+              apply invoke ordinal_not_contain_itself for \lambda
+              contradict in(\lambda, \lambda)
+              explode in(suc(\beta), \lambda)
+            }
+        }
+    }
+  }
+}
