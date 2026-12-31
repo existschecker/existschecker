@@ -103,3 +103,44 @@ theorem set_of_piterate_exists \forall^P \phi[2] \forall c (functional(\phi) \to
     }
   }
 }
+
+
+theorem zero_in_omega in(zero, omega) {
+  assert zero_is_natural
+  apply invoke leftward omega.existence for zero
+}
+
+theorem one_in_omega in(one, omega) {
+  assert one_is_natural
+  apply invoke leftward omega.existence for one
+}
+
+theorem two_in_omega in(two, omega) {
+  assert two_is_natural
+  apply invoke leftward omega.existence for two
+}
+
+theorem three_in_omega in(three, omega) {
+  assert three_is_natural
+  apply invoke leftward omega.existence for three
+}
+
+theorem four_in_omega in(four, omega) {
+  assert four_is_natural
+  apply invoke leftward omega.existence for four
+}
+
+theorem five_in_omega in(five, omega) {
+  assert five_is_natural
+  apply invoke leftward omega.existence for five
+}
+
+theorem six_in_omega in(six, omega) {
+  assert six_is_natural
+  apply invoke leftward omega.existence for six
+}
+
+theorem seven_in_omega in(seven, omega) {
+  assert seven_is_natural
+  apply invoke leftward omega.existence for seven
+}

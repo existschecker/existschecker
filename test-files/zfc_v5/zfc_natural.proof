@@ -207,3 +207,272 @@ theorem natural_trichotomy_in \forall m \forall n (natural(m) \wedge natural(n) 
     }
   }
 }
+
+
+definition constant zero as emptyset tex "0"
+
+definition constant one as suc(zero) tex "1"
+
+definition constant two as suc(one) tex "2"
+
+definition constant three as suc(two) tex "3"
+
+definition constant four as suc(three) tex "4"
+
+definition constant five as suc(four) tex "5"
+
+definition constant six as suc(five) tex "6"
+
+definition constant seven as suc(six) tex "7"
+
+theorem natural_in_implies_neq \forall m \forall n (natural(m) \wedge in(m, n) \to neq(m, n)) {
+  any m, n {
+    assume natural(m) \wedge in(m, n) {
+      split natural(m) \wedge in(m, n)
+      apply invoke natural_is_ordinal for m
+      apply invoke ordinal_is_pirrefrel for m
+      deny equal(m, n) {
+        substitute in(m, n) for n: m
+        contradict in(m, m)
+      }
+    }
+  }
+}
+
+theorem in_implies_in_suc \forall m \forall n (in(m, n) \to in(m, suc(n))) {
+  any m, n {
+    assume in(m, n) {
+      pad in(m, n) conclude in(m, n) \vee equal(m, n)
+      apply invoke leftward suc_characterization for n, m
+    }
+  }
+}
+
+theorem zero_is_natural natural(zero) {
+  assert emptyset_is_natural
+  fold for zero conclude natural(zero)
+}
+
+theorem one_is_natural natural(one) {
+  assert zero_is_natural
+  apply invoke suc_of_natural_is_natural for zero
+  fold for one conclude natural(one)
+}
+
+theorem two_is_natural natural(two) {
+  assert one_is_natural
+  apply invoke suc_of_natural_is_natural for one
+  fold for two conclude natural(two)
+}
+
+theorem three_is_natural natural(three) {
+  assert two_is_natural
+  apply invoke suc_of_natural_is_natural for two
+  fold for three conclude natural(three)
+}
+
+theorem four_is_natural natural(four) {
+  assert three_is_natural
+  apply invoke suc_of_natural_is_natural for three
+  fold for four conclude natural(four)
+}
+
+theorem five_is_natural natural(five) {
+  assert four_is_natural
+  apply invoke suc_of_natural_is_natural for four
+  fold for five conclude natural(five)
+}
+
+theorem six_is_natural natural(six) {
+  assert five_is_natural
+  apply invoke suc_of_natural_is_natural for five
+  fold for six conclude natural(six)
+}
+
+theorem seven_is_natural natural(seven) {
+  assert six_is_natural
+  apply invoke suc_of_natural_is_natural for six
+  fold for seven conclude natural(seven)
+}
+
+theorem zero_neq_one neq(zero, one) {
+  apply suc_is_not_emptyset for emptyset
+  deny equal(zero, one) {
+    expand equal(zero, one) for zero, one
+    substitute neq(suc(emptyset), emptyset) for suc(emptyset): emptyset
+    contradict equal(emptyset, emptyset)
+  }
+}
+
+theorem zero_neq_two neq(zero, two) {
+  apply suc_is_not_emptyset for one
+  deny equal(zero, two) {
+    expand equal(zero, two) for zero, two
+    substitute neq(suc(one), emptyset) for suc(one): emptyset
+    contradict equal(emptyset, emptyset)
+  }
+}
+
+theorem one_neq_two neq(one, two) {
+  assert emptyset_is_natural
+  assert zero_neq_one
+  deny equal(one, two) {
+    expand equal(one, two) for two
+    expand equal(one, suc(one)) for one[1]
+    expand equal(suc(zero), suc(one)) for zero
+    connect natural(emptyset) \wedge equal(suc(emptyset), suc(one))
+    apply invoke natural_implies_suc_is_injection for emptyset, one
+    fold for zero conclude equal(zero, one)
+    contradict equal(zero, one)
+  }
+}
+
+theorem one_neq_zero neq(one, zero) {
+  assert zero_neq_one
+  deny equal(one, zero) {
+    substitute neq(zero, one) for one: zero
+    contradict equal(zero, zero)
+  }
+}
+
+theorem two_neq_zero neq(two, zero) {
+  assert zero_neq_two
+  deny equal(two, zero) {
+    substitute neq(zero, two) for two: zero
+    contradict equal(zero, zero)
+  }
+}
+
+theorem two_neq_one neq(two, one) {
+  assert one_neq_two
+  deny equal(two, one) {
+    substitute neq(one, two) for two: one
+    contradict equal(one, one)
+  }
+}
+
+theorem three_in_four in(three, four) {
+  apply in_suc for three
+  fold for four conclude in(three, four)
+}
+
+theorem three_in_five in(three, five) {
+  assert three_in_four
+  apply invoke in_implies_in_suc for three, four
+  fold for five conclude in(three, five)
+}
+
+theorem three_in_six in(three, six) {
+  assert three_in_five
+  apply invoke in_implies_in_suc for three, five
+  fold for six conclude in(three, six)
+}
+
+theorem three_in_seven in(three, seven) {
+  assert three_in_six
+  apply invoke in_implies_in_suc for three, six
+  fold for seven conclude in(three, seven)
+}
+
+theorem four_in_five in(four, five) {
+  apply in_suc for four
+  fold for five conclude in(four, five)
+}
+
+theorem four_in_six in(four, six) {
+  assert four_in_five
+  apply invoke in_implies_in_suc for four, five
+  fold for six conclude in(four, six)
+}
+
+theorem four_in_seven in(four, seven) {
+  assert four_in_six
+  apply invoke in_implies_in_suc for four, six
+  fold for seven conclude in(four, seven)
+}
+
+theorem five_in_six in(five, six) {
+  apply in_suc for five
+  fold for six conclude in(five, six)
+}
+
+theorem five_in_seven in(five, seven) {
+  assert five_in_six
+  apply invoke in_implies_in_suc for five, six
+  fold for seven conclude in(five, seven)
+}
+
+theorem six_in_seven in(six, seven) {
+  apply in_suc for six
+  fold for seven conclude in(six, seven)
+}
+
+theorem three_neq_four neq(three, four) {
+  assert three_is_natural
+  assert three_in_four
+  connect natural(three) \wedge in(three, four)
+  apply invoke natural_in_implies_neq for three, four
+}
+
+theorem three_neq_five neq(three, five) {
+  assert three_is_natural
+  assert three_in_five
+  connect natural(three) \wedge in(three, five)
+  apply invoke natural_in_implies_neq for three, five
+}
+
+theorem three_neq_six neq(three, six) {
+  assert three_is_natural
+  assert three_in_six
+  connect natural(three) \wedge in(three, six)
+  apply invoke natural_in_implies_neq for three, six
+}
+
+theorem three_neq_seven neq(three, seven) {
+  assert three_is_natural
+  assert three_in_seven
+  connect natural(three) \wedge in(three, seven)
+  apply invoke natural_in_implies_neq for three, seven
+}
+
+theorem four_neq_five neq(four, five) {
+  assert four_is_natural
+  assert four_in_five
+  connect natural(four) \wedge in(four, five)
+  apply invoke natural_in_implies_neq for four, five
+}
+
+theorem four_neq_six neq(four, six) {
+  assert four_is_natural
+  assert four_in_six
+  connect natural(four) \wedge in(four, six)
+  apply invoke natural_in_implies_neq for four, six
+}
+
+theorem four_neq_seven neq(four, seven) {
+  assert four_is_natural
+  assert four_in_seven
+  connect natural(four) \wedge in(four, seven)
+  apply invoke natural_in_implies_neq for four, seven
+}
+
+theorem five_neq_six neq(five, six) {
+  assert five_is_natural
+  assert five_in_six
+  connect natural(five) \wedge in(five, six)
+  apply invoke natural_in_implies_neq for five, six
+}
+
+theorem five_neq_seven neq(five, seven) {
+  assert five_is_natural
+  assert five_in_seven
+  connect natural(five) \wedge in(five, seven)
+  apply invoke natural_in_implies_neq for five, seven
+}
+
+theorem six_neq_seven neq(six, seven) {
+  assert six_is_natural
+  assert six_in_seven
+  connect natural(six) \wedge in(six, seven)
+  apply invoke natural_in_implies_neq for six, seven
+}

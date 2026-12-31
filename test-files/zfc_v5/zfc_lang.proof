@@ -1,43 +1,5 @@
 include "zfc_cumulative_model.proof"
 
-definition constant zero as emptyset tex "0"
-
-definition constant one as suc(zero) tex "1"
-
-definition constant two as suc(one) tex "2"
-
-theorem zero_neq_one neq(zero, one) {
-  apply suc_is_not_emptyset for emptyset
-  deny equal(zero, one) {
-    expand equal(zero, one) for zero, one
-    substitute neq(suc(emptyset), emptyset) for suc(emptyset): emptyset
-    contradict equal(emptyset, emptyset)
-  }
-}
-
-theorem zero_neq_two neq(zero, two) {
-  apply suc_is_not_emptyset for one
-  deny equal(zero, two) {
-    expand equal(zero, two) for zero, two
-    substitute neq(suc(one), emptyset) for suc(one): emptyset
-    contradict equal(emptyset, emptyset)
-  }
-}
-
-theorem one_neq_two neq(one, two) {
-  assert emptyset_is_natural
-  assert zero_neq_one
-  deny equal(one, two) {
-    expand equal(one, two) for two
-    expand equal(one, suc(one)) for one[1]
-    expand equal(suc(zero), suc(one)) for zero
-    connect natural(emptyset) \wedge equal(suc(emptyset), suc(one))
-    apply invoke natural_implies_suc_is_injection for emptyset, one
-    fold for zero conclude equal(zero, one)
-    contradict equal(zero, one)
-  }
-}
-
 struct Lang {
   field {
     var,

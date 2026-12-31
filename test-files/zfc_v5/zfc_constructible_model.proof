@@ -1,46 +1,5 @@
 include "zfc_constructible.proof"
 
-theorem zero_in_omega in(zero, omega) {
-  assert zero_is_natural
-  apply invoke leftward omega.existence for zero
-}
-
-theorem one_in_omega in(one, omega) {
-  assert one_is_natural
-  apply invoke leftward omega.existence for one
-}
-
-theorem two_in_omega in(two, omega) {
-  assert one_is_natural
-  apply invoke suc_of_natural_is_natural for one
-  fold for two conclude natural(two)
-  apply invoke leftward omega.existence for two
-}
-
-theorem one_neq_zero neq(one, zero) {
-  assert zero_neq_one
-  deny equal(one, zero) {
-    substitute neq(zero, one) for one: zero
-    contradict equal(zero, zero)
-  }
-}
-
-theorem two_neq_zero neq(two, zero) {
-  assert zero_neq_two
-  deny equal(two, zero) {
-    substitute neq(zero, two) for two: zero
-    contradict equal(zero, zero)
-  }
-}
-
-theorem two_neq_one neq(two, one) {
-  assert one_neq_two
-  deny equal(two, one) {
-    substitute neq(one, two) for two: one
-    contradict equal(one, one)
-  }
-}
-
 theorem op_in_fupdate_same \forall s \forall x \forall d (in(op(x, d), fupdate(s, x, d))) {
   any s, x, d {
     connect equal(x, x) \wedge equal(d, d)
