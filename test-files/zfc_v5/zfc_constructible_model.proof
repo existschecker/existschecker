@@ -1,22 +1,5 @@
 include "zfc_constructible.proof"
 
-theorem op_in_fupdate_same \forall s \forall x \forall d (in(op(x, d), fupdate(s, x, d))) {
-  any s, x, d {
-    connect equal(x, x) \wedge equal(d, d)
-    pad equal(x, x) \wedge equal(d, d) conclude (equal(x, x) \wedge equal(d, d)) \vee (neq(x, x) \wedge in(op(x, d), s))
-    apply invoke leftward op_in_fupdate for s, x, d, x, d
-  }
-}
-
-theorem op_in_fupdate_other \forall s \forall x \forall d \forall y \forall e (neq(y, x) \wedge in(op(y, e), s) \to in(op(y, e), fupdate(s, x, d))) {
-  any s, x, d, y, e {
-    assume neq(y, x) \wedge in(op(y, e), s) {
-      pad neq(y, x) \wedge in(op(y, e), s) conclude (equal(y, x) \wedge equal(e, d)) \vee (neq(y, x) \wedge in(op(y, e), s))
-      apply invoke leftward op_in_fupdate for s, x, d, y, e
-    }
-  }
-}
-
 theorem op_in_const_assignment \forall a \forall v (in(v, omega) \to in(op(v, a), ftimes(omega, singleton(a)))) {
   any a, v {
     assume in(v, omega) {
