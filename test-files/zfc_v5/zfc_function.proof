@@ -209,6 +209,29 @@ theorem singleton_op_dom \forall x \forall y (dom(singleton(op(x, y)), singleton
   }
 }
 
+theorem singleton_op_ran \forall a \forall b (ran(singleton(op(a, b)), singleton(b))) {
+  any a, b {
+    any y {
+      assume in(y, singleton(b)) {
+        apply invoke rightward singleton_characterization for b, y
+        apply singleton_cor1 for op(a, b)
+        substitute in(op(a, b), singleton(op(a, b))) for b[1]: y
+        lift for a conclude \exists x (in(op(x, y), singleton(op(a, b))))
+      }
+      assume \exists x (in(op(x, y), singleton(op(a, b)))) {
+        some x such \exists x (in(op(x, y), singleton(op(a, b)))) {
+          apply invoke rightward singleton_characterization for op(a, b), op(x, y)
+          apply invoke op_characterization for x, y, a, b
+          split 2 equal(x, a) \wedge equal(y, b)
+          apply invoke leftward singleton_characterization for b, y
+        }
+      }
+      connect in(y, singleton(b)) \leftrightarrow \exists x (in(op(x, y), singleton(op(a, b))))
+    }
+    fold for ran conclude ran(singleton(op(a, b)), singleton(b))
+  }
+}
+
 theorem adding_op_rel \forall R \forall x \forall y (rel(R) \to rel(adj(R, op(x, y)))) {
   any R, x, y {
     assume rel(R) {

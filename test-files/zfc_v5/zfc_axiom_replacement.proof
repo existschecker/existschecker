@@ -176,6 +176,260 @@ theorem dom_is_unique \forall R \forall X \forall X' (dom(R, X) \wedge dom(R, X'
   }
 }
 
+theorem singleton_op_is_map \forall a \forall b \forall Y (in(b, Y) \to map(singleton(op(a, b)), singleton(a), Y)) {
+  any a, b, Y {
+    assume in(b, Y) {
+      apply singleton_op_is_fun for a, b
+      apply singleton_op_dom for a, b
+      apply fdom.existence for singleton(op(a, b))
+      connect dom(singleton(op(a, b)), fdom(singleton(op(a, b)))) \wedge dom(singleton(op(a, b)), singleton(a))
+      apply invoke dom_is_unique for singleton(op(a, b)), fdom(singleton(op(a, b))), singleton(a)
+      apply singleton_op_ran for a, b
+      apply invoke fran.uniqueness for singleton(op(a, b)), singleton(b)
+      any y {
+        assume in(y, singleton(b)) {
+          apply invoke rightward singleton_characterization for b, y
+          substitute in(b, Y) for b: y
+        }
+      }
+      fold for subset conclude subset(singleton(b), Y)
+      substitute subset(singleton(b), Y) for singleton(b): fran(singleton(op(a, b)))
+      connect map(singleton(op(a, b)), singleton(a), Y)
+    }
+  }
+}
+
+theorem emptyset_is_map \forall Y (map(emptyset, emptyset, Y)) {
+  any Y {
+    assert emptyset_is_fun
+    assert dom_of_emptyset_is_emptyset
+    apply fdom.existence for emptyset
+    connect dom(emptyset, fdom(emptyset)) \wedge dom(emptyset, emptyset)
+    apply invoke dom_is_unique for emptyset, fdom(emptyset), emptyset
+    assert ran_of_emptyset_is_emptyset
+    apply invoke fran.uniqueness for emptyset, emptyset
+    apply emptyset_is_subset_of_any_set for Y
+    substitute subset(emptyset, Y) for emptyset: fran(emptyset)
+    connect map(emptyset, emptyset, Y)
+  }
+}
+
+theorem map_subset_codomain \forall s \forall n \forall X \forall Y (map(s, n, X) \wedge subset(X, Y) \to map(s, n, Y)) {
+  any s, n, X, Y {
+    assume map(s, n, X) \wedge subset(X, Y) {
+      split map(s, n, X) \wedge subset(X, Y)
+      split map(s, n, X)
+      connect subset(fran(s), X) \wedge subset(X, Y)
+      apply invoke subset_transivity for fran(s), X, Y
+      connect map(s, n, Y)
+    }
+  }
+}
+
+theorem map_exists_val \forall f \forall X \forall Y \forall x (map(f, X, Y) \wedge in(x, X) \to \exists y (in(op(x, y), f))) {
+  any f, X, Y, x {
+    assume map(f, X, Y) \wedge in(x, X) {
+      split map(f, X, Y) \wedge in(x, X)
+      split map(f, X, Y)
+      apply fdom.existence for f
+      substitute dom(f, fdom(f)) for fdom(f): X
+      apply invoke rightward dom(f, X) for x
+    }
+  }
+}
+
+theorem map_op_implies_in_dom_cod \forall f \forall X \forall Y \forall x \forall y (map(f, X, Y) \wedge in(op(x, y), f) \to in(x, X) \wedge in(y, Y)) {
+  any f, X, Y, x, y {
+    assume map(f, X, Y) \wedge in(op(x, y), f) {
+      split map(f, X, Y) \wedge in(op(x, y), f)
+      split map(f, X, Y)
+      apply fdom.existence for f
+      substitute dom(f, fdom(f)) for fdom(f): X
+      lift for y conclude \exists y' (in(op(x, y'), f))
+      apply invoke leftward dom(f, X) for x
+      apply fran.existence for f
+      lift for x conclude \exists x' (in(op(x', y), f))
+      apply invoke leftward ran(f, fran(f)) for y
+      apply invoke subset(fran(f), Y) for y
+      connect in(x, X) \wedge in(y, Y)
+    }
+  }
+}
+
+theorem map_subset_implies_equal \forall f \forall g \forall X \forall Y (map(f, X, Y) \wedge map(g, X, Y) \wedge subset(f, g) \to equal(f, g)) {
+  any f, g, X, Y {
+    assume map(f, X, Y) \wedge map(g, X, Y) \wedge subset(f, g) {
+      split map(f, X, Y) \wedge map(g, X, Y) \wedge subset(f, g)
+      split 1 map(g, X, Y)
+      split fun(g)
+      any z {
+        assume in(z, g) {
+          apply invoke rel(g) for z
+          some x, y such \exists x \exists y (equal(z, op(x, y))) {
+            substitute in(z, g) for z: op(x, y)
+            connect map(g, X, Y) \wedge in(op(x, y), g)
+            apply invoke map_op_implies_in_dom_cod for g, X, Y, x, y
+            split 1 in(x, X) \wedge in(y, Y)
+            connect map(f, X, Y) \wedge in(x, X)
+            apply invoke map_exists_val for f, X, Y, x
+            some y' such \exists y' (in(op(x, y'), f)) {
+              apply invoke subset(f, g) for op(x, y')
+              connect in(op(x, y'), g) \wedge in(op(x, y), g)
+              apply invoke \forall x \forall y \forall y' (in(op(x, y), g) \wedge in(op(x, y'), g) \to equal(y, y')) for x, y', y
+              substitute in(op(x, y'), f) for y': y
+              substitute in(op(x, y), f) for op(x, y): z
+            }
+          }
+        }
+      }
+      fold for subset conclude subset(g, f)
+      connect subset(f, g) \wedge subset(g, f)
+      apply invoke subset_antisymmetry for f, g
+    }
+  }
+}
+
+theorem pair_two_is_map \forall X \forall x \forall y (in(x, X) \wedge in(y, X) \to map(pair(op(zero, x), op(one, y)), two, X)) {
+  any X, x, y {
+    assume in(x, X) \wedge in(y, X) {
+      split in(x, X) \wedge in(y, X)
+      any z {
+        assume in(z, pair(op(zero, x), op(one, y))) {
+          apply invoke rightward pair_characterization for op(zero, x), op(one, y), z
+          divide equal(z, op(zero, x)) \vee equal(z, op(one, y))
+            case equal(z, op(zero, x)) {
+              lift for zero, x conclude \exists a \exists b (equal(z, op(a, b)))
+            }
+            case equal(z, op(one, y)) {
+              lift for one, y conclude \exists a \exists b (equal(z, op(a, b)))
+            }
+        }
+      }
+      fold for rel conclude rel(pair(op(zero, x), op(one, y)))
+      any u, v1, v2 {
+        assume in(op(u, v1), pair(op(zero, x), op(one, y))) \wedge in(op(u, v2), pair(op(zero, x), op(one, y))) {
+          split in(op(u, v1), pair(op(zero, x), op(one, y))) \wedge in(op(u, v2), pair(op(zero, x), op(one, y)))
+          apply invoke rightward pair_characterization for op(zero, x), op(one, y), op(u, v1)
+          apply invoke rightward pair_characterization for op(zero, x), op(one, y), op(u, v2)
+          divide equal(op(u, v1), op(zero, x)) \vee equal(op(u, v1), op(one, y))
+            case equal(op(u, v1), op(zero, x)) {
+              apply invoke op_characterization for u, v1, zero, x
+              split equal(u, zero) \wedge equal(v1, x)
+              divide equal(op(u, v2), op(zero, x)) \vee equal(op(u, v2), op(one, y))
+                case equal(op(u, v2), op(zero, x)) {
+                  apply invoke op_characterization for u, v2, zero, x
+                  split 2 equal(u, zero) \wedge equal(v2, x)
+                  substitute equal(v1, x) for x: v2
+                }
+                case equal(op(u, v2), op(one, y)) {
+                  apply invoke op_characterization for u, v2, one, y
+                  split 1 equal(u, one) \wedge equal(v2, y)
+                  substitute equal(u, one) for u: zero
+                  assert zero_neq_one
+                  contradict equal(zero, one)
+                  explode equal(v1, v2)
+                }
+            }
+            case equal(op(u, v1), op(one, y)) {
+              apply invoke op_characterization for u, v1, one, y
+              split equal(u, one) \wedge equal(v1, y)
+              divide equal(op(u, v2), op(zero, x)) \vee equal(op(u, v2), op(one, y))
+                case equal(op(u, v2), op(zero, x)) {
+                  apply invoke op_characterization for u, v2, zero, x
+                  split 1 equal(u, zero) \wedge equal(v2, x)
+                  substitute equal(u, one) for u: zero
+                  assert zero_neq_one
+                  contradict equal(zero, one)
+                  explode equal(v1, v2)
+                }
+                case equal(op(u, v2), op(one, y)) {
+                  apply invoke op_characterization for u, v2, one, y
+                  split 2 equal(u, one) \wedge equal(v2, y)
+                  substitute equal(v1, y) for y: v2
+                }
+            }
+        }
+      }
+      connect fun(pair(op(zero, x), op(one, y)))
+      any u {
+        assume in(u, two) {
+          expand in(u, two) for two
+          apply invoke rightward suc_characterization for one, u
+          divide in(u, one) \vee equal(u, one)
+            case in(u, one) {
+              expand in(u, one) for one
+              apply invoke rightward suc_characterization for zero, u
+              divide in(u, zero) \vee equal(u, zero)
+                case in(u, zero) {
+                  expand in(u, zero) for zero
+                  apply emptyset.existence for u
+                  contradict in(u, emptyset)
+                  explode \exists v (in(op(u, v), pair(op(zero, x), op(one, y))))
+                }
+                case equal(u, zero) {
+                  apply pair_cor1 for op(zero, x), op(one, y)
+                  substitute in(op(zero, x), pair(op(zero, x), op(one, y))) for zero[1]: u
+                  lift for x conclude \exists v (in(op(u, v), pair(op(zero, x), op(one, y))))
+                }
+            }
+            case equal(u, one) {
+              apply pair_cor2 for op(zero, x), op(one, y)
+              substitute in(op(one, y), pair(op(zero, x), op(one, y))) for one[1]: u
+              lift for y conclude \exists v (in(op(u, v), pair(op(zero, x), op(one, y))))
+            }
+        }
+        assume \exists v (in(op(u, v), pair(op(zero, x), op(one, y)))) {
+          some v such \exists v (in(op(u, v), pair(op(zero, x), op(one, y)))) {
+            apply invoke rightward pair_characterization for op(zero, x), op(one, y), op(u, v)
+            divide equal(op(u, v), op(zero, x)) \vee equal(op(u, v), op(one, y))
+              case equal(op(u, v), op(zero, x)) {
+                apply invoke op_characterization for u, v, zero, x
+                split 1 equal(u, zero) \wedge equal(v, x)
+                apply in_suc for zero
+                fold for one conclude in(zero, one)
+                apply invoke in_implies_in_suc for zero, one
+                fold for two conclude in(zero, two)
+                substitute in(zero, two) for zero: u
+              }
+              case equal(op(u, v), op(one, y)) {
+                apply invoke op_characterization for u, v, one, y
+                split 1 equal(u, one) \wedge equal(v, y)
+                apply in_suc for one
+                fold for two conclude in(one, two)
+                substitute in(one, two) for one: u
+              }
+          }
+        }
+        connect in(u, two) \leftrightarrow \exists v (in(op(u, v), pair(op(zero, x), op(one, y))))
+      }
+      fold for dom conclude dom(pair(op(zero, x), op(one, y)), two)
+      apply invoke fdom.uniqueness for pair(op(zero, x), op(one, y)), two
+      any w {
+        assume in(w, fran(pair(op(zero, x), op(one, y)))) {
+          apply fran.existence for pair(op(zero, x), op(one, y))
+          apply invoke rightward ran(pair(op(zero, x), op(one, y)), fran(pair(op(zero, x), op(one, y)))) for w
+          some u such \exists u (in(op(u, w), pair(op(zero, x), op(one, y)))) {
+            apply invoke rightward pair_characterization for op(zero, x), op(one, y), op(u, w)
+            divide equal(op(u, w), op(zero, x)) \vee equal(op(u, w), op(one, y))
+              case equal(op(u, w), op(zero, x)) {
+                apply invoke op_characterization for u, w, zero, x
+                split 2 equal(u, zero) \wedge equal(w, x)
+                substitute in(x, X) for x: w
+              }
+              case equal(op(u, w), op(one, y)) {
+                apply invoke op_characterization for u, w, one, y
+                split 2 equal(u, one) \wedge equal(w, y)
+                substitute in(y, X) for y: w
+              }
+          }
+        }
+      }
+      fold for subset conclude subset(fran(pair(op(zero, x), op(one, y))), X)
+      connect map(pair(op(zero, x), op(one, y)), two, X)
+    }
+  }
+}
+
 definition predicate mapset(X, Y, F) as \forall f (in(f, F) \leftrightarrow map(f, X, Y))
 
 theorem mapset_from_natural_exists \forall X \forall n (natural(n) \to \exists F (mapset(n, X, F))) {

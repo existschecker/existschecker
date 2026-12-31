@@ -41,18 +41,6 @@ theorem termstep_subset \forall lang: Lang \forall X \forall Y (lang.termstep(X,
   }
 }
 
-theorem map_subset_codomain \forall s \forall n \forall X \forall Y (map(s, n, X) \wedge subset(X, Y) \to map(s, n, Y)) {
-  any s, n, X, Y {
-    assume map(s, n, X) \wedge subset(X, Y) {
-      split map(s, n, X) \wedge subset(X, Y)
-      split map(s, n, X)
-      connect subset(fran(s), X) \wedge subset(X, Y)
-      apply invoke subset_transivity for fran(s), X, Y
-      connect map(s, n, Y)
-    }
-  }
-}
-
 theorem termstep_exists \forall lang: Lang \forall X \exists Y (lang.termstep(X, Y)) {
   any lang: Lang, X {
     any f, Z, Z' {
