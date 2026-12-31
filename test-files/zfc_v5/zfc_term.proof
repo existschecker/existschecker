@@ -1,15 +1,21 @@
 include "zfc_lang.proof"
 
-struct Lang predicate termclosed(T) as \forall v (in(v, var) \to in(op(zero, v), T)) \wedge \forall c (in(c, const) \to in(op(one, c), T)) \wedge \forall n \forall f \forall t (in(n, rem(omega, emptyset)) \wedge in(f, fun) \wedge map(t, n, T) \wedge in(op(f, n), arfun) \to in(op(two, op(f, t)), T))
+definition function term_var(v) as op(zero, v)
+
+definition function term_const(c) as op(one, c)
+
+definition function term_app(f, s) as op(two, op(f, s))
+
+struct Lang predicate termclosed(T) as \forall v (in(v, var) \to in(term_var(v), T)) \wedge \forall c (in(c, const) \to in(term_const(c), T)) \wedge \forall n \forall f \forall t (in(n, rem(omega, emptyset)) \wedge in(f, fun) \wedge map(t, n, T) \wedge in(op(f, n), arfun) \to in(term_app(f, t), T))
 
 struct Lang predicate termset(T) as termclosed(T) \wedge \forall S (termclosed(S) \to subset(T, S))
 
-struct Lang predicate termstep(X, Y) as \forall t (in(t, Y) \leftrightarrow in(t, X) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, fun) \wedge in(op(f, n), arfun) \wedge map(s, n, X) \wedge equal(t, op(two, op(f, s)))))
+struct Lang predicate termstep(X, Y) as \forall t (in(t, Y) \leftrightarrow in(t, X) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, fun) \wedge in(op(f, n), arfun) \wedge map(s, n, X) \wedge equal(t, term_app(f, s))))
 
 theorem termstep_is_unique \forall lang: Lang \forall X \forall Y \forall Y' (lang.termstep(X, Y) \wedge lang.termstep(X, Y') \to equal(Y, Y')) {
   any lang: Lang, X, Y, Y' {
     assume lang.termstep(X, Y) \wedge lang.termstep(X, Y') {
-      apply invoke set_is_unique_for_predicate for \lambda^P t. in(t, X) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, X) \wedge equal(t, op(two, op(f, s)))), Y, Y'
+      apply invoke set_is_unique_for_predicate for \lambda^P t. in(t, X) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, X) \wedge equal(t, term_app(f, s))), Y, Y'
     }
   }
 }
@@ -26,7 +32,7 @@ theorem termstep_subset \forall lang: Lang \forall X \forall Y (lang.termstep(X,
     assume lang.termstep(X, Y) {
       any t {
         assume in(t, X) {
-          pad in(t, X) conclude in(t, X) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, X) \wedge equal(t, op(two, op(f, s))))
+          pad in(t, X) conclude in(t, X) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, X) \wedge equal(t, term_app(f, s)))
           apply invoke leftward lang.termstep(X, Y) for t
         }
       }
@@ -50,12 +56,12 @@ theorem map_subset_codomain \forall s \forall n \forall X \forall Y (map(s, n, X
 theorem termstep_exists \forall lang: Lang \forall X \exists Y (lang.termstep(X, Y)) {
   any lang: Lang, X {
     any f, Z, Z' {
-      assume \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, op(two, op(f, s))), Z)) \wedge \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, op(two, op(f, s))), Z')) {
-        split \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, op(two, op(f, s))), Z)) \wedge \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, op(two, op(f, s))), Z'))
-        some n, W such \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, op(two, op(f, s))), Z)) {
-          split in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, op(two, op(f, s))), Z)
-          some n', W' such \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, op(two, op(f, s))), Z')) {
-            split in(n', rem(omega, emptyset)) \wedge in(op(f, n'), lang.arfun) \wedge mapset(n', X, W') \wedge replacement(W', \lambda^P s, t. equal(t, op(two, op(f, s))), Z')
+      assume \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, term_app(f, s)), Z)) \wedge \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, term_app(f, s)), Z')) {
+        split \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, term_app(f, s)), Z)) \wedge \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, term_app(f, s)), Z'))
+        some n, W such \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, term_app(f, s)), Z)) {
+          split in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, term_app(f, s)), Z)
+          some n', W' such \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, term_app(f, s)), Z')) {
+            split in(n', rem(omega, emptyset)) \wedge in(op(f, n'), lang.arfun) \wedge mapset(n', X, W') \wedge replacement(W', \lambda^P s, t. equal(t, term_app(f, s)), Z')
             split 1 lang.arfun_map
             split 2 fun(lang.arfun)
             connect in(op(f, n), lang.arfun) \wedge in(op(f, n'), lang.arfun)
@@ -64,77 +70,77 @@ theorem termstep_exists \forall lang: Lang \forall X \exists Y (lang.termstep(X,
             connect mapset(n, X, W) \wedge mapset(n, X, W')
             expand mapset(n, X, W) \wedge mapset(n, X, W') for mapset
             apply invoke set_is_unique_for_predicate for \lambda^P s. map(s, n, X), W, W'
-            substitute replacement(W', \lambda^P s, t. equal(t, op(two, op(f, s))), Z') for W': W
-            connect replacement(W, \lambda^P s, t. equal(t, op(two, op(f, s))), Z) \wedge replacement(W, \lambda^P s, t. equal(t, op(two, op(f, s))), Z')
-            apply invoke replacement_is_unique for W, \lambda^P s, t. equal(t, op(two, op(f, s))), Z, Z'
+            substitute replacement(W', \lambda^P s, t. equal(t, term_app(f, s)), Z') for W': W
+            connect replacement(W, \lambda^P s, t. equal(t, term_app(f, s)), Z) \wedge replacement(W, \lambda^P s, t. equal(t, term_app(f, s)), Z')
+            apply invoke replacement_is_unique for W, \lambda^P s, t. equal(t, term_app(f, s)), Z, Z'
           }
         }
       }
     }
-    fold for functional conclude functional(\lambda^P f, Z. \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, op(two, op(f, s))), Z)))
-    apply invoke axiom_of_replacement for lang.fun, \lambda^P f, Z. \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, op(two, op(f, s))), Z))
-    some H such \exists H (replacement(lang.fun, \lambda^P f, Z. \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, op(two, op(f, s))), Z)), H)) {
+    fold for functional conclude functional(\lambda^P f, Z. \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, term_app(f, s)), Z)))
+    apply invoke axiom_of_replacement for lang.fun, \lambda^P f, Z. \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, term_app(f, s)), Z))
+    some H such \exists H (replacement(lang.fun, \lambda^P f, Z. \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, term_app(f, s)), Z)), H)) {
       any t {
         assume in(t, fcup(X, fbigcup(H))) {
           apply invoke rightward fcup_characterization for X, fbigcup(H), t
           divide in(t, X) \vee in(t, fbigcup(H))
             case in(t, X) {
-              pad in(t, X) conclude in(t, X) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, X) \wedge equal(t, op(two, op(f, s))))
+              pad in(t, X) conclude in(t, X) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, X) \wedge equal(t, term_app(f, s)))
             }
             case in(t, fbigcup(H)) {
               apply invoke rightward fbigcup_characterization for H, t
               some Z such \exists Z (in(t, Z) \wedge in(Z, H)) {
                 split in(t, Z) \wedge in(Z, H)
-                apply invoke rightward replacement(lang.fun, \lambda^P f, Z. \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, op(two, op(f, s))), Z)), H) for Z
-                some f such \exists f (in(f, lang.fun) \wedge \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, op(two, op(f, s))), Z))) {
-                  split in(f, lang.fun) \wedge \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, op(two, op(f, s))), Z))
-                  some n, W such \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, op(two, op(f, s))), Z)) {
-                    split in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, op(two, op(f, s))), Z)
-                    apply invoke rightward replacement(W, \lambda^P s, t. equal(t, op(two, op(f, s))), Z) for t
-                    some s such \exists s (in(s, W) \wedge equal(t, op(two, op(f, s)))) {
-                      split in(s, W) \wedge equal(t, op(two, op(f, s)))
+                apply invoke rightward replacement(lang.fun, \lambda^P f, Z. \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, term_app(f, s)), Z)), H) for Z
+                some f such \exists f (in(f, lang.fun) \wedge \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, term_app(f, s)), Z))) {
+                  split in(f, lang.fun) \wedge \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, term_app(f, s)), Z))
+                  some n, W such \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, term_app(f, s)), Z)) {
+                    split in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, term_app(f, s)), Z)
+                    apply invoke rightward replacement(W, \lambda^P s, t. equal(t, term_app(f, s)), Z) for t
+                    some s such \exists s (in(s, W) \wedge equal(t, term_app(f, s))) {
+                      split in(s, W) \wedge equal(t, term_app(f, s))
                       apply invoke rightward mapset(n, X, W) for s
-                      connect in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, X) \wedge equal(t, op(two, op(f, s)))
-                      lift for n, f, s conclude \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, X) \wedge equal(t, op(two, op(f, s))))
-                      pad \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, X) \wedge equal(t, op(two, op(f, s)))) conclude in(t, X) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, X) \wedge equal(t, op(two, op(f, s))))
+                      connect in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, X) \wedge equal(t, term_app(f, s))
+                      lift for n, f, s conclude \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, X) \wedge equal(t, term_app(f, s)))
+                      pad \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, X) \wedge equal(t, term_app(f, s))) conclude in(t, X) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, X) \wedge equal(t, term_app(f, s)))
                     }
                   }
                 }
               }
             }
         }
-        assume in(t, X) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, X) \wedge equal(t, op(two, op(f, s)))) {
-          divide in(t, X) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, X) \wedge equal(t, op(two, op(f, s))))
+        assume in(t, X) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, X) \wedge equal(t, term_app(f, s))) {
+          divide in(t, X) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, X) \wedge equal(t, term_app(f, s)))
             case in(t, X) {
               pad in(t, X) conclude in(t, X) \vee in(t, fbigcup(H))
               apply invoke leftward fcup_characterization for X, fbigcup(H), t
             }
-            case \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, X) \wedge equal(t, op(two, op(f, s)))) {
-              some n, f, s such \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, X) \wedge equal(t, op(two, op(f, s)))) {
-                split in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, X) \wedge equal(t, op(two, op(f, s)))
+            case \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, X) \wedge equal(t, term_app(f, s))) {
+              some n, f, s such \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, X) \wedge equal(t, term_app(f, s))) {
+                split in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, X) \wedge equal(t, term_app(f, s))
                 apply invoke rightward rem.existence for omega, emptyset, n
                 split 1 in(n, omega) \wedge neq(n, emptyset)
                 apply invoke rightward omega.existence for n
                 apply invoke mapset_from_natural_exists for X, n
                 some W such \exists W (mapset(n, X, W)) {
                   any s', t', t'' {
-                    assume equal(t', op(two, op(f, s'))) \wedge equal(t'', op(two, op(f, s'))) {
-                      split equal(t', op(two, op(f, s'))) \wedge equal(t'', op(two, op(f, s')))
-                      substitute equal(t', op(two, op(f, s'))) for op(two, op(f, s')): t''
+                    assume equal(t', term_app(f, s')) \wedge equal(t'', term_app(f, s')) {
+                      split equal(t', term_app(f, s')) \wedge equal(t'', term_app(f, s'))
+                      substitute equal(t', term_app(f, s')) for term_app(f, s'): t''
                     }
                   }
-                  fold for functional conclude functional(\lambda^P s', t'. equal(t', op(two, op(f, s'))))
-                  apply invoke axiom_of_replacement for W, \lambda^P s', t'. equal(t', op(two, op(f, s')))
-                  some Z such \exists Z (replacement(W, \lambda^P s', t'. equal(t', op(two, op(f, s'))), Z)) {
+                  fold for functional conclude functional(\lambda^P s', t'. equal(t', term_app(f, s')))
+                  apply invoke axiom_of_replacement for W, \lambda^P s', t'. equal(t', term_app(f, s'))
+                  some Z such \exists Z (replacement(W, \lambda^P s', t'. equal(t', term_app(f, s')), Z)) {
                     apply invoke leftward mapset(n, X, W) for s
-                    connect in(s, W) \wedge equal(t, op(two, op(f, s)))
-                    lift for s conclude \exists s (in(s, W) \wedge equal(t, op(two, op(f, s))))
-                    apply invoke leftward replacement(W, \lambda^P s', t'. equal(t', op(two, op(f, s'))), Z) for t
-                    connect in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s', t'. equal(t', op(two, op(f, s'))), Z)
-                    lift for n, W conclude \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s', t'. equal(t', op(two, op(f, s'))), Z))
-                    connect in(f, lang.fun) \wedge \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s', t'. equal(t', op(two, op(f, s'))), Z))
-                    lift for f conclude \exists f (in(f, lang.fun) \wedge \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s', t'. equal(t', op(two, op(f, s'))), Z)))
-                    apply invoke leftward replacement(lang.fun, \lambda^P f, Z. \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, op(two, op(f, s))), Z)), H) for Z
+                    connect in(s, W) \wedge equal(t, term_app(f, s))
+                    lift for s conclude \exists s (in(s, W) \wedge equal(t, term_app(f, s)))
+                    apply invoke leftward replacement(W, \lambda^P s', t'. equal(t', term_app(f, s')), Z) for t
+                    connect in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s', t'. equal(t', term_app(f, s')), Z)
+                    lift for n, W conclude \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s', t'. equal(t', term_app(f, s')), Z))
+                    connect in(f, lang.fun) \wedge \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s', t'. equal(t', term_app(f, s')), Z))
+                    lift for f conclude \exists f (in(f, lang.fun) \wedge \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s', t'. equal(t', term_app(f, s')), Z)))
+                    apply invoke leftward replacement(lang.fun, \lambda^P f, Z. \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun) \wedge mapset(n, X, W) \wedge replacement(W, \lambda^P s, t. equal(t, term_app(f, s)), Z)), H) for Z
                     connect in(t, Z) \wedge in(Z, H)
                     lift for Z conclude \exists Z (in(t, Z) \wedge in(Z, H))
                     apply invoke leftward fbigcup_characterization for H, t
@@ -145,7 +151,7 @@ theorem termstep_exists \forall lang: Lang \forall X \exists Y (lang.termstep(X,
               }
             }
         }
-        connect in(t, fcup(X, fbigcup(H))) \leftrightarrow in(t, X) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, X) \wedge equal(t, op(two, op(f, s))))
+        connect in(t, fcup(X, fbigcup(H))) \leftrightarrow in(t, X) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, X) \wedge equal(t, term_app(f, s)))
       }
       lift for fcup(X, fbigcup(H)) conclude \exists Y (lang.termstep(X, Y))
     }
@@ -422,16 +428,18 @@ theorem piterate_termstep_subset_termclosed \forall lang: Lang \forall S (lang.t
                   apply invoke rightward tagged.existence for zero, lang.var, t
                   some v such \exists v (in(v, lang.var) \wedge equal(t, op(zero, v))) {
                     split in(v, lang.var) \wedge equal(t, op(zero, v))
-                    apply invoke \forall v (in(v, lang.var) \to in(op(zero, v), S)) for v
-                    substitute in(op(zero, v), S) for op(zero, v): t
+                    fold for term_var conclude equal(t, term_var(v))
+                    apply invoke \forall v (in(v, lang.var) \to in(term_var(v), S)) for v
+                    substitute in(term_var(v), S) for term_var(v): t
                   }
                 }
                 case in(t, tagged(one, lang.const)) {
                   apply invoke rightward tagged.existence for one, lang.const, t
                   some c such \exists c (in(c, lang.const) \wedge equal(t, op(one, c))) {
                     split in(c, lang.const) \wedge equal(t, op(one, c))
-                    apply invoke \forall c (in(c, lang.const) \to in(op(one, c), S)) for c
-                    substitute in(op(one, c), S) for op(one, c): t
+                    fold for term_const conclude equal(t, term_const(c))
+                    apply invoke \forall c (in(c, lang.const) \to in(term_const(c), S)) for c
+                    substitute in(term_const(c), S) for term_const(c): t
                   }
                 }
             }
@@ -452,18 +460,18 @@ theorem piterate_termstep_subset_termclosed \forall lang: Lang \forall S (lang.t
                   any t {
                     assume in(t, Y) {
                       apply invoke rightward lang.termstep(X, Y) for t
-                      divide in(t, X) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, X) \wedge equal(t, op(two, op(f, s))))
+                      divide in(t, X) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, X) \wedge equal(t, term_app(f, s)))
                         case in(t, X) {
                           apply invoke subset(X, S) for t
                         }
-                        case \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, X) \wedge equal(t, op(two, op(f, s)))) {
-                          some n, f, s such \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, X) \wedge equal(t, op(two, op(f, s)))) {
-                            split in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, X) \wedge equal(t, op(two, op(f, s)))
+                        case \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, X) \wedge equal(t, term_app(f, s))) {
+                          some n, f, s such \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, X) \wedge equal(t, term_app(f, s))) {
+                            split in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, X) \wedge equal(t, term_app(f, s))
                             connect map(s, n, X) \wedge subset(X, S)
                             apply invoke map_subset_codomain for s, n, X, S
                             connect in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge map(s, n, S) \wedge in(op(f, n), lang.arfun)
-                            apply invoke \forall n \forall f \forall t (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge map(t, n, S) \wedge in(op(f, n), lang.arfun) \to in(op(two, op(f, t)), S)) for n, f, s
-                            substitute in(op(two, op(f, s)), S) for op(two, op(f, s)): t
+                            apply invoke \forall n \forall f \forall t (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge map(t, n, S) \wedge in(op(f, n), lang.arfun) \to in(term_app(f, t), S)) for n, f, s
+                            substitute in(term_app(f, s), S) for term_app(f, s): t
                           }
                         }
                     }
@@ -519,11 +527,12 @@ theorem termset_exists \forall lang: Lang \exists T (lang.termset(T)) {
           connect in(v, lang.var) \wedge equal(op(zero, v), op(zero, v))
           lift for v conclude \exists x (in(x, lang.var) \wedge equal(op(zero, v), op(zero, x)))
           apply invoke leftward tagged.existence for zero, lang.var, op(zero, v)
-          pad in(op(zero, v), tagged(zero, lang.var)) conclude in(op(zero, v), tagged(zero, lang.var)) \vee in(op(zero, v), tagged(one, lang.const))
-          apply invoke leftward fcup_characterization for tagged(zero, lang.var), tagged(one, lang.const), op(zero, v)
-          connect natural(emptyset) \wedge piterate(lang.termstep, emptyset, fcup(tagged(zero, lang.var), tagged(one, lang.const)), fcup(tagged(zero, lang.var), tagged(one, lang.const))) \wedge in(op(zero, v), fcup(tagged(zero, lang.var), tagged(one, lang.const)))
-          lift for emptyset, fcup(tagged(zero, lang.var), tagged(one, lang.const)) conclude \exists m \exists X (natural(m) \wedge piterate(lang.termstep, m, fcup(tagged(zero, lang.var), tagged(one, lang.const)), X) \wedge in(op(zero, v), X))
-          apply invoke leftward \forall t (in(t, fbigcup(U)) \leftrightarrow \exists m \exists X (natural(m) \wedge piterate(lang.termstep, m, fcup(tagged(zero, lang.var), tagged(one, lang.const)), X) \wedge in(t, X))) for op(zero, v)
+          fold for term_var conclude in(term_var(v), tagged(zero, lang.var))
+          pad in(term_var(v), tagged(zero, lang.var)) conclude in(term_var(v), tagged(zero, lang.var)) \vee in(term_var(v), tagged(one, lang.const))
+          apply invoke leftward fcup_characterization for tagged(zero, lang.var), tagged(one, lang.const), term_var(v)
+          connect natural(emptyset) \wedge piterate(lang.termstep, emptyset, fcup(tagged(zero, lang.var), tagged(one, lang.const)), fcup(tagged(zero, lang.var), tagged(one, lang.const))) \wedge in(term_var(v), fcup(tagged(zero, lang.var), tagged(one, lang.const)))
+          lift for emptyset, fcup(tagged(zero, lang.var), tagged(one, lang.const)) conclude \exists m \exists X (natural(m) \wedge piterate(lang.termstep, m, fcup(tagged(zero, lang.var), tagged(one, lang.const)), X) \wedge in(term_var(v), X))
+          apply invoke leftward \forall t (in(t, fbigcup(U)) \leftrightarrow \exists m \exists X (natural(m) \wedge piterate(lang.termstep, m, fcup(tagged(zero, lang.var), tagged(one, lang.const)), X) \wedge in(t, X))) for term_var(v)
         }
       }
       any c {
@@ -531,11 +540,12 @@ theorem termset_exists \forall lang: Lang \exists T (lang.termset(T)) {
           connect in(c, lang.const) \wedge equal(op(one, c), op(one, c))
           lift for c conclude \exists x (in(x, lang.const) \wedge equal(op(one, c), op(one, x)))
           apply invoke leftward tagged.existence for one, lang.const, op(one, c)
-          pad in(op(one, c), tagged(one, lang.const)) conclude in(op(one, c), tagged(zero, lang.var)) \vee in(op(one, c), tagged(one, lang.const))
-          apply invoke leftward fcup_characterization for tagged(zero, lang.var), tagged(one, lang.const), op(one, c)
-          connect natural(emptyset) \wedge piterate(lang.termstep, emptyset, fcup(tagged(zero, lang.var), tagged(one, lang.const)), fcup(tagged(zero, lang.var), tagged(one, lang.const))) \wedge in(op(one, c), fcup(tagged(zero, lang.var), tagged(one, lang.const)))
-          lift for emptyset, fcup(tagged(zero, lang.var), tagged(one, lang.const)) conclude \exists m \exists X (natural(m) \wedge piterate(lang.termstep, m, fcup(tagged(zero, lang.var), tagged(one, lang.const)), X) \wedge in(op(one, c), X))
-          apply invoke leftward \forall t (in(t, fbigcup(U)) \leftrightarrow \exists m \exists X (natural(m) \wedge piterate(lang.termstep, m, fcup(tagged(zero, lang.var), tagged(one, lang.const)), X) \wedge in(t, X))) for op(one, c)
+          fold for term_const conclude in(term_const(c), tagged(one, lang.const))
+          pad in(term_const(c), tagged(one, lang.const)) conclude in(term_const(c), tagged(zero, lang.var)) \vee in(term_const(c), tagged(one, lang.const))
+          apply invoke leftward fcup_characterization for tagged(zero, lang.var), tagged(one, lang.const), term_const(c)
+          connect natural(emptyset) \wedge piterate(lang.termstep, emptyset, fcup(tagged(zero, lang.var), tagged(one, lang.const)), fcup(tagged(zero, lang.var), tagged(one, lang.const))) \wedge in(term_const(c), fcup(tagged(zero, lang.var), tagged(one, lang.const)))
+          lift for emptyset, fcup(tagged(zero, lang.var), tagged(one, lang.const)) conclude \exists m \exists X (natural(m) \wedge piterate(lang.termstep, m, fcup(tagged(zero, lang.var), tagged(one, lang.const)), X) \wedge in(term_const(c), X))
+          apply invoke leftward \forall t (in(t, fbigcup(U)) \leftrightarrow \exists m \exists X (natural(m) \wedge piterate(lang.termstep, m, fcup(tagged(zero, lang.var), tagged(one, lang.const)), X) \wedge in(t, X))) for term_const(c)
         }
       }
       apply invoke map_into_term_union_factors for lang, fbigcup(U)
@@ -554,13 +564,13 @@ theorem termset_exists \forall lang: Lang \exists T (lang.termset(T)) {
               connect natural(m) \wedge piterate(lang.termstep, m, fcup(tagged(zero, lang.var), tagged(one, lang.const)), X) \wedge lang.termstep(X, Y)
               apply invoke piterate_induction_step for lang.termstep, m, fcup(tagged(zero, lang.var), tagged(one, lang.const)), X, Y
               apply invoke suc_of_natural_is_natural for m
-              connect in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, X) \wedge equal(op(two, op(f, s)), op(two, op(f, s)))
-              lift for n, f, s conclude \exists n' \exists f' \exists s' (in(n', rem(omega, emptyset)) \wedge in(f', lang.fun) \wedge in(op(f', n'), lang.arfun) \wedge map(s', n', X) \wedge equal(op(two, op(f, s)), op(two, op(f', s'))))
-              pad \exists n' \exists f' \exists s' (in(n', rem(omega, emptyset)) \wedge in(f', lang.fun) \wedge in(op(f', n'), lang.arfun) \wedge map(s', n', X) \wedge equal(op(two, op(f, s)), op(two, op(f', s')))) conclude in(op(two, op(f, s)), X) \vee \exists n' \exists f' \exists s' (in(n', rem(omega, emptyset)) \wedge in(f', lang.fun) \wedge in(op(f', n'), lang.arfun) \wedge map(s', n', X) \wedge equal(op(two, op(f, s)), op(two, op(f', s'))))
-              apply invoke leftward lang.termstep(X, Y) for op(two, op(f, s))
-              connect natural(suc(m)) \wedge piterate(lang.termstep, suc(m), fcup(tagged(zero, lang.var), tagged(one, lang.const)), Y) \wedge in(op(two, op(f, s)), Y)
-              lift for suc(m), Y conclude \exists m \exists X (natural(m) \wedge piterate(lang.termstep, m, fcup(tagged(zero, lang.var), tagged(one, lang.const)), X) \wedge in(op(two, op(f, s)), X))
-              apply invoke leftward \forall t (in(t, fbigcup(U)) \leftrightarrow \exists m \exists X (natural(m) \wedge piterate(lang.termstep, m, fcup(tagged(zero, lang.var), tagged(one, lang.const)), X) \wedge in(t, X))) for op(two, op(f, s))
+              connect in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, X) \wedge equal(term_app(f, s), term_app(f, s))
+              lift for n, f, s conclude \exists n' \exists f' \exists s' (in(n', rem(omega, emptyset)) \wedge in(f', lang.fun) \wedge in(op(f', n'), lang.arfun) \wedge map(s', n', X) \wedge equal(term_app(f, s), term_app(f', s')))
+              pad \exists n' \exists f' \exists s' (in(n', rem(omega, emptyset)) \wedge in(f', lang.fun) \wedge in(op(f', n'), lang.arfun) \wedge map(s', n', X) \wedge equal(term_app(f, s), term_app(f', s'))) conclude in(term_app(f, s), X) \vee \exists n' \exists f' \exists s' (in(n', rem(omega, emptyset)) \wedge in(f', lang.fun) \wedge in(op(f', n'), lang.arfun) \wedge map(s', n', X) \wedge equal(term_app(f, s), term_app(f', s')))
+              apply invoke leftward lang.termstep(X, Y) for term_app(f, s)
+              connect natural(suc(m)) \wedge piterate(lang.termstep, suc(m), fcup(tagged(zero, lang.var), tagged(one, lang.const)), Y) \wedge in(term_app(f, s), Y)
+              lift for suc(m), Y conclude \exists m \exists X (natural(m) \wedge piterate(lang.termstep, m, fcup(tagged(zero, lang.var), tagged(one, lang.const)), X) \wedge in(term_app(f, s), X))
+              apply invoke leftward \forall t (in(t, fbigcup(U)) \leftrightarrow \exists m \exists X (natural(m) \wedge piterate(lang.termstep, m, fcup(tagged(zero, lang.var), tagged(one, lang.const)), X) \wedge in(t, X))) for term_app(f, s)
             }
           }
         }
@@ -621,10 +631,12 @@ theorem termset_exists_uniquely \forall lang: Lang \exists! T (lang.termset(T)) 
 
 struct Lang constant term by termset_exists_uniquely
 
-theorem term_var_neq_const \forall v \forall c (neq(op(zero, v), op(one, c))) {
+theorem term_var_neq_const \forall v \forall c (neq(term_var(v), term_const(c))) {
   any v, c {
     assert zero_neq_one
-    deny equal(op(zero, v), op(one, c)) {
+    deny equal(term_var(v), term_const(c)) {
+      expand equal(term_var(v), term_const(c)) for term_var
+      expand equal(op(zero, v), term_const(c)) for term_const
       apply invoke op_characterization for zero, v, one, c
       split 1 equal(zero, one) \wedge equal(v, c)
       contradict equal(zero, one)
@@ -632,10 +644,12 @@ theorem term_var_neq_const \forall v \forall c (neq(op(zero, v), op(one, c))) {
   }
 }
 
-theorem term_var_neq_fun \forall v \forall f \forall s (neq(op(zero, v), op(two, op(f, s)))) {
+theorem term_var_neq_fun \forall v \forall f \forall s (neq(term_var(v), term_app(f, s))) {
   any v, f, s {
     assert zero_neq_two
-    deny equal(op(zero, v), op(two, op(f, s))) {
+    deny equal(term_var(v), term_app(f, s)) {
+      expand equal(term_var(v), term_app(f, s)) for term_var
+      expand equal(op(zero, v), term_app(f, s)) for term_app
       apply invoke op_characterization for zero, v, two, op(f, s)
       split 1 equal(zero, two) \wedge equal(v, op(f, s))
       contradict equal(zero, two)
@@ -643,10 +657,12 @@ theorem term_var_neq_fun \forall v \forall f \forall s (neq(op(zero, v), op(two,
   }
 }
 
-theorem term_const_neq_fun \forall c \forall f \forall s (neq(op(one, c), op(two, op(f, s)))) {
+theorem term_const_neq_fun \forall c \forall f \forall s (neq(term_const(c), term_app(f, s))) {
   any c, f, s {
     assert one_neq_two
-    deny equal(op(one, c), op(two, op(f, s))) {
+    deny equal(term_const(c), term_app(f, s)) {
+      expand equal(term_const(c), term_app(f, s)) for term_const
+      expand equal(op(one, c), term_app(f, s)) for term_app
       apply invoke op_characterization for one, c, two, op(f, s)
       split 1 equal(one, two) \wedge equal(c, op(f, s))
       contradict equal(one, two)
@@ -654,31 +670,31 @@ theorem term_const_neq_fun \forall c \forall f \forall s (neq(op(one, c), op(two
   }
 }
 
-theorem term_cases \forall lang: Lang \forall t (in(t, lang.term) \to \exists v (in(v, lang.var) \wedge equal(t, op(zero, v))) \vee \exists c (in(c, lang.const) \wedge equal(t, op(one, c))) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, lang.term) \wedge equal(t, op(two, op(f, s))))) {
+theorem term_cases \forall lang: Lang \forall t (in(t, lang.term) \to \exists v (in(v, lang.var) \wedge equal(t, term_var(v))) \vee \exists c (in(c, lang.const) \wedge equal(t, term_const(c))) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, lang.term) \wedge equal(t, term_app(f, s)))) {
   any lang: Lang {
     split lang.term.existence
     split lang.termclosed(lang.term)
-    apply axiom_of_separation for lang.term, \lambda^P t. \exists v (in(v, lang.var) \wedge equal(t, op(zero, v))) \vee \exists c (in(c, lang.const) \wedge equal(t, op(one, c))) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, lang.term) \wedge equal(t, op(two, op(f, s))))
-    some S such \exists S (sep(lang.term, \lambda^P t. \exists v (in(v, lang.var) \wedge equal(t, op(zero, v))) \vee \exists c (in(c, lang.const) \wedge equal(t, op(one, c))) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, lang.term) \wedge equal(t, op(two, op(f, s)))), S)) {
-      apply invoke sep_is_subset for lang.term, \lambda^P t. \exists v (in(v, lang.var) \wedge equal(t, op(zero, v))) \vee \exists c (in(c, lang.const) \wedge equal(t, op(one, c))) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, lang.term) \wedge equal(t, op(two, op(f, s)))), S
+    apply axiom_of_separation for lang.term, \lambda^P t. \exists v (in(v, lang.var) \wedge equal(t, term_var(v))) \vee \exists c (in(c, lang.const) \wedge equal(t, term_const(c))) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, lang.term) \wedge equal(t, term_app(f, s)))
+    some S such \exists S (sep(lang.term, \lambda^P t. \exists v (in(v, lang.var) \wedge equal(t, term_var(v))) \vee \exists c (in(c, lang.const) \wedge equal(t, term_const(c))) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, lang.term) \wedge equal(t, term_app(f, s))), S)) {
+      apply invoke sep_is_subset for lang.term, \lambda^P t. \exists v (in(v, lang.var) \wedge equal(t, term_var(v))) \vee \exists c (in(c, lang.const) \wedge equal(t, term_const(c))) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, lang.term) \wedge equal(t, term_app(f, s))), S
       any v {
         assume in(v, lang.var) {
-          apply invoke \forall v (in(v, lang.var) \to in(op(zero, v), lang.term)) for v
-          connect in(v, lang.var) \wedge equal(op(zero, v), op(zero, v))
-          lift for v conclude \exists v' (in(v', lang.var) \wedge equal(op(zero, v), op(zero, v')))
-          pad \exists v' (in(v', lang.var) \wedge equal(op(zero, v), op(zero, v'))) conclude \exists v' (in(v', lang.var) \wedge equal(op(zero, v), op(zero, v'))) \vee \exists c (in(c, lang.const) \wedge equal(op(zero, v), op(one, c))) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, lang.term) \wedge equal(op(zero, v), op(two, op(f, s))))
-          connect in(op(zero, v), lang.term) \wedge (\exists v' (in(v', lang.var) \wedge equal(op(zero, v), op(zero, v'))) \vee \exists c (in(c, lang.const) \wedge equal(op(zero, v), op(one, c))) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, lang.term) \wedge equal(op(zero, v), op(two, op(f, s)))))
-          apply invoke leftward sep(lang.term, \lambda^P t. \exists v (in(v, lang.var) \wedge equal(t, op(zero, v))) \vee \exists c (in(c, lang.const) \wedge equal(t, op(one, c))) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, lang.term) \wedge equal(t, op(two, op(f, s)))), S) for op(zero, v)
+          apply invoke \forall v (in(v, lang.var) \to in(term_var(v), lang.term)) for v
+          connect in(v, lang.var) \wedge equal(term_var(v), term_var(v))
+          lift for v conclude \exists v' (in(v', lang.var) \wedge equal(term_var(v), term_var(v')))
+          pad \exists v' (in(v', lang.var) \wedge equal(term_var(v), term_var(v'))) conclude \exists v' (in(v', lang.var) \wedge equal(term_var(v), term_var(v'))) \vee \exists c (in(c, lang.const) \wedge equal(term_var(v), term_const(c))) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, lang.term) \wedge equal(term_var(v), term_app(f, s)))
+          connect in(term_var(v), lang.term) \wedge (\exists v' (in(v', lang.var) \wedge equal(term_var(v), term_var(v'))) \vee \exists c (in(c, lang.const) \wedge equal(term_var(v), term_const(c))) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, lang.term) \wedge equal(term_var(v), term_app(f, s))))
+          apply invoke leftward sep(lang.term, \lambda^P t. \exists v (in(v, lang.var) \wedge equal(t, term_var(v))) \vee \exists c (in(c, lang.const) \wedge equal(t, term_const(c))) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, lang.term) \wedge equal(t, term_app(f, s))), S) for term_var(v)
         }
       }
       any c {
         assume in(c, lang.const) {
-          apply invoke \forall c (in(c, lang.const) \to in(op(one, c), lang.term)) for c
-          connect in(c, lang.const) \wedge equal(op(one, c), op(one, c))
-          lift for c conclude \exists c' (in(c', lang.const) \wedge equal(op(one, c), op(one, c')))
-          pad \exists c' (in(c', lang.const) \wedge equal(op(one, c), op(one, c'))) conclude \exists v (in(v, lang.var) \wedge equal(op(one, c), op(zero, v))) \vee \exists c' (in(c', lang.const) \wedge equal(op(one, c), op(one, c'))) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, lang.term) \wedge equal(op(one, c), op(two, op(f, s))))
-          connect in(op(one, c), lang.term) \wedge (\exists v (in(v, lang.var) \wedge equal(op(one, c), op(zero, v))) \vee \exists c' (in(c', lang.const) \wedge equal(op(one, c), op(one, c'))) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, lang.term) \wedge equal(op(one, c), op(two, op(f, s)))))
-          apply invoke leftward sep(lang.term, \lambda^P t. \exists v (in(v, lang.var) \wedge equal(t, op(zero, v))) \vee \exists c (in(c, lang.const) \wedge equal(t, op(one, c))) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, lang.term) \wedge equal(t, op(two, op(f, s)))), S) for op(one, c)
+          apply invoke \forall c (in(c, lang.const) \to in(term_const(c), lang.term)) for c
+          connect in(c, lang.const) \wedge equal(term_const(c), term_const(c))
+          lift for c conclude \exists c' (in(c', lang.const) \wedge equal(term_const(c), term_const(c')))
+          pad \exists c' (in(c', lang.const) \wedge equal(term_const(c), term_const(c'))) conclude \exists v (in(v, lang.var) \wedge equal(term_const(c), term_var(v))) \vee \exists c' (in(c', lang.const) \wedge equal(term_const(c), term_const(c'))) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, lang.term) \wedge equal(term_const(c), term_app(f, s)))
+          connect in(term_const(c), lang.term) \wedge (\exists v (in(v, lang.var) \wedge equal(term_const(c), term_var(v))) \vee \exists c' (in(c', lang.const) \wedge equal(term_const(c), term_const(c'))) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, lang.term) \wedge equal(term_const(c), term_app(f, s))))
+          apply invoke leftward sep(lang.term, \lambda^P t. \exists v (in(v, lang.var) \wedge equal(t, term_var(v))) \vee \exists c (in(c, lang.const) \wedge equal(t, term_const(c))) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, lang.term) \wedge equal(t, term_app(f, s))), S) for term_const(c)
         }
       }
       any n, f, s {
@@ -687,12 +703,12 @@ theorem term_cases \forall lang: Lang \forall t (in(t, lang.term) \to \exists v 
           connect map(s, n, S) \wedge subset(S, lang.term)
           apply invoke map_subset_codomain for s, n, S, lang.term
           connect in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge map(s, n, lang.term) \wedge in(op(f, n), lang.arfun)
-          apply invoke \forall n \forall f \forall t (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge map(t, n, lang.term) \wedge in(op(f, n), lang.arfun) \to in(op(two, op(f, t)), lang.term)) for n, f, s
-          connect in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, lang.term) \wedge equal(op(two, op(f, s)), op(two, op(f, s)))
-          lift for n, f, s conclude \exists n' \exists f' \exists s' (in(n', rem(omega, emptyset)) \wedge in(f', lang.fun) \wedge in(op(f', n'), lang.arfun) \wedge map(s', n', lang.term) \wedge equal(op(two, op(f, s)), op(two, op(f', s'))))
-          pad \exists n' \exists f' \exists s' (in(n', rem(omega, emptyset)) \wedge in(f', lang.fun) \wedge in(op(f', n'), lang.arfun) \wedge map(s', n', lang.term) \wedge equal(op(two, op(f, s)), op(two, op(f', s')))) conclude \exists v (in(v, lang.var) \wedge equal(op(two, op(f, s)), op(zero, v))) \vee \exists c (in(c, lang.const) \wedge equal(op(two, op(f, s)), op(one, c))) \vee \exists n' \exists f' \exists s' (in(n', rem(omega, emptyset)) \wedge in(f', lang.fun) \wedge in(op(f', n'), lang.arfun) \wedge map(s', n', lang.term) \wedge equal(op(two, op(f, s)), op(two, op(f', s'))))
-          connect in(op(two, op(f, s)), lang.term) \wedge (\exists v (in(v, lang.var) \wedge equal(op(two, op(f, s)), op(zero, v))) \vee \exists c (in(c, lang.const) \wedge equal(op(two, op(f, s)), op(one, c))) \vee \exists n' \exists f' \exists s' (in(n', rem(omega, emptyset)) \wedge in(f', lang.fun) \wedge in(op(f', n'), lang.arfun) \wedge map(s', n', lang.term) \wedge equal(op(two, op(f, s)), op(two, op(f', s')))))
-          apply invoke leftward sep(lang.term, \lambda^P t. \exists v (in(v, lang.var) \wedge equal(t, op(zero, v))) \vee \exists c (in(c, lang.const) \wedge equal(t, op(one, c))) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, lang.term) \wedge equal(t, op(two, op(f, s)))), S) for op(two, op(f, s))
+          apply invoke \forall n \forall f \forall t (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge map(t, n, lang.term) \wedge in(op(f, n), lang.arfun) \to in(term_app(f, t), lang.term)) for n, f, s
+          connect in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, lang.term) \wedge equal(term_app(f, s), term_app(f, s))
+          lift for n, f, s conclude \exists n' \exists f' \exists s' (in(n', rem(omega, emptyset)) \wedge in(f', lang.fun) \wedge in(op(f', n'), lang.arfun) \wedge map(s', n', lang.term) \wedge equal(term_app(f, s), term_app(f', s')))
+          pad \exists n' \exists f' \exists s' (in(n', rem(omega, emptyset)) \wedge in(f', lang.fun) \wedge in(op(f', n'), lang.arfun) \wedge map(s', n', lang.term) \wedge equal(term_app(f, s), term_app(f', s'))) conclude \exists v (in(v, lang.var) \wedge equal(term_app(f, s), term_var(v))) \vee \exists c (in(c, lang.const) \wedge equal(term_app(f, s), term_const(c))) \vee \exists n' \exists f' \exists s' (in(n', rem(omega, emptyset)) \wedge in(f', lang.fun) \wedge in(op(f', n'), lang.arfun) \wedge map(s', n', lang.term) \wedge equal(term_app(f, s), term_app(f', s')))
+          connect in(term_app(f, s), lang.term) \wedge (\exists v (in(v, lang.var) \wedge equal(term_app(f, s), term_var(v))) \vee \exists c (in(c, lang.const) \wedge equal(term_app(f, s), term_const(c))) \vee \exists n' \exists f' \exists s' (in(n', rem(omega, emptyset)) \wedge in(f', lang.fun) \wedge in(op(f', n'), lang.arfun) \wedge map(s', n', lang.term) \wedge equal(term_app(f, s), term_app(f', s'))))
+          apply invoke leftward sep(lang.term, \lambda^P t. \exists v (in(v, lang.var) \wedge equal(t, term_var(v))) \vee \exists c (in(c, lang.const) \wedge equal(t, term_const(c))) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, lang.term) \wedge equal(t, term_app(f, s))), S) for term_app(f, s)
         }
       }
       connect lang.termclosed(S)
@@ -700,8 +716,8 @@ theorem term_cases \forall lang: Lang \forall t (in(t, lang.term) \to \exists v 
       any t {
         assume in(t, lang.term) {
           apply invoke subset(lang.term, S) for t
-          apply invoke rightward sep(lang.term, \lambda^P t. \exists v (in(v, lang.var) \wedge equal(t, op(zero, v))) \vee \exists c (in(c, lang.const) \wedge equal(t, op(one, c))) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, lang.term) \wedge equal(t, op(two, op(f, s)))), S) for t
-          split 2 in(t, lang.term) \wedge (\exists v (in(v, lang.var) \wedge equal(t, op(zero, v))) \vee \exists c (in(c, lang.const) \wedge equal(t, op(one, c))) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, lang.term) \wedge equal(t, op(two, op(f, s)))))
+          apply invoke rightward sep(lang.term, \lambda^P t. \exists v (in(v, lang.var) \wedge equal(t, term_var(v))) \vee \exists c (in(c, lang.const) \wedge equal(t, term_const(c))) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, lang.term) \wedge equal(t, term_app(f, s))), S) for t
+          split 2 in(t, lang.term) \wedge (\exists v (in(v, lang.var) \wedge equal(t, term_var(v))) \vee \exists c (in(c, lang.const) \wedge equal(t, term_const(c))) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge in(op(f, n), lang.arfun) \wedge map(s, n, lang.term) \wedge equal(t, term_app(f, s))))
         }
       }
     }

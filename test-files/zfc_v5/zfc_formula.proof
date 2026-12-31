@@ -1,18 +1,34 @@
 include "zfc_term.proof"
 
-struct Lang predicate formulaclosed(F) as \forall n \forall p \forall t (in(n, rem(omega, emptyset)) \wedge in(p, pred) \wedge map(t, n, term) \wedge in(op(p, n), arpred) \to in(op(three, op(p, t)), F)) \wedge \forall t \forall s (in(t, term) \wedge in(s, term) \to in(op(four, op(t, s)), F)) \wedge \forall \phi (in(\phi, F) \to in(op(five, \phi), F)) \wedge \forall \phi \forall \psi (in(\phi, F) \wedge in(\psi, F) \to in(op(six, op(\phi, \psi)), F)) \wedge \forall x \forall \phi (in(x, var) \wedge in(\phi, F) \to in(op(seven, op(x, \phi)), F))
+definition function form_atom(p, s) as op(three, op(p, s))
+
+definition function form_eq(t, s) as op(four, op(t, s))
+
+definition function form_neg(\phi) as op(five, \phi)
+
+definition function form_and(\phi, \psi) as op(six, op(\phi, \psi))
+
+definition function form_exists(v, \phi) as op(seven, op(v, \phi))
+
+definition function form_or(\phi, \psi) as form_neg(form_and(form_neg(\phi), form_neg(\psi)))
+
+definition function form_imp(\phi, \psi) as form_neg(form_and(\phi, form_neg(\psi)))
+
+definition function form_forall(v, \phi) as form_neg(form_exists(v, form_neg(\phi)))
+
+struct Lang predicate formulaclosed(F) as \forall n \forall p \forall t (in(n, rem(omega, emptyset)) \wedge in(p, pred) \wedge map(t, n, term) \wedge in(op(p, n), arpred) \to in(form_atom(p, t), F)) \wedge \forall t \forall s (in(t, term) \wedge in(s, term) \to in(form_eq(t, s), F)) \wedge \forall \phi (in(\phi, F) \to in(form_neg(\phi), F)) \wedge \forall \phi \forall \psi (in(\phi, F) \wedge in(\psi, F) \to in(form_and(\phi, \psi), F)) \wedge \forall x \forall \phi (in(x, var) \wedge in(\phi, F) \to in(form_exists(x, \phi), F))
 
 struct Lang predicate formulaset(F) as formulaclosed(F) \wedge \forall G (formulaclosed(G) \to subset(F, G))
 
-theorem formulabase_exists_uniquely \forall lang: Lang \exists! B \forall \phi (in(\phi, B) \leftrightarrow \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, op(three, op(p, s)))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, op(four, op(t, s))))) {
+theorem formulabase_exists_uniquely \forall lang: Lang \exists! B \forall \phi (in(\phi, B) \leftrightarrow \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, form_atom(p, s))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, form_eq(t, s)))) {
   any lang: Lang {
     any p, Z, Z' {
-      assume \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s, \phi. equal(\phi, op(three, op(p, s))), Z)) \wedge \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s, \phi. equal(\phi, op(three, op(p, s))), Z')) {
-        split \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s, \phi. equal(\phi, op(three, op(p, s))), Z)) \wedge \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s, \phi. equal(\phi, op(three, op(p, s))), Z'))
-        some n, W such \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s, \phi. equal(\phi, op(three, op(p, s))), Z)) {
-          split in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s, \phi. equal(\phi, op(three, op(p, s))), Z)
-          some n', W' such \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s, \phi. equal(\phi, op(three, op(p, s))), Z')) {
-            split in(n', rem(omega, emptyset)) \wedge in(op(p, n'), lang.arpred) \wedge mapset(n', lang.term, W') \wedge replacement(W', \lambda^P s, \phi. equal(\phi, op(three, op(p, s))), Z')
+      assume \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s, \phi. equal(\phi, form_atom(p, s)), Z)) \wedge \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s, \phi. equal(\phi, form_atom(p, s)), Z')) {
+        split \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s, \phi. equal(\phi, form_atom(p, s)), Z)) \wedge \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s, \phi. equal(\phi, form_atom(p, s)), Z'))
+        some n, W such \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s, \phi. equal(\phi, form_atom(p, s)), Z)) {
+          split in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s, \phi. equal(\phi, form_atom(p, s)), Z)
+          some n', W' such \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s, \phi. equal(\phi, form_atom(p, s)), Z')) {
+            split in(n', rem(omega, emptyset)) \wedge in(op(p, n'), lang.arpred) \wedge mapset(n', lang.term, W') \wedge replacement(W', \lambda^P s, \phi. equal(\phi, form_atom(p, s)), Z')
             split 1 lang.arpred_map
             split 2 fun(lang.arpred)
             connect in(op(p, n), lang.arpred) \wedge in(op(p, n'), lang.arpred)
@@ -21,16 +37,16 @@ theorem formulabase_exists_uniquely \forall lang: Lang \exists! B \forall \phi (
             connect mapset(n, lang.term, W) \wedge mapset(n, lang.term, W')
             expand mapset(n, lang.term, W) \wedge mapset(n, lang.term, W') for mapset
             apply invoke set_is_unique_for_predicate for \lambda^P s. map(s, n, lang.term), W, W'
-            substitute replacement(W', \lambda^P s, \phi. equal(\phi, op(three, op(p, s))), Z') for W': W
-            connect replacement(W, \lambda^P s, \phi. equal(\phi, op(three, op(p, s))), Z) \wedge replacement(W, \lambda^P s, \phi. equal(\phi, op(three, op(p, s))), Z')
-            apply invoke replacement_is_unique for W, \lambda^P s, \phi. equal(\phi, op(three, op(p, s))), Z, Z'
+            substitute replacement(W', \lambda^P s, \phi. equal(\phi, form_atom(p, s)), Z') for W': W
+            connect replacement(W, \lambda^P s, \phi. equal(\phi, form_atom(p, s)), Z) \wedge replacement(W, \lambda^P s, \phi. equal(\phi, form_atom(p, s)), Z')
+            apply invoke replacement_is_unique for W, \lambda^P s, \phi. equal(\phi, form_atom(p, s)), Z, Z'
           }
         }
       }
     }
-    fold for functional conclude functional(\lambda^P p, Z. \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s, \phi. equal(\phi, op(three, op(p, s))), Z)))
-    apply invoke axiom_of_replacement for lang.pred, \lambda^P p, Z. \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s, \phi. equal(\phi, op(three, op(p, s))), Z))
-    some H such \exists H (replacement(lang.pred, \lambda^P p, Z. \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s, \phi. equal(\phi, op(three, op(p, s))), Z)), H)) {
+    fold for functional conclude functional(\lambda^P p, Z. \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s, \phi. equal(\phi, form_atom(p, s)), Z)))
+    apply invoke axiom_of_replacement for lang.pred, \lambda^P p, Z. \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s, \phi. equal(\phi, form_atom(p, s)), Z))
+    some H such \exists H (replacement(lang.pred, \lambda^P p, Z. \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s, \phi. equal(\phi, form_atom(p, s)), Z)), H)) {
       any \phi {
         assume in(\phi, fcup(fbigcup(H), tagged(four, ftimes(lang.term, lang.term)))) {
           apply invoke rightward fcup_characterization for fbigcup(H), tagged(four, ftimes(lang.term, lang.term)), \phi
@@ -39,18 +55,18 @@ theorem formulabase_exists_uniquely \forall lang: Lang \exists! B \forall \phi (
               apply invoke rightward fbigcup_characterization for H, \phi
               some Z such \exists Z (in(\phi, Z) \wedge in(Z, H)) {
                 split in(\phi, Z) \wedge in(Z, H)
-                apply invoke rightward replacement(lang.pred, \lambda^P p, Z. \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s, \phi. equal(\phi, op(three, op(p, s))), Z)), H) for Z
-                some p such \exists p (in(p, lang.pred) \wedge \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s, \phi. equal(\phi, op(three, op(p, s))), Z))) {
-                  split in(p, lang.pred) \wedge \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s, \phi. equal(\phi, op(three, op(p, s))), Z))
-                  some n, W such \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s, \phi. equal(\phi, op(three, op(p, s))), Z)) {
-                    split in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s, \phi. equal(\phi, op(three, op(p, s))), Z)
-                    apply invoke rightward replacement(W, \lambda^P s, \phi. equal(\phi, op(three, op(p, s))), Z) for \phi
-                    some s such \exists s (in(s, W) \wedge equal(\phi, op(three, op(p, s)))) {
-                      split in(s, W) \wedge equal(\phi, op(three, op(p, s)))
+                apply invoke rightward replacement(lang.pred, \lambda^P p, Z. \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s, \phi. equal(\phi, form_atom(p, s)), Z)), H) for Z
+                some p such \exists p (in(p, lang.pred) \wedge \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s, \phi. equal(\phi, form_atom(p, s)), Z))) {
+                  split in(p, lang.pred) \wedge \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s, \phi. equal(\phi, form_atom(p, s)), Z))
+                  some n, W such \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s, \phi. equal(\phi, form_atom(p, s)), Z)) {
+                    split in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s, \phi. equal(\phi, form_atom(p, s)), Z)
+                    apply invoke rightward replacement(W, \lambda^P s, \phi. equal(\phi, form_atom(p, s)), Z) for \phi
+                    some s such \exists s (in(s, W) \wedge equal(\phi, form_atom(p, s))) {
+                      split in(s, W) \wedge equal(\phi, form_atom(p, s))
                       apply invoke rightward mapset(n, lang.term, W) for s
-                      connect in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, op(three, op(p, s)))
-                      lift for n, p, s conclude \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, op(three, op(p, s))))
-                      pad \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, op(three, op(p, s)))) conclude \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, op(three, op(p, s)))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, op(four, op(t, s))))
+                      connect in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, form_atom(p, s))
+                      lift for n, p, s conclude \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, form_atom(p, s)))
+                      pad \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, form_atom(p, s))) conclude \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, form_atom(p, s))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, form_eq(t, s)))
                     }
                   }
                 }
@@ -64,41 +80,42 @@ theorem formulabase_exists_uniquely \forall lang: Lang \exists! B \forall \phi (
                 some t, s such \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(u, op(t, s))) {
                   split in(t, lang.term) \wedge in(s, lang.term) \wedge equal(u, op(t, s))
                   substitute equal(\phi, op(four, u)) for u: op(t, s)
-                  connect in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, op(four, op(t, s)))
-                  lift for t, s conclude \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, op(four, op(t, s))))
-                  pad \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, op(four, op(t, s)))) conclude \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, op(three, op(p, s)))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, op(four, op(t, s))))
+                  fold for form_eq conclude equal(\phi, form_eq(t, s))
+                  connect in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, form_eq(t, s))
+                  lift for t, s conclude \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, form_eq(t, s)))
+                  pad \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, form_eq(t, s))) conclude \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, form_atom(p, s))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, form_eq(t, s)))
                 }
               }
             }
         }
-        assume \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, op(three, op(p, s)))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, op(four, op(t, s)))) {
-          divide \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, op(three, op(p, s)))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, op(four, op(t, s))))
-            case \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, op(three, op(p, s)))) {
-              some n, p, s such \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, op(three, op(p, s)))) {
-                split in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, op(three, op(p, s)))
+        assume \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, form_atom(p, s))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, form_eq(t, s))) {
+          divide \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, form_atom(p, s))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, form_eq(t, s)))
+            case \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, form_atom(p, s))) {
+              some n, p, s such \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, form_atom(p, s))) {
+                split in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, form_atom(p, s))
                 apply invoke rightward rem.existence for omega, emptyset, n
                 split 1 in(n, omega) \wedge neq(n, emptyset)
                 apply invoke rightward omega.existence for n
                 apply invoke mapset_from_natural_exists for lang.term, n
                 some W such \exists W (mapset(n, lang.term, W)) {
                   any s', \phi1, \phi2 {
-                    assume equal(\phi1, op(three, op(p, s'))) \wedge equal(\phi2, op(three, op(p, s'))) {
-                      split equal(\phi1, op(three, op(p, s'))) \wedge equal(\phi2, op(three, op(p, s')))
-                      substitute equal(\phi1, op(three, op(p, s'))) for op(three, op(p, s')): \phi2
+                    assume equal(\phi1, form_atom(p, s')) \wedge equal(\phi2, form_atom(p, s')) {
+                      split equal(\phi1, form_atom(p, s')) \wedge equal(\phi2, form_atom(p, s'))
+                      substitute equal(\phi1, form_atom(p, s')) for form_atom(p, s'): \phi2
                     }
                   }
-                  fold for functional conclude functional(\lambda^P s', \phi1. equal(\phi1, op(three, op(p, s'))))
-                  apply invoke axiom_of_replacement for W, \lambda^P s', \phi1. equal(\phi1, op(three, op(p, s')))
-                  some Z such \exists Z (replacement(W, \lambda^P s', \phi1. equal(\phi1, op(three, op(p, s'))), Z)) {
+                  fold for functional conclude functional(\lambda^P s', \phi1. equal(\phi1, form_atom(p, s')))
+                  apply invoke axiom_of_replacement for W, \lambda^P s', \phi1. equal(\phi1, form_atom(p, s'))
+                  some Z such \exists Z (replacement(W, \lambda^P s', \phi1. equal(\phi1, form_atom(p, s')), Z)) {
                     apply invoke leftward mapset(n, lang.term, W) for s
-                    connect in(s, W) \wedge equal(\phi, op(three, op(p, s)))
-                    lift for s conclude \exists s (in(s, W) \wedge equal(\phi, op(three, op(p, s))))
-                    apply invoke leftward replacement(W, \lambda^P s', \phi1. equal(\phi1, op(three, op(p, s'))), Z) for \phi
-                    connect in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s', \phi1. equal(\phi1, op(three, op(p, s'))), Z)
-                    lift for n, W conclude \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s', \phi1. equal(\phi1, op(three, op(p, s'))), Z))
-                    connect in(p, lang.pred) \wedge \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s', \phi1. equal(\phi1, op(three, op(p, s'))), Z))
-                    lift for p conclude \exists p (in(p, lang.pred) \wedge \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s', \phi1. equal(\phi1, op(three, op(p, s'))), Z)))
-                    apply invoke leftward replacement(lang.pred, \lambda^P p, Z. \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s, \phi. equal(\phi, op(three, op(p, s))), Z)), H) for Z
+                    connect in(s, W) \wedge equal(\phi, form_atom(p, s))
+                    lift for s conclude \exists s (in(s, W) \wedge equal(\phi, form_atom(p, s)))
+                    apply invoke leftward replacement(W, \lambda^P s', \phi1. equal(\phi1, form_atom(p, s')), Z) for \phi
+                    connect in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s', \phi1. equal(\phi1, form_atom(p, s')), Z)
+                    lift for n, W conclude \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s', \phi1. equal(\phi1, form_atom(p, s')), Z))
+                    connect in(p, lang.pred) \wedge \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s', \phi1. equal(\phi1, form_atom(p, s')), Z))
+                    lift for p conclude \exists p (in(p, lang.pred) \wedge \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s', \phi1. equal(\phi1, form_atom(p, s')), Z)))
+                    apply invoke leftward replacement(lang.pred, \lambda^P p, Z. \exists n \exists W (in(n, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred) \wedge mapset(n, lang.term, W) \wedge replacement(W, \lambda^P s, \phi. equal(\phi, form_atom(p, s)), Z)), H) for Z
                     connect in(\phi, Z) \wedge in(Z, H)
                     lift for Z conclude \exists Z (in(\phi, Z) \wedge in(Z, H))
                     apply invoke leftward fbigcup_characterization for H, \phi
@@ -108,12 +125,13 @@ theorem formulabase_exists_uniquely \forall lang: Lang \exists! B \forall \phi (
                 }
               }
             }
-            case \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, op(four, op(t, s)))) {
-              some t, s such \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, op(four, op(t, s)))) {
-                split in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, op(four, op(t, s)))
+            case \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, form_eq(t, s))) {
+              some t, s such \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, form_eq(t, s))) {
+                split in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, form_eq(t, s))
                 connect in(t, lang.term) \wedge in(s, lang.term) \wedge equal(op(t, s), op(t, s))
                 lift for t, s conclude \exists t' \exists s' (in(t', lang.term) \wedge in(s', lang.term) \wedge equal(op(t, s), op(t', s')))
                 apply invoke leftward ftimes_characterization for lang.term, lang.term, op(t, s)
+                expand equal(\phi, form_eq(t, s)) for form_eq
                 connect in(op(t, s), ftimes(lang.term, lang.term)) \wedge equal(\phi, op(four, op(t, s)))
                 lift for op(t, s) conclude \exists u (in(u, ftimes(lang.term, lang.term)) \wedge equal(\phi, op(four, u)))
                 apply invoke leftward tagged.existence for four, ftimes(lang.term, lang.term), \phi
@@ -122,22 +140,22 @@ theorem formulabase_exists_uniquely \forall lang: Lang \exists! B \forall \phi (
               }
             }
         }
-        connect in(\phi, fcup(fbigcup(H), tagged(four, ftimes(lang.term, lang.term)))) \leftrightarrow \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, op(three, op(p, s)))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, op(four, op(t, s))))
+        connect in(\phi, fcup(fbigcup(H), tagged(four, ftimes(lang.term, lang.term)))) \leftrightarrow \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, form_atom(p, s))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, form_eq(t, s)))
       }
-      lift for fcup(fbigcup(H), tagged(four, ftimes(lang.term, lang.term))) conclude \exists B \forall \phi (in(\phi, B) \leftrightarrow \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, op(three, op(p, s)))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, op(four, op(t, s)))))
+      lift for fcup(fbigcup(H), tagged(four, ftimes(lang.term, lang.term))) conclude \exists B \forall \phi (in(\phi, B) \leftrightarrow \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, form_atom(p, s))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, form_eq(t, s))))
     }
-    apply invoke set_exists_implies_set_exists_uniquely for \lambda^P \phi. \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, op(three, op(p, s)))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, op(four, op(t, s))))
+    apply invoke set_exists_implies_set_exists_uniquely for \lambda^P \phi. \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, form_atom(p, s))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, form_eq(t, s)))
   }
 }
 
 struct Lang constant formulabase by formulabase_exists_uniquely
 
-struct Lang predicate formulastep(X, Y) as \forall \phi (in(\phi, Y) \leftrightarrow in(\phi, X) \vee \exists \psi (in(\psi, X) \wedge equal(\phi, op(five, \psi))) \vee \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, op(six, op(\psi, \chi)))) \vee \exists x \exists \psi (in(x, var) \wedge in(\psi, X) \wedge equal(\phi, op(seven, op(x, \psi)))))
+struct Lang predicate formulastep(X, Y) as \forall \phi (in(\phi, Y) \leftrightarrow in(\phi, X) \vee \exists \psi (in(\psi, X) \wedge equal(\phi, form_neg(\psi))) \vee \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, form_and(\psi, \chi))) \vee \exists x \exists \psi (in(x, var) \wedge in(\psi, X) \wedge equal(\phi, form_exists(x, \psi))))
 
 theorem formulastep_is_unique \forall lang: Lang \forall X \forall Y \forall Y' (lang.formulastep(X, Y) \wedge lang.formulastep(X, Y') \to equal(Y, Y')) {
   any lang: Lang, X, Y, Y' {
     assume lang.formulastep(X, Y) \wedge lang.formulastep(X, Y') {
-      apply invoke set_is_unique_for_predicate for \lambda^P \phi. in(\phi, X) \vee \exists \psi (in(\psi, X) \wedge equal(\phi, op(five, \psi))) \vee \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, op(six, op(\psi, \chi)))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, op(seven, op(x, \psi)))), Y, Y'
+      apply invoke set_is_unique_for_predicate for \lambda^P \phi. in(\phi, X) \vee \exists \psi (in(\psi, X) \wedge equal(\phi, form_neg(\psi))) \vee \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, form_and(\psi, \chi))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, form_exists(x, \psi))), Y, Y'
     }
   }
 }
@@ -154,7 +172,7 @@ theorem formulastep_subset \forall lang: Lang \forall X \forall Y (lang.formulas
     assume lang.formulastep(X, Y) {
       any \phi {
         assume in(\phi, X) {
-          pad in(\phi, X) conclude in(\phi, X) \vee \exists \psi (in(\psi, X) \wedge equal(\phi, op(five, \psi))) \vee \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, op(six, op(\psi, \chi)))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, op(seven, op(x, \psi))))
+          pad in(\phi, X) conclude in(\phi, X) \vee \exists \psi (in(\psi, X) \wedge equal(\phi, form_neg(\psi))) \vee \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, form_and(\psi, \chi))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, form_exists(x, \psi)))
           apply invoke leftward lang.formulastep(X, Y) for \phi
         }
       }
@@ -170,14 +188,15 @@ theorem formulastep_exists \forall lang: Lang \forall X \exists Y (lang.formulas
         apply invoke rightward fcup_characterization for X, fcup(tagged(five, X), fcup(tagged(six, ftimes(X, X)), tagged(seven, ftimes(lang.var, X)))), \phi
         divide in(\phi, X) \vee in(\phi, fcup(tagged(five, X), fcup(tagged(six, ftimes(X, X)), tagged(seven, ftimes(lang.var, X)))))
           case in(\phi, X) {
-            pad in(\phi, X) conclude in(\phi, X) \vee \exists \psi (in(\psi, X) \wedge equal(\phi, op(five, \psi))) \vee \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, op(six, op(\psi, \chi)))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, op(seven, op(x, \psi))))
+            pad in(\phi, X) conclude in(\phi, X) \vee \exists \psi (in(\psi, X) \wedge equal(\phi, form_neg(\psi))) \vee \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, form_and(\psi, \chi))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, form_exists(x, \psi)))
           }
           case in(\phi, fcup(tagged(five, X), fcup(tagged(six, ftimes(X, X)), tagged(seven, ftimes(lang.var, X))))) {
             apply invoke rightward fcup_characterization for tagged(five, X), fcup(tagged(six, ftimes(X, X)), tagged(seven, ftimes(lang.var, X))), \phi
             divide in(\phi, tagged(five, X)) \vee in(\phi, fcup(tagged(six, ftimes(X, X)), tagged(seven, ftimes(lang.var, X))))
               case in(\phi, tagged(five, X)) {
                 apply invoke rightward tagged.existence for five, X, \phi
-                pad \exists \psi (in(\psi, X) \wedge equal(\phi, op(five, \psi))) conclude in(\phi, X) \vee \exists \psi (in(\psi, X) \wedge equal(\phi, op(five, \psi))) \vee \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, op(six, op(\psi, \chi)))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, op(seven, op(x, \psi))))
+                fold for form_neg conclude \exists \psi (in(\psi, X) \wedge equal(\phi, form_neg(\psi)))
+                pad \exists \psi (in(\psi, X) \wedge equal(\phi, form_neg(\psi))) conclude in(\phi, X) \vee \exists \psi (in(\psi, X) \wedge equal(\phi, form_neg(\psi))) \vee \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, form_and(\psi, \chi))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, form_exists(x, \psi)))
               }
               case in(\phi, fcup(tagged(six, ftimes(X, X)), tagged(seven, ftimes(lang.var, X)))) {
                 apply invoke rightward fcup_characterization for tagged(six, ftimes(X, X)), tagged(seven, ftimes(lang.var, X)), \phi
@@ -190,9 +209,10 @@ theorem formulastep_exists \forall lang: Lang \forall X \exists Y (lang.formulas
                       some \psi, \chi such \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(u, op(\psi, \chi))) {
                         split in(\psi, X) \wedge in(\chi, X) \wedge equal(u, op(\psi, \chi))
                         substitute equal(\phi, op(six, u)) for u: op(\psi, \chi)
-                        connect in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, op(six, op(\psi, \chi)))
-                        lift for \psi, \chi conclude \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, op(six, op(\psi, \chi))))
-                        pad \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, op(six, op(\psi, \chi)))) conclude in(\phi, X) \vee \exists \psi (in(\psi, X) \wedge equal(\phi, op(five, \psi))) \vee \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, op(six, op(\psi, \chi)))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, op(seven, op(x, \psi))))
+                        fold for form_and conclude equal(\phi, form_and(\psi, \chi))
+                        connect in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, form_and(\psi, \chi))
+                        lift for \psi, \chi conclude \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, form_and(\psi, \chi)))
+                        pad \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, form_and(\psi, \chi))) conclude in(\phi, X) \vee \exists \psi (in(\psi, X) \wedge equal(\phi, form_neg(\psi))) \vee \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, form_and(\psi, \chi))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, form_exists(x, \psi)))
                       }
                     }
                   }
@@ -204,34 +224,37 @@ theorem formulastep_exists \forall lang: Lang \forall X \exists Y (lang.formulas
                       some x, \psi such \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, X) \wedge equal(u, op(x, \psi))) {
                         split in(x, lang.var) \wedge in(\psi, X) \wedge equal(u, op(x, \psi))
                         substitute equal(\phi, op(seven, u)) for u: op(x, \psi)
-                        connect in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, op(seven, op(x, \psi)))
-                        lift for x, \psi conclude \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, op(seven, op(x, \psi))))
-                        pad \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, op(seven, op(x, \psi)))) conclude in(\phi, X) \vee \exists \psi (in(\psi, X) \wedge equal(\phi, op(five, \psi))) \vee \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, op(six, op(\psi, \chi)))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, op(seven, op(x, \psi))))
+                        fold for form_exists conclude equal(\phi, form_exists(x, \psi))
+                        connect in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, form_exists(x, \psi))
+                        lift for x, \psi conclude \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, form_exists(x, \psi)))
+                        pad \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, form_exists(x, \psi))) conclude in(\phi, X) \vee \exists \psi (in(\psi, X) \wedge equal(\phi, form_neg(\psi))) \vee \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, form_and(\psi, \chi))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, form_exists(x, \psi)))
                       }
                     }
                   }
               }
           }
       }
-      assume in(\phi, X) \vee \exists \psi (in(\psi, X) \wedge equal(\phi, op(five, \psi))) \vee \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, op(six, op(\psi, \chi)))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, op(seven, op(x, \psi)))) {
-        divide in(\phi, X) \vee \exists \psi (in(\psi, X) \wedge equal(\phi, op(five, \psi))) \vee \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, op(six, op(\psi, \chi)))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, op(seven, op(x, \psi))))
+      assume in(\phi, X) \vee \exists \psi (in(\psi, X) \wedge equal(\phi, form_neg(\psi))) \vee \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, form_and(\psi, \chi))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, form_exists(x, \psi))) {
+        divide in(\phi, X) \vee \exists \psi (in(\psi, X) \wedge equal(\phi, form_neg(\psi))) \vee \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, form_and(\psi, \chi))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, form_exists(x, \psi)))
           case in(\phi, X) {
             pad in(\phi, X) conclude in(\phi, X) \vee in(\phi, fcup(tagged(five, X), fcup(tagged(six, ftimes(X, X)), tagged(seven, ftimes(lang.var, X)))))
             apply invoke leftward fcup_characterization for X, fcup(tagged(five, X), fcup(tagged(six, ftimes(X, X)), tagged(seven, ftimes(lang.var, X)))), \phi
           }
-          case \exists \psi (in(\psi, X) \wedge equal(\phi, op(five, \psi))) {
+          case \exists \psi (in(\psi, X) \wedge equal(\phi, form_neg(\psi))) {
+            expand \exists \psi (in(\psi, X) \wedge equal(\phi, form_neg(\psi))) for form_neg
             apply invoke leftward tagged.existence for five, X, \phi
             pad in(\phi, tagged(five, X)) conclude in(\phi, tagged(five, X)) \vee in(\phi, fcup(tagged(six, ftimes(X, X)), tagged(seven, ftimes(lang.var, X))))
             apply invoke leftward fcup_characterization for tagged(five, X), fcup(tagged(six, ftimes(X, X)), tagged(seven, ftimes(lang.var, X))), \phi
             pad in(\phi, fcup(tagged(five, X), fcup(tagged(six, ftimes(X, X)), tagged(seven, ftimes(lang.var, X))))) conclude in(\phi, X) \vee in(\phi, fcup(tagged(five, X), fcup(tagged(six, ftimes(X, X)), tagged(seven, ftimes(lang.var, X)))))
             apply invoke leftward fcup_characterization for X, fcup(tagged(five, X), fcup(tagged(six, ftimes(X, X)), tagged(seven, ftimes(lang.var, X)))), \phi
           }
-          case \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, op(six, op(\psi, \chi)))) {
-            some \psi, \chi such \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, op(six, op(\psi, \chi)))) {
-              split in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, op(six, op(\psi, \chi)))
+          case \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, form_and(\psi, \chi))) {
+            some \psi, \chi such \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, form_and(\psi, \chi))) {
+              split in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, form_and(\psi, \chi))
               connect in(\psi, X) \wedge in(\chi, X) \wedge equal(op(\psi, \chi), op(\psi, \chi))
               lift for \psi, \chi conclude \exists \psi1 \exists \chi1 (in(\psi1, X) \wedge in(\chi1, X) \wedge equal(op(\psi, \chi), op(\psi1, \chi1)))
               apply invoke leftward ftimes_characterization for X, X, op(\psi, \chi)
+              expand equal(\phi, form_and(\psi, \chi)) for form_and
               connect in(op(\psi, \chi), ftimes(X, X)) \wedge equal(\phi, op(six, op(\psi, \chi)))
               lift for op(\psi, \chi) conclude \exists u (in(u, ftimes(X, X)) \wedge equal(\phi, op(six, u)))
               apply invoke leftward tagged.existence for six, ftimes(X, X), \phi
@@ -243,12 +266,13 @@ theorem formulastep_exists \forall lang: Lang \forall X \exists Y (lang.formulas
               apply invoke leftward fcup_characterization for X, fcup(tagged(five, X), fcup(tagged(six, ftimes(X, X)), tagged(seven, ftimes(lang.var, X)))), \phi
             }
           }
-          case \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, op(seven, op(x, \psi)))) {
-            some x, \psi such \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, op(seven, op(x, \psi)))) {
-              split in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, op(seven, op(x, \psi)))
+          case \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, form_exists(x, \psi))) {
+            some x, \psi such \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, form_exists(x, \psi))) {
+              split in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, form_exists(x, \psi))
               connect in(x, lang.var) \wedge in(\psi, X) \wedge equal(op(x, \psi), op(x, \psi))
               lift for x, \psi conclude \exists x' \exists \psi1 (in(x', lang.var) \wedge in(\psi1, X) \wedge equal(op(x, \psi), op(x', \psi1)))
               apply invoke leftward ftimes_characterization for lang.var, X, op(x, \psi)
+              expand equal(\phi, form_exists(x, \psi)) for form_exists
               connect in(op(x, \psi), ftimes(lang.var, X)) \wedge equal(\phi, op(seven, op(x, \psi)))
               lift for op(x, \psi) conclude \exists u (in(u, ftimes(lang.var, X)) \wedge equal(\phi, op(seven, u)))
               apply invoke leftward tagged.existence for seven, ftimes(lang.var, X), \phi
@@ -261,7 +285,7 @@ theorem formulastep_exists \forall lang: Lang \forall X \exists Y (lang.formulas
             }
           }
       }
-      connect in(\phi, fcup(X, fcup(tagged(five, X), fcup(tagged(six, ftimes(X, X)), tagged(seven, ftimes(lang.var, X)))))) \leftrightarrow in(\phi, X) \vee \exists \psi (in(\psi, X) \wedge equal(\phi, op(five, \psi))) \vee \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, op(six, op(\psi, \chi)))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, op(seven, op(x, \psi))))
+      connect in(\phi, fcup(X, fcup(tagged(five, X), fcup(tagged(six, ftimes(X, X)), tagged(seven, ftimes(lang.var, X)))))) \leftrightarrow in(\phi, X) \vee \exists \psi (in(\psi, X) \wedge equal(\phi, form_neg(\psi))) \vee \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, form_and(\psi, \chi))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, form_exists(x, \psi)))
     }
     lift for fcup(X, fcup(tagged(five, X), fcup(tagged(six, ftimes(X, X)), tagged(seven, ftimes(lang.var, X))))) conclude \exists Y (lang.formulastep(X, Y))
   }
@@ -344,21 +368,21 @@ theorem piterate_formulastep_subset_formulaclosed \forall lang: Lang \forall G (
             assume in(\phi, X) {
               substitute in(\phi, X) for X: lang.formulabase
               apply invoke rightward lang.formulabase.existence for \phi
-              divide \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, op(three, op(p, s)))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, op(four, op(t, s))))
-                case \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, op(three, op(p, s)))) {
-                  some n, p, s such \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, op(three, op(p, s)))) {
-                    split in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, op(three, op(p, s)))
+              divide \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, form_atom(p, s))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, form_eq(t, s)))
+                case \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, form_atom(p, s))) {
+                  some n, p, s such \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, form_atom(p, s))) {
+                    split in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, form_atom(p, s))
                     connect in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge map(s, n, lang.term) \wedge in(op(p, n), lang.arpred)
-                    apply invoke \forall n \forall p \forall t (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge map(t, n, lang.term) \wedge in(op(p, n), lang.arpred) \to in(op(three, op(p, t)), G)) for n, p, s
-                    substitute in(op(three, op(p, s)), G) for op(three, op(p, s)): \phi
+                    apply invoke \forall n \forall p \forall t (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge map(t, n, lang.term) \wedge in(op(p, n), lang.arpred) \to in(form_atom(p, t), G)) for n, p, s
+                    substitute in(form_atom(p, s), G) for form_atom(p, s): \phi
                   }
                 }
-                case \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, op(four, op(t, s)))) {
-                  some t, s such \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, op(four, op(t, s)))) {
-                    split in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, op(four, op(t, s)))
+                case \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, form_eq(t, s))) {
+                  some t, s such \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, form_eq(t, s))) {
+                    split in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, form_eq(t, s))
                     connect in(t, lang.term) \wedge in(s, lang.term)
-                    apply invoke \forall t \forall s (in(t, lang.term) \wedge in(s, lang.term) \to in(op(four, op(t, s)), G)) for t, s
-                    substitute in(op(four, op(t, s)), G) for op(four, op(t, s)): \phi
+                    apply invoke \forall t \forall s (in(t, lang.term) \wedge in(s, lang.term) \to in(form_eq(t, s), G)) for t, s
+                    substitute in(form_eq(t, s), G) for form_eq(t, s): \phi
                   }
                 }
             }
@@ -379,35 +403,35 @@ theorem piterate_formulastep_subset_formulaclosed \forall lang: Lang \forall G (
                   any \phi {
                     assume in(\phi, Y) {
                       apply invoke rightward lang.formulastep(X, Y) for \phi
-                      divide in(\phi, X) \vee \exists \psi (in(\psi, X) \wedge equal(\phi, op(five, \psi))) \vee \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, op(six, op(\psi, \chi)))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, op(seven, op(x, \psi))))
+                      divide in(\phi, X) \vee \exists \psi (in(\psi, X) \wedge equal(\phi, form_neg(\psi))) \vee \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, form_and(\psi, \chi))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, form_exists(x, \psi)))
                         case in(\phi, X) {
                           apply invoke subset(X, G) for \phi
                         }
-                        case \exists \psi (in(\psi, X) \wedge equal(\phi, op(five, \psi))) {
-                          some \psi such \exists \psi (in(\psi, X) \wedge equal(\phi, op(five, \psi))) {
-                            split in(\psi, X) \wedge equal(\phi, op(five, \psi))
+                        case \exists \psi (in(\psi, X) \wedge equal(\phi, form_neg(\psi))) {
+                          some \psi such \exists \psi (in(\psi, X) \wedge equal(\phi, form_neg(\psi))) {
+                            split in(\psi, X) \wedge equal(\phi, form_neg(\psi))
                             apply invoke subset(X, G) for \psi
-                            apply invoke \forall \phi (in(\phi, G) \to in(op(five, \phi), G)) for \psi
-                            substitute in(op(five, \psi), G) for op(five, \psi): \phi
+                            apply invoke \forall \phi (in(\phi, G) \to in(form_neg(\phi), G)) for \psi
+                            substitute in(form_neg(\psi), G) for form_neg(\psi): \phi
                           }
                         }
-                        case \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, op(six, op(\psi, \chi)))) {
-                          some \psi, \chi such \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, op(six, op(\psi, \chi)))) {
-                            split in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, op(six, op(\psi, \chi)))
+                        case \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, form_and(\psi, \chi))) {
+                          some \psi, \chi such \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, form_and(\psi, \chi))) {
+                            split in(\psi, X) \wedge in(\chi, X) \wedge equal(\phi, form_and(\psi, \chi))
                             apply invoke subset(X, G) for \psi
                             apply invoke subset(X, G) for \chi
                             connect in(\psi, G) \wedge in(\chi, G)
-                            apply invoke \forall \phi \forall \psi (in(\phi, G) \wedge in(\psi, G) \to in(op(six, op(\phi, \psi)), G)) for \psi, \chi
-                            substitute in(op(six, op(\psi, \chi)), G) for op(six, op(\psi, \chi)): \phi
+                            apply invoke \forall \phi \forall \psi (in(\phi, G) \wedge in(\psi, G) \to in(form_and(\phi, \psi), G)) for \psi, \chi
+                            substitute in(form_and(\psi, \chi), G) for form_and(\psi, \chi): \phi
                           }
                         }
-                        case \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, op(seven, op(x, \psi)))) {
-                          some x, \psi such \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, op(seven, op(x, \psi)))) {
-                            split in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, op(seven, op(x, \psi)))
+                        case \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, form_exists(x, \psi))) {
+                          some x, \psi such \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, form_exists(x, \psi))) {
+                            split in(x, lang.var) \wedge in(\psi, X) \wedge equal(\phi, form_exists(x, \psi))
                             apply invoke subset(X, G) for \psi
                             connect in(x, lang.var) \wedge in(\psi, G)
-                            apply invoke \forall x \forall \phi (in(x, lang.var) \wedge in(\phi, G) \to in(op(seven, op(x, \phi)), G)) for x, \psi
-                            substitute in(op(seven, op(x, \psi)), G) for op(seven, op(x, \psi)): \phi
+                            apply invoke \forall x \forall \phi (in(x, lang.var) \wedge in(\phi, G) \to in(form_exists(x, \phi), G)) for x, \psi
+                            substitute in(form_exists(x, \psi), G) for form_exists(x, \psi): \phi
                           }
                         }
                     }
@@ -461,25 +485,25 @@ theorem formulaset_exists \forall lang: Lang \exists F (lang.formulaset(F)) {
       any n, p, s {
         assume in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge map(s, n, lang.term) \wedge in(op(p, n), lang.arpred) {
           split in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge map(s, n, lang.term) \wedge in(op(p, n), lang.arpred)
-          connect in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(op(three, op(p, s)), op(three, op(p, s)))
-          lift for n, p, s conclude \exists n' \exists p' \exists s' (in(n', rem(omega, emptyset)) \wedge in(p', lang.pred) \wedge in(op(p', n'), lang.arpred) \wedge map(s', n', lang.term) \wedge equal(op(three, op(p, s)), op(three, op(p', s'))))
-          pad \exists n' \exists p' \exists s' (in(n', rem(omega, emptyset)) \wedge in(p', lang.pred) \wedge in(op(p', n'), lang.arpred) \wedge map(s', n', lang.term) \wedge equal(op(three, op(p, s)), op(three, op(p', s')))) conclude \exists n' \exists p' \exists s' (in(n', rem(omega, emptyset)) \wedge in(p', lang.pred) \wedge in(op(p', n'), lang.arpred) \wedge map(s', n', lang.term) \wedge equal(op(three, op(p, s)), op(three, op(p', s')))) \vee \exists t \exists s' (in(t, lang.term) \wedge in(s', lang.term) \wedge equal(op(three, op(p, s)), op(four, op(t, s'))))
-          apply invoke leftward lang.formulabase.existence for op(three, op(p, s))
-          connect natural(emptyset) \wedge piterate(lang.formulastep, emptyset, lang.formulabase, lang.formulabase) \wedge in(op(three, op(p, s)), lang.formulabase)
-          lift for emptyset, lang.formulabase conclude \exists m \exists X (natural(m) \wedge piterate(lang.formulastep, m, lang.formulabase, X) \wedge in(op(three, op(p, s)), X))
-          apply invoke leftward \forall \phi (in(\phi, fbigcup(U)) \leftrightarrow \exists m \exists X (natural(m) \wedge piterate(lang.formulastep, m, lang.formulabase, X) \wedge in(\phi, X))) for op(three, op(p, s))
+          connect in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(form_atom(p, s), form_atom(p, s))
+          lift for n, p, s conclude \exists n' \exists p' \exists s' (in(n', rem(omega, emptyset)) \wedge in(p', lang.pred) \wedge in(op(p', n'), lang.arpred) \wedge map(s', n', lang.term) \wedge equal(form_atom(p, s), form_atom(p', s')))
+          pad \exists n' \exists p' \exists s' (in(n', rem(omega, emptyset)) \wedge in(p', lang.pred) \wedge in(op(p', n'), lang.arpred) \wedge map(s', n', lang.term) \wedge equal(form_atom(p, s), form_atom(p', s'))) conclude \exists n' \exists p' \exists s' (in(n', rem(omega, emptyset)) \wedge in(p', lang.pred) \wedge in(op(p', n'), lang.arpred) \wedge map(s', n', lang.term) \wedge equal(form_atom(p, s), form_atom(p', s'))) \vee \exists t \exists s' (in(t, lang.term) \wedge in(s', lang.term) \wedge equal(form_atom(p, s), form_eq(t, s')))
+          apply invoke leftward lang.formulabase.existence for form_atom(p, s)
+          connect natural(emptyset) \wedge piterate(lang.formulastep, emptyset, lang.formulabase, lang.formulabase) \wedge in(form_atom(p, s), lang.formulabase)
+          lift for emptyset, lang.formulabase conclude \exists m \exists X (natural(m) \wedge piterate(lang.formulastep, m, lang.formulabase, X) \wedge in(form_atom(p, s), X))
+          apply invoke leftward \forall \phi (in(\phi, fbigcup(U)) \leftrightarrow \exists m \exists X (natural(m) \wedge piterate(lang.formulastep, m, lang.formulabase, X) \wedge in(\phi, X))) for form_atom(p, s)
         }
       }
       any t, s {
         assume in(t, lang.term) \wedge in(s, lang.term) {
           split in(t, lang.term) \wedge in(s, lang.term)
-          connect in(t, lang.term) \wedge in(s, lang.term) \wedge equal(op(four, op(t, s)), op(four, op(t, s)))
-          lift for t, s conclude \exists t' \exists s' (in(t', lang.term) \wedge in(s', lang.term) \wedge equal(op(four, op(t, s)), op(four, op(t', s'))))
-          pad \exists t' \exists s' (in(t', lang.term) \wedge in(s', lang.term) \wedge equal(op(four, op(t, s)), op(four, op(t', s')))) conclude \exists n \exists p \exists s' (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s', n, lang.term) \wedge equal(op(four, op(t, s)), op(three, op(p, s')))) \vee \exists t' \exists s' (in(t', lang.term) \wedge in(s', lang.term) \wedge equal(op(four, op(t, s)), op(four, op(t', s'))))
-          apply invoke leftward lang.formulabase.existence for op(four, op(t, s))
-          connect natural(emptyset) \wedge piterate(lang.formulastep, emptyset, lang.formulabase, lang.formulabase) \wedge in(op(four, op(t, s)), lang.formulabase)
-          lift for emptyset, lang.formulabase conclude \exists m \exists X (natural(m) \wedge piterate(lang.formulastep, m, lang.formulabase, X) \wedge in(op(four, op(t, s)), X))
-          apply invoke leftward \forall \phi (in(\phi, fbigcup(U)) \leftrightarrow \exists m \exists X (natural(m) \wedge piterate(lang.formulastep, m, lang.formulabase, X) \wedge in(\phi, X))) for op(four, op(t, s))
+          connect in(t, lang.term) \wedge in(s, lang.term) \wedge equal(form_eq(t, s), form_eq(t, s))
+          lift for t, s conclude \exists t' \exists s' (in(t', lang.term) \wedge in(s', lang.term) \wedge equal(form_eq(t, s), form_eq(t', s')))
+          pad \exists t' \exists s' (in(t', lang.term) \wedge in(s', lang.term) \wedge equal(form_eq(t, s), form_eq(t', s'))) conclude \exists n \exists p \exists s' (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s', n, lang.term) \wedge equal(form_eq(t, s), form_atom(p, s'))) \vee \exists t' \exists s' (in(t', lang.term) \wedge in(s', lang.term) \wedge equal(form_eq(t, s), form_eq(t', s')))
+          apply invoke leftward lang.formulabase.existence for form_eq(t, s)
+          connect natural(emptyset) \wedge piterate(lang.formulastep, emptyset, lang.formulabase, lang.formulabase) \wedge in(form_eq(t, s), lang.formulabase)
+          lift for emptyset, lang.formulabase conclude \exists m \exists X (natural(m) \wedge piterate(lang.formulastep, m, lang.formulabase, X) \wedge in(form_eq(t, s), X))
+          apply invoke leftward \forall \phi (in(\phi, fbigcup(U)) \leftrightarrow \exists m \exists X (natural(m) \wedge piterate(lang.formulastep, m, lang.formulabase, X) \wedge in(\phi, X))) for form_eq(t, s)
         }
       }
       any \phi {
@@ -492,13 +516,13 @@ theorem formulaset_exists \forall lang: Lang \exists F (lang.formulaset(F)) {
               connect natural(m) \wedge piterate(lang.formulastep, m, lang.formulabase, X) \wedge lang.formulastep(X, Y)
               apply invoke piterate_induction_step for lang.formulastep, m, lang.formulabase, X, Y
               apply invoke suc_of_natural_is_natural for m
-              connect in(\phi, X) \wedge equal(op(five, \phi), op(five, \phi))
-              lift for \phi conclude \exists \psi (in(\psi, X) \wedge equal(op(five, \phi), op(five, \psi)))
-              pad \exists \psi (in(\psi, X) \wedge equal(op(five, \phi), op(five, \psi))) conclude in(op(five, \phi), X) \vee \exists \psi (in(\psi, X) \wedge equal(op(five, \phi), op(five, \psi))) \vee \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(op(five, \phi), op(six, op(\psi, \chi)))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, X) \wedge equal(op(five, \phi), op(seven, op(x, \psi))))
-              apply invoke leftward lang.formulastep(X, Y) for op(five, \phi)
-              connect natural(suc(m)) \wedge piterate(lang.formulastep, suc(m), lang.formulabase, Y) \wedge in(op(five, \phi), Y)
-              lift for suc(m), Y conclude \exists m \exists X (natural(m) \wedge piterate(lang.formulastep, m, lang.formulabase, X) \wedge in(op(five, \phi), X))
-              apply invoke leftward \forall \phi (in(\phi, fbigcup(U)) \leftrightarrow \exists m \exists X (natural(m) \wedge piterate(lang.formulastep, m, lang.formulabase, X) \wedge in(\phi, X))) for op(five, \phi)
+              connect in(\phi, X) \wedge equal(form_neg(\phi), form_neg(\phi))
+              lift for \phi conclude \exists \psi (in(\psi, X) \wedge equal(form_neg(\phi), form_neg(\psi)))
+              pad \exists \psi (in(\psi, X) \wedge equal(form_neg(\phi), form_neg(\psi))) conclude in(form_neg(\phi), X) \vee \exists \psi (in(\psi, X) \wedge equal(form_neg(\phi), form_neg(\psi))) \vee \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(form_neg(\phi), form_and(\psi, \chi))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, X) \wedge equal(form_neg(\phi), form_exists(x, \psi)))
+              apply invoke leftward lang.formulastep(X, Y) for form_neg(\phi)
+              connect natural(suc(m)) \wedge piterate(lang.formulastep, suc(m), lang.formulabase, Y) \wedge in(form_neg(\phi), Y)
+              lift for suc(m), Y conclude \exists m \exists X (natural(m) \wedge piterate(lang.formulastep, m, lang.formulabase, X) \wedge in(form_neg(\phi), X))
+              apply invoke leftward \forall \phi (in(\phi, fbigcup(U)) \leftrightarrow \exists m \exists X (natural(m) \wedge piterate(lang.formulastep, m, lang.formulabase, X) \wedge in(\phi, X))) for form_neg(\phi)
             }
           }
         }
@@ -525,13 +549,13 @@ theorem formulaset_exists \forall lang: Lang \exists F (lang.formulaset(F)) {
                     connect natural(m2) \wedge piterate(lang.formulastep, m2, lang.formulabase, X2) \wedge lang.formulastep(X2, Y)
                     apply invoke piterate_induction_step for lang.formulastep, m2, lang.formulabase, X2, Y
                     apply invoke suc_of_natural_is_natural for m2
-                    connect in(\phi, X2) \wedge in(\psi, X2) \wedge equal(op(six, op(\phi, \psi)), op(six, op(\phi, \psi)))
-                    lift for \phi, \psi conclude \exists \phi1 \exists \psi1 (in(\phi1, X2) \wedge in(\psi1, X2) \wedge equal(op(six, op(\phi, \psi)), op(six, op(\phi1, \psi1))))
-                    pad \exists \phi1 \exists \psi1 (in(\phi1, X2) \wedge in(\psi1, X2) \wedge equal(op(six, op(\phi, \psi)), op(six, op(\phi1, \psi1)))) conclude in(op(six, op(\phi, \psi)), X2) \vee \exists \chi (in(\chi, X2) \wedge equal(op(six, op(\phi, \psi)), op(five, \chi))) \vee \exists \phi1 \exists \psi1 (in(\phi1, X2) \wedge in(\psi1, X2) \wedge equal(op(six, op(\phi, \psi)), op(six, op(\phi1, \psi1)))) \vee \exists x \exists \chi (in(x, lang.var) \wedge in(\chi, X2) \wedge equal(op(six, op(\phi, \psi)), op(seven, op(x, \chi))))
-                    apply invoke leftward lang.formulastep(X2, Y) for op(six, op(\phi, \psi))
-                    connect natural(suc(m2)) \wedge piterate(lang.formulastep, suc(m2), lang.formulabase, Y) \wedge in(op(six, op(\phi, \psi)), Y)
-                    lift for suc(m2), Y conclude \exists m \exists X (natural(m) \wedge piterate(lang.formulastep, m, lang.formulabase, X) \wedge in(op(six, op(\phi, \psi)), X))
-                    apply invoke leftward \forall \phi (in(\phi, fbigcup(U)) \leftrightarrow \exists m \exists X (natural(m) \wedge piterate(lang.formulastep, m, lang.formulabase, X) \wedge in(\phi, X))) for op(six, op(\phi, \psi))
+                    connect in(\phi, X2) \wedge in(\psi, X2) \wedge equal(form_and(\phi, \psi), form_and(\phi, \psi))
+                    lift for \phi, \psi conclude \exists \phi1 \exists \psi1 (in(\phi1, X2) \wedge in(\psi1, X2) \wedge equal(form_and(\phi, \psi), form_and(\phi1, \psi1)))
+                    pad \exists \phi1 \exists \psi1 (in(\phi1, X2) \wedge in(\psi1, X2) \wedge equal(form_and(\phi, \psi), form_and(\phi1, \psi1))) conclude in(form_and(\phi, \psi), X2) \vee \exists \chi (in(\chi, X2) \wedge equal(form_and(\phi, \psi), form_neg(\chi))) \vee \exists \phi1 \exists \psi1 (in(\phi1, X2) \wedge in(\psi1, X2) \wedge equal(form_and(\phi, \psi), form_and(\phi1, \psi1))) \vee \exists x \exists \chi (in(x, lang.var) \wedge in(\chi, X2) \wedge equal(form_and(\phi, \psi), form_exists(x, \chi)))
+                    apply invoke leftward lang.formulastep(X2, Y) for form_and(\phi, \psi)
+                    connect natural(suc(m2)) \wedge piterate(lang.formulastep, suc(m2), lang.formulabase, Y) \wedge in(form_and(\phi, \psi), Y)
+                    lift for suc(m2), Y conclude \exists m \exists X (natural(m) \wedge piterate(lang.formulastep, m, lang.formulabase, X) \wedge in(form_and(\phi, \psi), X))
+                    apply invoke leftward \forall \phi (in(\phi, fbigcup(U)) \leftrightarrow \exists m \exists X (natural(m) \wedge piterate(lang.formulastep, m, lang.formulabase, X) \wedge in(\phi, X))) for form_and(\phi, \psi)
                   }
                 }
                 case equal(m1, m2) {
@@ -544,13 +568,13 @@ theorem formulaset_exists \forall lang: Lang \exists F (lang.formulaset(F)) {
                     connect natural(m2) \wedge piterate(lang.formulastep, m2, lang.formulabase, X2) \wedge lang.formulastep(X2, Y)
                     apply invoke piterate_induction_step for lang.formulastep, m2, lang.formulabase, X2, Y
                     apply invoke suc_of_natural_is_natural for m2
-                    connect in(\phi, X2) \wedge in(\psi, X2) \wedge equal(op(six, op(\phi, \psi)), op(six, op(\phi, \psi)))
-                    lift for \phi, \psi conclude \exists \phi1 \exists \psi1 (in(\phi1, X2) \wedge in(\psi1, X2) \wedge equal(op(six, op(\phi, \psi)), op(six, op(\phi1, \psi1))))
-                    pad \exists \phi1 \exists \psi1 (in(\phi1, X2) \wedge in(\psi1, X2) \wedge equal(op(six, op(\phi, \psi)), op(six, op(\phi1, \psi1)))) conclude in(op(six, op(\phi, \psi)), X2) \vee \exists \chi (in(\chi, X2) \wedge equal(op(six, op(\phi, \psi)), op(five, \chi))) \vee \exists \phi1 \exists \psi1 (in(\phi1, X2) \wedge in(\psi1, X2) \wedge equal(op(six, op(\phi, \psi)), op(six, op(\phi1, \psi1)))) \vee \exists x \exists \chi (in(x, lang.var) \wedge in(\chi, X2) \wedge equal(op(six, op(\phi, \psi)), op(seven, op(x, \chi))))
-                    apply invoke leftward lang.formulastep(X2, Y) for op(six, op(\phi, \psi))
-                    connect natural(suc(m2)) \wedge piterate(lang.formulastep, suc(m2), lang.formulabase, Y) \wedge in(op(six, op(\phi, \psi)), Y)
-                    lift for suc(m2), Y conclude \exists m \exists X (natural(m) \wedge piterate(lang.formulastep, m, lang.formulabase, X) \wedge in(op(six, op(\phi, \psi)), X))
-                    apply invoke leftward \forall \phi (in(\phi, fbigcup(U)) \leftrightarrow \exists m \exists X (natural(m) \wedge piterate(lang.formulastep, m, lang.formulabase, X) \wedge in(\phi, X))) for op(six, op(\phi, \psi))
+                    connect in(\phi, X2) \wedge in(\psi, X2) \wedge equal(form_and(\phi, \psi), form_and(\phi, \psi))
+                    lift for \phi, \psi conclude \exists \phi1 \exists \psi1 (in(\phi1, X2) \wedge in(\psi1, X2) \wedge equal(form_and(\phi, \psi), form_and(\phi1, \psi1)))
+                    pad \exists \phi1 \exists \psi1 (in(\phi1, X2) \wedge in(\psi1, X2) \wedge equal(form_and(\phi, \psi), form_and(\phi1, \psi1))) conclude in(form_and(\phi, \psi), X2) \vee \exists \chi (in(\chi, X2) \wedge equal(form_and(\phi, \psi), form_neg(\chi))) \vee \exists \phi1 \exists \psi1 (in(\phi1, X2) \wedge in(\psi1, X2) \wedge equal(form_and(\phi, \psi), form_and(\phi1, \psi1))) \vee \exists x \exists \chi (in(x, lang.var) \wedge in(\chi, X2) \wedge equal(form_and(\phi, \psi), form_exists(x, \chi)))
+                    apply invoke leftward lang.formulastep(X2, Y) for form_and(\phi, \psi)
+                    connect natural(suc(m2)) \wedge piterate(lang.formulastep, suc(m2), lang.formulabase, Y) \wedge in(form_and(\phi, \psi), Y)
+                    lift for suc(m2), Y conclude \exists m \exists X (natural(m) \wedge piterate(lang.formulastep, m, lang.formulabase, X) \wedge in(form_and(\phi, \psi), X))
+                    apply invoke leftward \forall \phi (in(\phi, fbigcup(U)) \leftrightarrow \exists m \exists X (natural(m) \wedge piterate(lang.formulastep, m, lang.formulabase, X) \wedge in(\phi, X))) for form_and(\phi, \psi)
                   }
                 }
                 case in(m2, m1) {
@@ -563,13 +587,13 @@ theorem formulaset_exists \forall lang: Lang \exists F (lang.formulaset(F)) {
                     connect natural(m1) \wedge piterate(lang.formulastep, m1, lang.formulabase, X1) \wedge lang.formulastep(X1, Y)
                     apply invoke piterate_induction_step for lang.formulastep, m1, lang.formulabase, X1, Y
                     apply invoke suc_of_natural_is_natural for m1
-                    connect in(\phi, X1) \wedge in(\psi, X1) \wedge equal(op(six, op(\phi, \psi)), op(six, op(\phi, \psi)))
-                    lift for \phi, \psi conclude \exists \phi1 \exists \psi1 (in(\phi1, X1) \wedge in(\psi1, X1) \wedge equal(op(six, op(\phi, \psi)), op(six, op(\phi1, \psi1))))
-                    pad \exists \phi1 \exists \psi1 (in(\phi1, X1) \wedge in(\psi1, X1) \wedge equal(op(six, op(\phi, \psi)), op(six, op(\phi1, \psi1)))) conclude in(op(six, op(\phi, \psi)), X1) \vee \exists \chi (in(\chi, X1) \wedge equal(op(six, op(\phi, \psi)), op(five, \chi))) \vee \exists \phi1 \exists \psi1 (in(\phi1, X1) \wedge in(\psi1, X1) \wedge equal(op(six, op(\phi, \psi)), op(six, op(\phi1, \psi1)))) \vee \exists x \exists \chi (in(x, lang.var) \wedge in(\chi, X1) \wedge equal(op(six, op(\phi, \psi)), op(seven, op(x, \chi))))
-                    apply invoke leftward lang.formulastep(X1, Y) for op(six, op(\phi, \psi))
-                    connect natural(suc(m1)) \wedge piterate(lang.formulastep, suc(m1), lang.formulabase, Y) \wedge in(op(six, op(\phi, \psi)), Y)
-                    lift for suc(m1), Y conclude \exists m \exists X (natural(m) \wedge piterate(lang.formulastep, m, lang.formulabase, X) \wedge in(op(six, op(\phi, \psi)), X))
-                    apply invoke leftward \forall \phi (in(\phi, fbigcup(U)) \leftrightarrow \exists m \exists X (natural(m) \wedge piterate(lang.formulastep, m, lang.formulabase, X) \wedge in(\phi, X))) for op(six, op(\phi, \psi))
+                    connect in(\phi, X1) \wedge in(\psi, X1) \wedge equal(form_and(\phi, \psi), form_and(\phi, \psi))
+                    lift for \phi, \psi conclude \exists \phi1 \exists \psi1 (in(\phi1, X1) \wedge in(\psi1, X1) \wedge equal(form_and(\phi, \psi), form_and(\phi1, \psi1)))
+                    pad \exists \phi1 \exists \psi1 (in(\phi1, X1) \wedge in(\psi1, X1) \wedge equal(form_and(\phi, \psi), form_and(\phi1, \psi1))) conclude in(form_and(\phi, \psi), X1) \vee \exists \chi (in(\chi, X1) \wedge equal(form_and(\phi, \psi), form_neg(\chi))) \vee \exists \phi1 \exists \psi1 (in(\phi1, X1) \wedge in(\psi1, X1) \wedge equal(form_and(\phi, \psi), form_and(\phi1, \psi1))) \vee \exists x \exists \chi (in(x, lang.var) \wedge in(\chi, X1) \wedge equal(form_and(\phi, \psi), form_exists(x, \chi)))
+                    apply invoke leftward lang.formulastep(X1, Y) for form_and(\phi, \psi)
+                    connect natural(suc(m1)) \wedge piterate(lang.formulastep, suc(m1), lang.formulabase, Y) \wedge in(form_and(\phi, \psi), Y)
+                    lift for suc(m1), Y conclude \exists m \exists X (natural(m) \wedge piterate(lang.formulastep, m, lang.formulabase, X) \wedge in(form_and(\phi, \psi), X))
+                    apply invoke leftward \forall \phi (in(\phi, fbigcup(U)) \leftrightarrow \exists m \exists X (natural(m) \wedge piterate(lang.formulastep, m, lang.formulabase, X) \wedge in(\phi, X))) for form_and(\phi, \psi)
                   }
                 }
             }
@@ -587,13 +611,13 @@ theorem formulaset_exists \forall lang: Lang \exists F (lang.formulaset(F)) {
               connect natural(m) \wedge piterate(lang.formulastep, m, lang.formulabase, X) \wedge lang.formulastep(X, Y)
               apply invoke piterate_induction_step for lang.formulastep, m, lang.formulabase, X, Y
               apply invoke suc_of_natural_is_natural for m
-              connect in(x, lang.var) \wedge in(\phi, X) \wedge equal(op(seven, op(x, \phi)), op(seven, op(x, \phi)))
-              lift for x, \phi conclude \exists x' \exists \psi (in(x', lang.var) \wedge in(\psi, X) \wedge equal(op(seven, op(x, \phi)), op(seven, op(x', \psi))))
-              pad \exists x' \exists \psi (in(x', lang.var) \wedge in(\psi, X) \wedge equal(op(seven, op(x, \phi)), op(seven, op(x', \psi)))) conclude in(op(seven, op(x, \phi)), X) \vee \exists \psi (in(\psi, X) \wedge equal(op(seven, op(x, \phi)), op(five, \psi))) \vee \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(op(seven, op(x, \phi)), op(six, op(\psi, \chi)))) \vee \exists x' \exists \psi (in(x', lang.var) \wedge in(\psi, X) \wedge equal(op(seven, op(x, \phi)), op(seven, op(x', \psi))))
-              apply invoke leftward lang.formulastep(X, Y) for op(seven, op(x, \phi))
-              connect natural(suc(m)) \wedge piterate(lang.formulastep, suc(m), lang.formulabase, Y) \wedge in(op(seven, op(x, \phi)), Y)
-              lift for suc(m), Y conclude \exists m \exists X (natural(m) \wedge piterate(lang.formulastep, m, lang.formulabase, X) \wedge in(op(seven, op(x, \phi)), X))
-              apply invoke leftward \forall \phi (in(\phi, fbigcup(U)) \leftrightarrow \exists m \exists X (natural(m) \wedge piterate(lang.formulastep, m, lang.formulabase, X) \wedge in(\phi, X))) for op(seven, op(x, \phi))
+              connect in(x, lang.var) \wedge in(\phi, X) \wedge equal(form_exists(x, \phi), form_exists(x, \phi))
+              lift for x, \phi conclude \exists x' \exists \psi (in(x', lang.var) \wedge in(\psi, X) \wedge equal(form_exists(x, \phi), form_exists(x', \psi)))
+              pad \exists x' \exists \psi (in(x', lang.var) \wedge in(\psi, X) \wedge equal(form_exists(x, \phi), form_exists(x', \psi))) conclude in(form_exists(x, \phi), X) \vee \exists \psi (in(\psi, X) \wedge equal(form_exists(x, \phi), form_neg(\psi))) \vee \exists \psi \exists \chi (in(\psi, X) \wedge in(\chi, X) \wedge equal(form_exists(x, \phi), form_and(\psi, \chi))) \vee \exists x' \exists \psi (in(x', lang.var) \wedge in(\psi, X) \wedge equal(form_exists(x, \phi), form_exists(x', \psi)))
+              apply invoke leftward lang.formulastep(X, Y) for form_exists(x, \phi)
+              connect natural(suc(m)) \wedge piterate(lang.formulastep, suc(m), lang.formulabase, Y) \wedge in(form_exists(x, \phi), Y)
+              lift for suc(m), Y conclude \exists m \exists X (natural(m) \wedge piterate(lang.formulastep, m, lang.formulabase, X) \wedge in(form_exists(x, \phi), X))
+              apply invoke leftward \forall \phi (in(\phi, fbigcup(U)) \leftrightarrow \exists m \exists X (natural(m) \wedge piterate(lang.formulastep, m, lang.formulabase, X) \wedge in(\phi, X))) for form_exists(x, \phi)
             }
           }
         }
@@ -654,10 +678,12 @@ theorem formulaset_exists_uniquely \forall lang: Lang \exists! F (lang.formulase
 
 struct Lang constant formula by formulaset_exists_uniquely
 
-theorem formula_atom_neq_eq \forall p \forall s \forall t1 \forall t2 (neq(op(three, op(p, s)), op(four, op(t1, t2)))) {
+theorem formula_atom_neq_eq \forall p \forall s \forall t1 \forall t2 (neq(form_atom(p, s), form_eq(t1, t2))) {
   any p, s, t1, t2 {
     assert three_neq_four
-    deny equal(op(three, op(p, s)), op(four, op(t1, t2))) {
+    deny equal(form_atom(p, s), form_eq(t1, t2)) {
+      expand equal(form_atom(p, s), form_eq(t1, t2)) for form_atom
+      expand equal(op(three, op(p, s)), form_eq(t1, t2)) for form_eq
       apply invoke op_characterization for three, op(p, s), four, op(t1, t2)
       split 1 equal(three, four) \wedge equal(op(p, s), op(t1, t2))
       contradict equal(three, four)
@@ -665,10 +691,12 @@ theorem formula_atom_neq_eq \forall p \forall s \forall t1 \forall t2 (neq(op(th
   }
 }
 
-theorem formula_atom_neq_neg \forall p \forall s \forall \phi (neq(op(three, op(p, s)), op(five, \phi))) {
+theorem formula_atom_neq_neg \forall p \forall s \forall \phi (neq(form_atom(p, s), form_neg(\phi))) {
   any p, s, \phi {
     assert three_neq_five
-    deny equal(op(three, op(p, s)), op(five, \phi)) {
+    deny equal(form_atom(p, s), form_neg(\phi)) {
+      expand equal(form_atom(p, s), form_neg(\phi)) for form_atom
+      expand equal(op(three, op(p, s)), form_neg(\phi)) for form_neg
       apply invoke op_characterization for three, op(p, s), five, \phi
       split 1 equal(three, five) \wedge equal(op(p, s), \phi)
       contradict equal(three, five)
@@ -676,10 +704,12 @@ theorem formula_atom_neq_neg \forall p \forall s \forall \phi (neq(op(three, op(
   }
 }
 
-theorem formula_atom_neq_and \forall p \forall s \forall \phi \forall \psi (neq(op(three, op(p, s)), op(six, op(\phi, \psi)))) {
+theorem formula_atom_neq_and \forall p \forall s \forall \phi \forall \psi (neq(form_atom(p, s), form_and(\phi, \psi))) {
   any p, s, \phi, \psi {
     assert three_neq_six
-    deny equal(op(three, op(p, s)), op(six, op(\phi, \psi))) {
+    deny equal(form_atom(p, s), form_and(\phi, \psi)) {
+      expand equal(form_atom(p, s), form_and(\phi, \psi)) for form_atom
+      expand equal(op(three, op(p, s)), form_and(\phi, \psi)) for form_and
       apply invoke op_characterization for three, op(p, s), six, op(\phi, \psi)
       split 1 equal(three, six) \wedge equal(op(p, s), op(\phi, \psi))
       contradict equal(three, six)
@@ -687,10 +717,12 @@ theorem formula_atom_neq_and \forall p \forall s \forall \phi \forall \psi (neq(
   }
 }
 
-theorem formula_atom_neq_exists \forall p \forall s \forall x \forall \phi (neq(op(three, op(p, s)), op(seven, op(x, \phi)))) {
+theorem formula_atom_neq_exists \forall p \forall s \forall x \forall \phi (neq(form_atom(p, s), form_exists(x, \phi))) {
   any p, s, x, \phi {
     assert three_neq_seven
-    deny equal(op(three, op(p, s)), op(seven, op(x, \phi))) {
+    deny equal(form_atom(p, s), form_exists(x, \phi)) {
+      expand equal(form_atom(p, s), form_exists(x, \phi)) for form_atom
+      expand equal(op(three, op(p, s)), form_exists(x, \phi)) for form_exists
       apply invoke op_characterization for three, op(p, s), seven, op(x, \phi)
       split 1 equal(three, seven) \wedge equal(op(p, s), op(x, \phi))
       contradict equal(three, seven)
@@ -698,10 +730,12 @@ theorem formula_atom_neq_exists \forall p \forall s \forall x \forall \phi (neq(
   }
 }
 
-theorem formula_eq_neq_neg \forall t1 \forall t2 \forall \phi (neq(op(four, op(t1, t2)), op(five, \phi))) {
+theorem formula_eq_neq_neg \forall t1 \forall t2 \forall \phi (neq(form_eq(t1, t2), form_neg(\phi))) {
   any t1, t2, \phi {
     assert four_neq_five
-    deny equal(op(four, op(t1, t2)), op(five, \phi)) {
+    deny equal(form_eq(t1, t2), form_neg(\phi)) {
+      expand equal(form_eq(t1, t2), form_neg(\phi)) for form_eq
+      expand equal(op(four, op(t1, t2)), form_neg(\phi)) for form_neg
       apply invoke op_characterization for four, op(t1, t2), five, \phi
       split 1 equal(four, five) \wedge equal(op(t1, t2), \phi)
       contradict equal(four, five)
@@ -709,10 +743,12 @@ theorem formula_eq_neq_neg \forall t1 \forall t2 \forall \phi (neq(op(four, op(t
   }
 }
 
-theorem formula_eq_neq_and \forall t1 \forall t2 \forall \phi \forall \psi (neq(op(four, op(t1, t2)), op(six, op(\phi, \psi)))) {
+theorem formula_eq_neq_and \forall t1 \forall t2 \forall \phi \forall \psi (neq(form_eq(t1, t2), form_and(\phi, \psi))) {
   any t1, t2, \phi, \psi {
     assert four_neq_six
-    deny equal(op(four, op(t1, t2)), op(six, op(\phi, \psi))) {
+    deny equal(form_eq(t1, t2), form_and(\phi, \psi)) {
+      expand equal(form_eq(t1, t2), form_and(\phi, \psi)) for form_eq
+      expand equal(op(four, op(t1, t2)), form_and(\phi, \psi)) for form_and
       apply invoke op_characterization for four, op(t1, t2), six, op(\phi, \psi)
       split 1 equal(four, six) \wedge equal(op(t1, t2), op(\phi, \psi))
       contradict equal(four, six)
@@ -720,10 +756,12 @@ theorem formula_eq_neq_and \forall t1 \forall t2 \forall \phi \forall \psi (neq(
   }
 }
 
-theorem formula_eq_neq_exists \forall t1 \forall t2 \forall x \forall \phi (neq(op(four, op(t1, t2)), op(seven, op(x, \phi)))) {
+theorem formula_eq_neq_exists \forall t1 \forall t2 \forall x \forall \phi (neq(form_eq(t1, t2), form_exists(x, \phi))) {
   any t1, t2, x, \phi {
     assert four_neq_seven
-    deny equal(op(four, op(t1, t2)), op(seven, op(x, \phi))) {
+    deny equal(form_eq(t1, t2), form_exists(x, \phi)) {
+      expand equal(form_eq(t1, t2), form_exists(x, \phi)) for form_eq
+      expand equal(op(four, op(t1, t2)), form_exists(x, \phi)) for form_exists
       apply invoke op_characterization for four, op(t1, t2), seven, op(x, \phi)
       split 1 equal(four, seven) \wedge equal(op(t1, t2), op(x, \phi))
       contradict equal(four, seven)
@@ -731,10 +769,12 @@ theorem formula_eq_neq_exists \forall t1 \forall t2 \forall x \forall \phi (neq(
   }
 }
 
-theorem formula_neg_neq_and \forall \phi \forall \psi \forall \chi (neq(op(five, \phi), op(six, op(\psi, \chi)))) {
+theorem formula_neg_neq_and \forall \phi \forall \psi \forall \chi (neq(form_neg(\phi), form_and(\psi, \chi))) {
   any \phi, \psi, \chi {
     assert five_neq_six
-    deny equal(op(five, \phi), op(six, op(\psi, \chi))) {
+    deny equal(form_neg(\phi), form_and(\psi, \chi)) {
+      expand equal(form_neg(\phi), form_and(\psi, \chi)) for form_neg
+      expand equal(op(five, \phi), form_and(\psi, \chi)) for form_and
       apply invoke op_characterization for five, \phi, six, op(\psi, \chi)
       split 1 equal(five, six) \wedge equal(\phi, op(\psi, \chi))
       contradict equal(five, six)
@@ -742,10 +782,12 @@ theorem formula_neg_neq_and \forall \phi \forall \psi \forall \chi (neq(op(five,
   }
 }
 
-theorem formula_neg_neq_exists \forall \phi \forall x \forall \psi (neq(op(five, \phi), op(seven, op(x, \psi)))) {
+theorem formula_neg_neq_exists \forall \phi \forall x \forall \psi (neq(form_neg(\phi), form_exists(x, \psi))) {
   any \phi, x, \psi {
     assert five_neq_seven
-    deny equal(op(five, \phi), op(seven, op(x, \psi))) {
+    deny equal(form_neg(\phi), form_exists(x, \psi)) {
+      expand equal(form_neg(\phi), form_exists(x, \psi)) for form_neg
+      expand equal(op(five, \phi), form_exists(x, \psi)) for form_exists
       apply invoke op_characterization for five, \phi, seven, op(x, \psi)
       split 1 equal(five, seven) \wedge equal(\phi, op(x, \psi))
       contradict equal(five, seven)
@@ -753,10 +795,12 @@ theorem formula_neg_neq_exists \forall \phi \forall x \forall \psi (neq(op(five,
   }
 }
 
-theorem formula_and_neq_exists \forall \phi \forall \psi \forall x \forall \chi (neq(op(six, op(\phi, \psi)), op(seven, op(x, \chi)))) {
+theorem formula_and_neq_exists \forall \phi \forall \psi \forall x \forall \chi (neq(form_and(\phi, \psi), form_exists(x, \chi))) {
   any \phi, \psi, x, \chi {
     assert six_neq_seven
-    deny equal(op(six, op(\phi, \psi)), op(seven, op(x, \chi))) {
+    deny equal(form_and(\phi, \psi), form_exists(x, \chi)) {
+      expand equal(form_and(\phi, \psi), form_exists(x, \chi)) for form_and
+      expand equal(op(six, op(\phi, \psi)), form_exists(x, \chi)) for form_exists
       apply invoke op_characterization for six, op(\phi, \psi), seven, op(x, \chi)
       split 1 equal(six, seven) \wedge equal(op(\phi, \psi), op(x, \chi))
       contradict equal(six, seven)
@@ -764,44 +808,44 @@ theorem formula_and_neq_exists \forall \phi \forall \psi \forall x \forall \chi 
   }
 }
 
-theorem formula_cases \forall lang: Lang \forall \phi (in(\phi, lang.formula) \to \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, op(three, op(p, s)))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, op(four, op(t, s)))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(\phi, op(five, \psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(\phi, op(six, op(\psi, \chi)))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(\phi, op(seven, op(x, \psi))))) {
+theorem formula_cases \forall lang: Lang \forall \phi (in(\phi, lang.formula) \to \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, form_atom(p, s))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, form_eq(t, s))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(\phi, form_neg(\psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(\phi, form_and(\psi, \chi))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(\phi, form_exists(x, \psi)))) {
   any lang: Lang {
     split lang.formula.existence
     split lang.formulaclosed(lang.formula)
-    apply axiom_of_separation for lang.formula, \lambda^P \phi. \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, op(three, op(p, s)))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, op(four, op(t, s)))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(\phi, op(five, \psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(\phi, op(six, op(\psi, \chi)))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(\phi, op(seven, op(x, \psi))))
-    some G such \exists G (sep(lang.formula, \lambda^P \phi. \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, op(three, op(p, s)))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, op(four, op(t, s)))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(\phi, op(five, \psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(\phi, op(six, op(\psi, \chi)))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(\phi, op(seven, op(x, \psi)))), G)) {
-      apply invoke sep_is_subset for lang.formula, \lambda^P \phi. \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, op(three, op(p, s)))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, op(four, op(t, s)))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(\phi, op(five, \psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(\phi, op(six, op(\psi, \chi)))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(\phi, op(seven, op(x, \psi)))), G
+    apply axiom_of_separation for lang.formula, \lambda^P \phi. \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, form_atom(p, s))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, form_eq(t, s))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(\phi, form_neg(\psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(\phi, form_and(\psi, \chi))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(\phi, form_exists(x, \psi)))
+    some G such \exists G (sep(lang.formula, \lambda^P \phi. \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, form_atom(p, s))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, form_eq(t, s))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(\phi, form_neg(\psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(\phi, form_and(\psi, \chi))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(\phi, form_exists(x, \psi))), G)) {
+      apply invoke sep_is_subset for lang.formula, \lambda^P \phi. \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, form_atom(p, s))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, form_eq(t, s))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(\phi, form_neg(\psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(\phi, form_and(\psi, \chi))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(\phi, form_exists(x, \psi))), G
       any n, p, s {
         assume in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge map(s, n, lang.term) \wedge in(op(p, n), lang.arpred) {
           split in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge map(s, n, lang.term) \wedge in(op(p, n), lang.arpred)
-          apply invoke \forall n \forall p \forall t (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge map(t, n, lang.term) \wedge in(op(p, n), lang.arpred) \to in(op(three, op(p, t)), lang.formula)) for n, p, s
-          connect in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(op(three, op(p, s)), op(three, op(p, s)))
-          lift for n, p, s conclude \exists n' \exists p' \exists s' (in(n', rem(omega, emptyset)) \wedge in(p', lang.pred) \wedge in(op(p', n'), lang.arpred) \wedge map(s', n', lang.term) \wedge equal(op(three, op(p, s)), op(three, op(p', s'))))
-          pad \exists n' \exists p' \exists s' (in(n', rem(omega, emptyset)) \wedge in(p', lang.pred) \wedge in(op(p', n'), lang.arpred) \wedge map(s', n', lang.term) \wedge equal(op(three, op(p, s)), op(three, op(p', s')))) conclude \exists n' \exists p' \exists s' (in(n', rem(omega, emptyset)) \wedge in(p', lang.pred) \wedge in(op(p', n'), lang.arpred) \wedge map(s', n', lang.term) \wedge equal(op(three, op(p, s)), op(three, op(p', s')))) \vee \exists t \exists s' (in(t, lang.term) \wedge in(s', lang.term) \wedge equal(op(three, op(p, s)), op(four, op(t, s')))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(op(three, op(p, s)), op(five, \psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(op(three, op(p, s)), op(six, op(\psi, \chi)))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(op(three, op(p, s)), op(seven, op(x, \psi))))
-          connect in(op(three, op(p, s)), lang.formula) \wedge (\exists n' \exists p' \exists s' (in(n', rem(omega, emptyset)) \wedge in(p', lang.pred) \wedge in(op(p', n'), lang.arpred) \wedge map(s', n', lang.term) \wedge equal(op(three, op(p, s)), op(three, op(p', s')))) \vee \exists t \exists s' (in(t, lang.term) \wedge in(s', lang.term) \wedge equal(op(three, op(p, s)), op(four, op(t, s')))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(op(three, op(p, s)), op(five, \psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(op(three, op(p, s)), op(six, op(\psi, \chi)))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(op(three, op(p, s)), op(seven, op(x, \psi)))))
-          apply invoke leftward sep(lang.formula, \lambda^P \phi. \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, op(three, op(p, s)))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, op(four, op(t, s)))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(\phi, op(five, \psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(\phi, op(six, op(\psi, \chi)))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(\phi, op(seven, op(x, \psi)))), G) for op(three, op(p, s))
+          apply invoke \forall n \forall p \forall t (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge map(t, n, lang.term) \wedge in(op(p, n), lang.arpred) \to in(form_atom(p, t), lang.formula)) for n, p, s
+          connect in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(form_atom(p, s), form_atom(p, s))
+          lift for n, p, s conclude \exists n' \exists p' \exists s' (in(n', rem(omega, emptyset)) \wedge in(p', lang.pred) \wedge in(op(p', n'), lang.arpred) \wedge map(s', n', lang.term) \wedge equal(form_atom(p, s), form_atom(p', s')))
+          pad \exists n' \exists p' \exists s' (in(n', rem(omega, emptyset)) \wedge in(p', lang.pred) \wedge in(op(p', n'), lang.arpred) \wedge map(s', n', lang.term) \wedge equal(form_atom(p, s), form_atom(p', s'))) conclude \exists n' \exists p' \exists s' (in(n', rem(omega, emptyset)) \wedge in(p', lang.pred) \wedge in(op(p', n'), lang.arpred) \wedge map(s', n', lang.term) \wedge equal(form_atom(p, s), form_atom(p', s'))) \vee \exists t \exists s' (in(t, lang.term) \wedge in(s', lang.term) \wedge equal(form_atom(p, s), form_eq(t, s'))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(form_atom(p, s), form_neg(\psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(form_atom(p, s), form_and(\psi, \chi))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(form_atom(p, s), form_exists(x, \psi)))
+          connect in(form_atom(p, s), lang.formula) \wedge (\exists n' \exists p' \exists s' (in(n', rem(omega, emptyset)) \wedge in(p', lang.pred) \wedge in(op(p', n'), lang.arpred) \wedge map(s', n', lang.term) \wedge equal(form_atom(p, s), form_atom(p', s'))) \vee \exists t \exists s' (in(t, lang.term) \wedge in(s', lang.term) \wedge equal(form_atom(p, s), form_eq(t, s'))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(form_atom(p, s), form_neg(\psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(form_atom(p, s), form_and(\psi, \chi))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(form_atom(p, s), form_exists(x, \psi))))
+          apply invoke leftward sep(lang.formula, \lambda^P \phi. \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, form_atom(p, s))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, form_eq(t, s))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(\phi, form_neg(\psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(\phi, form_and(\psi, \chi))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(\phi, form_exists(x, \psi))), G) for form_atom(p, s)
         }
       }
       any t, s {
         assume in(t, lang.term) \wedge in(s, lang.term) {
           split in(t, lang.term) \wedge in(s, lang.term)
-          apply invoke \forall t \forall s (in(t, lang.term) \wedge in(s, lang.term) \to in(op(four, op(t, s)), lang.formula)) for t, s
-          connect in(t, lang.term) \wedge in(s, lang.term) \wedge equal(op(four, op(t, s)), op(four, op(t, s)))
-          lift for t, s conclude \exists t' \exists s' (in(t', lang.term) \wedge in(s', lang.term) \wedge equal(op(four, op(t, s)), op(four, op(t', s'))))
-          pad \exists t' \exists s' (in(t', lang.term) \wedge in(s', lang.term) \wedge equal(op(four, op(t, s)), op(four, op(t', s')))) conclude \exists n \exists p \exists s' (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s', n, lang.term) \wedge equal(op(four, op(t, s)), op(three, op(p, s')))) \vee \exists t' \exists s' (in(t', lang.term) \wedge in(s', lang.term) \wedge equal(op(four, op(t, s)), op(four, op(t', s')))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(op(four, op(t, s)), op(five, \psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(op(four, op(t, s)), op(six, op(\psi, \chi)))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(op(four, op(t, s)), op(seven, op(x, \psi))))
-          connect in(op(four, op(t, s)), lang.formula) \wedge (\exists n \exists p \exists s' (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s', n, lang.term) \wedge equal(op(four, op(t, s)), op(three, op(p, s')))) \vee \exists t' \exists s' (in(t', lang.term) \wedge in(s', lang.term) \wedge equal(op(four, op(t, s)), op(four, op(t', s')))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(op(four, op(t, s)), op(five, \psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(op(four, op(t, s)), op(six, op(\psi, \chi)))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(op(four, op(t, s)), op(seven, op(x, \psi)))))
-          apply invoke leftward sep(lang.formula, \lambda^P \phi. \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, op(three, op(p, s)))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, op(four, op(t, s)))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(\phi, op(five, \psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(\phi, op(six, op(\psi, \chi)))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(\phi, op(seven, op(x, \psi)))), G) for op(four, op(t, s))
+          apply invoke \forall t \forall s (in(t, lang.term) \wedge in(s, lang.term) \to in(form_eq(t, s), lang.formula)) for t, s
+          connect in(t, lang.term) \wedge in(s, lang.term) \wedge equal(form_eq(t, s), form_eq(t, s))
+          lift for t, s conclude \exists t' \exists s' (in(t', lang.term) \wedge in(s', lang.term) \wedge equal(form_eq(t, s), form_eq(t', s')))
+          pad \exists t' \exists s' (in(t', lang.term) \wedge in(s', lang.term) \wedge equal(form_eq(t, s), form_eq(t', s'))) conclude \exists n \exists p \exists s' (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s', n, lang.term) \wedge equal(form_eq(t, s), form_atom(p, s'))) \vee \exists t' \exists s' (in(t', lang.term) \wedge in(s', lang.term) \wedge equal(form_eq(t, s), form_eq(t', s'))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(form_eq(t, s), form_neg(\psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(form_eq(t, s), form_and(\psi, \chi))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(form_eq(t, s), form_exists(x, \psi)))
+          connect in(form_eq(t, s), lang.formula) \wedge (\exists n \exists p \exists s' (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s', n, lang.term) \wedge equal(form_eq(t, s), form_atom(p, s'))) \vee \exists t' \exists s' (in(t', lang.term) \wedge in(s', lang.term) \wedge equal(form_eq(t, s), form_eq(t', s'))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(form_eq(t, s), form_neg(\psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(form_eq(t, s), form_and(\psi, \chi))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(form_eq(t, s), form_exists(x, \psi))))
+          apply invoke leftward sep(lang.formula, \lambda^P \phi. \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, form_atom(p, s))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, form_eq(t, s))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(\phi, form_neg(\psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(\phi, form_and(\psi, \chi))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(\phi, form_exists(x, \psi))), G) for form_eq(t, s)
         }
       }
       any \phi {
         assume in(\phi, G) {
           apply invoke subset(G, lang.formula) for \phi
-          apply invoke \forall \phi (in(\phi, lang.formula) \to in(op(five, \phi), lang.formula)) for \phi
-          connect in(\phi, lang.formula) \wedge equal(op(five, \phi), op(five, \phi))
-          lift for \phi conclude \exists \psi (in(\psi, lang.formula) \wedge equal(op(five, \phi), op(five, \psi)))
-          pad \exists \psi (in(\psi, lang.formula) \wedge equal(op(five, \phi), op(five, \psi))) conclude \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(op(five, \phi), op(three, op(p, s)))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(op(five, \phi), op(four, op(t, s)))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(op(five, \phi), op(five, \psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(op(five, \phi), op(six, op(\psi, \chi)))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(op(five, \phi), op(seven, op(x, \psi))))
-          connect in(op(five, \phi), lang.formula) \wedge (\exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(op(five, \phi), op(three, op(p, s)))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(op(five, \phi), op(four, op(t, s)))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(op(five, \phi), op(five, \psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(op(five, \phi), op(six, op(\psi, \chi)))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(op(five, \phi), op(seven, op(x, \psi)))))
-          apply invoke leftward sep(lang.formula, \lambda^P \phi. \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, op(three, op(p, s)))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, op(four, op(t, s)))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(\phi, op(five, \psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(\phi, op(six, op(\psi, \chi)))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(\phi, op(seven, op(x, \psi)))), G) for op(five, \phi)
+          apply invoke \forall \phi (in(\phi, lang.formula) \to in(form_neg(\phi), lang.formula)) for \phi
+          connect in(\phi, lang.formula) \wedge equal(form_neg(\phi), form_neg(\phi))
+          lift for \phi conclude \exists \psi (in(\psi, lang.formula) \wedge equal(form_neg(\phi), form_neg(\psi)))
+          pad \exists \psi (in(\psi, lang.formula) \wedge equal(form_neg(\phi), form_neg(\psi))) conclude \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(form_neg(\phi), form_atom(p, s))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(form_neg(\phi), form_eq(t, s))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(form_neg(\phi), form_neg(\psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(form_neg(\phi), form_and(\psi, \chi))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(form_neg(\phi), form_exists(x, \psi)))
+          connect in(form_neg(\phi), lang.formula) \wedge (\exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(form_neg(\phi), form_atom(p, s))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(form_neg(\phi), form_eq(t, s))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(form_neg(\phi), form_neg(\psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(form_neg(\phi), form_and(\psi, \chi))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(form_neg(\phi), form_exists(x, \psi))))
+          apply invoke leftward sep(lang.formula, \lambda^P \phi. \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, form_atom(p, s))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, form_eq(t, s))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(\phi, form_neg(\psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(\phi, form_and(\psi, \chi))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(\phi, form_exists(x, \psi))), G) for form_neg(\phi)
         }
       }
       any \phi, \psi {
@@ -810,12 +854,12 @@ theorem formula_cases \forall lang: Lang \forall \phi (in(\phi, lang.formula) \t
           apply invoke subset(G, lang.formula) for \phi
           apply invoke subset(G, lang.formula) for \psi
           connect in(\phi, lang.formula) \wedge in(\psi, lang.formula)
-          apply invoke \forall \phi \forall \psi (in(\phi, lang.formula) \wedge in(\psi, lang.formula) \to in(op(six, op(\phi, \psi)), lang.formula)) for \phi, \psi
-          connect in(\phi, lang.formula) \wedge in(\psi, lang.formula) \wedge equal(op(six, op(\phi, \psi)), op(six, op(\phi, \psi)))
-          lift for \phi, \psi conclude \exists \phi1 \exists \psi1 (in(\phi1, lang.formula) \wedge in(\psi1, lang.formula) \wedge equal(op(six, op(\phi, \psi)), op(six, op(\phi1, \psi1))))
-          pad \exists \phi1 \exists \psi1 (in(\phi1, lang.formula) \wedge in(\psi1, lang.formula) \wedge equal(op(six, op(\phi, \psi)), op(six, op(\phi1, \psi1)))) conclude \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(op(six, op(\phi, \psi)), op(three, op(p, s)))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(op(six, op(\phi, \psi)), op(four, op(t, s)))) \vee \exists \chi (in(\chi, lang.formula) \wedge equal(op(six, op(\phi, \psi)), op(five, \chi))) \vee \exists \phi1 \exists \psi1 (in(\phi1, lang.formula) \wedge in(\psi1, lang.formula) \wedge equal(op(six, op(\phi, \psi)), op(six, op(\phi1, \psi1)))) \vee \exists x \exists \chi (in(x, lang.var) \wedge in(\chi, lang.formula) \wedge equal(op(six, op(\phi, \psi)), op(seven, op(x, \chi))))
-          connect in(op(six, op(\phi, \psi)), lang.formula) \wedge (\exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(op(six, op(\phi, \psi)), op(three, op(p, s)))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(op(six, op(\phi, \psi)), op(four, op(t, s)))) \vee \exists \chi (in(\chi, lang.formula) \wedge equal(op(six, op(\phi, \psi)), op(five, \chi))) \vee \exists \phi1 \exists \psi1 (in(\phi1, lang.formula) \wedge in(\psi1, lang.formula) \wedge equal(op(six, op(\phi, \psi)), op(six, op(\phi1, \psi1)))) \vee \exists x \exists \chi (in(x, lang.var) \wedge in(\chi, lang.formula) \wedge equal(op(six, op(\phi, \psi)), op(seven, op(x, \chi)))))
-          apply invoke leftward sep(lang.formula, \lambda^P \phi. \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, op(three, op(p, s)))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, op(four, op(t, s)))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(\phi, op(five, \psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(\phi, op(six, op(\psi, \chi)))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(\phi, op(seven, op(x, \psi)))), G) for op(six, op(\phi, \psi))
+          apply invoke \forall \phi \forall \psi (in(\phi, lang.formula) \wedge in(\psi, lang.formula) \to in(form_and(\phi, \psi), lang.formula)) for \phi, \psi
+          connect in(\phi, lang.formula) \wedge in(\psi, lang.formula) \wedge equal(form_and(\phi, \psi), form_and(\phi, \psi))
+          lift for \phi, \psi conclude \exists \phi1 \exists \psi1 (in(\phi1, lang.formula) \wedge in(\psi1, lang.formula) \wedge equal(form_and(\phi, \psi), form_and(\phi1, \psi1)))
+          pad \exists \phi1 \exists \psi1 (in(\phi1, lang.formula) \wedge in(\psi1, lang.formula) \wedge equal(form_and(\phi, \psi), form_and(\phi1, \psi1))) conclude \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(form_and(\phi, \psi), form_atom(p, s))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(form_and(\phi, \psi), form_eq(t, s))) \vee \exists \chi (in(\chi, lang.formula) \wedge equal(form_and(\phi, \psi), form_neg(\chi))) \vee \exists \phi1 \exists \psi1 (in(\phi1, lang.formula) \wedge in(\psi1, lang.formula) \wedge equal(form_and(\phi, \psi), form_and(\phi1, \psi1))) \vee \exists x \exists \chi (in(x, lang.var) \wedge in(\chi, lang.formula) \wedge equal(form_and(\phi, \psi), form_exists(x, \chi)))
+          connect in(form_and(\phi, \psi), lang.formula) \wedge (\exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(form_and(\phi, \psi), form_atom(p, s))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(form_and(\phi, \psi), form_eq(t, s))) \vee \exists \chi (in(\chi, lang.formula) \wedge equal(form_and(\phi, \psi), form_neg(\chi))) \vee \exists \phi1 \exists \psi1 (in(\phi1, lang.formula) \wedge in(\psi1, lang.formula) \wedge equal(form_and(\phi, \psi), form_and(\phi1, \psi1))) \vee \exists x \exists \chi (in(x, lang.var) \wedge in(\chi, lang.formula) \wedge equal(form_and(\phi, \psi), form_exists(x, \chi))))
+          apply invoke leftward sep(lang.formula, \lambda^P \phi. \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, form_atom(p, s))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, form_eq(t, s))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(\phi, form_neg(\psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(\phi, form_and(\psi, \chi))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(\phi, form_exists(x, \psi))), G) for form_and(\phi, \psi)
         }
       }
       any x, \phi {
@@ -823,12 +867,12 @@ theorem formula_cases \forall lang: Lang \forall \phi (in(\phi, lang.formula) \t
           split in(x, lang.var) \wedge in(\phi, G)
           apply invoke subset(G, lang.formula) for \phi
           connect in(x, lang.var) \wedge in(\phi, lang.formula)
-          apply invoke \forall x \forall \phi (in(x, lang.var) \wedge in(\phi, lang.formula) \to in(op(seven, op(x, \phi)), lang.formula)) for x, \phi
-          connect in(x, lang.var) \wedge in(\phi, lang.formula) \wedge equal(op(seven, op(x, \phi)), op(seven, op(x, \phi)))
-          lift for x, \phi conclude \exists x' \exists \psi (in(x', lang.var) \wedge in(\psi, lang.formula) \wedge equal(op(seven, op(x, \phi)), op(seven, op(x', \psi))))
-          pad \exists x' \exists \psi (in(x', lang.var) \wedge in(\psi, lang.formula) \wedge equal(op(seven, op(x, \phi)), op(seven, op(x', \psi)))) conclude \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(op(seven, op(x, \phi)), op(three, op(p, s)))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(op(seven, op(x, \phi)), op(four, op(t, s)))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(op(seven, op(x, \phi)), op(five, \psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(op(seven, op(x, \phi)), op(six, op(\psi, \chi)))) \vee \exists x' \exists \psi (in(x', lang.var) \wedge in(\psi, lang.formula) \wedge equal(op(seven, op(x, \phi)), op(seven, op(x', \psi))))
-          connect in(op(seven, op(x, \phi)), lang.formula) \wedge (\exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(op(seven, op(x, \phi)), op(three, op(p, s)))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(op(seven, op(x, \phi)), op(four, op(t, s)))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(op(seven, op(x, \phi)), op(five, \psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(op(seven, op(x, \phi)), op(six, op(\psi, \chi)))) \vee \exists x' \exists \psi (in(x', lang.var) \wedge in(\psi, lang.formula) \wedge equal(op(seven, op(x, \phi)), op(seven, op(x', \psi)))))
-          apply invoke leftward sep(lang.formula, \lambda^P \phi. \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, op(three, op(p, s)))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, op(four, op(t, s)))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(\phi, op(five, \psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(\phi, op(six, op(\psi, \chi)))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(\phi, op(seven, op(x, \psi)))), G) for op(seven, op(x, \phi))
+          apply invoke \forall x \forall \phi (in(x, lang.var) \wedge in(\phi, lang.formula) \to in(form_exists(x, \phi), lang.formula)) for x, \phi
+          connect in(x, lang.var) \wedge in(\phi, lang.formula) \wedge equal(form_exists(x, \phi), form_exists(x, \phi))
+          lift for x, \phi conclude \exists x' \exists \psi (in(x', lang.var) \wedge in(\psi, lang.formula) \wedge equal(form_exists(x, \phi), form_exists(x', \psi)))
+          pad \exists x' \exists \psi (in(x', lang.var) \wedge in(\psi, lang.formula) \wedge equal(form_exists(x, \phi), form_exists(x', \psi))) conclude \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(form_exists(x, \phi), form_atom(p, s))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(form_exists(x, \phi), form_eq(t, s))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(form_exists(x, \phi), form_neg(\psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(form_exists(x, \phi), form_and(\psi, \chi))) \vee \exists x' \exists \psi (in(x', lang.var) \wedge in(\psi, lang.formula) \wedge equal(form_exists(x, \phi), form_exists(x', \psi)))
+          connect in(form_exists(x, \phi), lang.formula) \wedge (\exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(form_exists(x, \phi), form_atom(p, s))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(form_exists(x, \phi), form_eq(t, s))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(form_exists(x, \phi), form_neg(\psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(form_exists(x, \phi), form_and(\psi, \chi))) \vee \exists x' \exists \psi (in(x', lang.var) \wedge in(\psi, lang.formula) \wedge equal(form_exists(x, \phi), form_exists(x', \psi))))
+          apply invoke leftward sep(lang.formula, \lambda^P \phi. \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, form_atom(p, s))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, form_eq(t, s))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(\phi, form_neg(\psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(\phi, form_and(\psi, \chi))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(\phi, form_exists(x, \psi))), G) for form_exists(x, \phi)
         }
       }
       connect lang.formulaclosed(G)
@@ -836,10 +880,83 @@ theorem formula_cases \forall lang: Lang \forall \phi (in(\phi, lang.formula) \t
       any \phi {
         assume in(\phi, lang.formula) {
           apply invoke subset(lang.formula, G) for \phi
-          apply invoke rightward sep(lang.formula, \lambda^P \phi. \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, op(three, op(p, s)))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, op(four, op(t, s)))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(\phi, op(five, \psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(\phi, op(six, op(\psi, \chi)))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(\phi, op(seven, op(x, \psi)))), G) for \phi
-          split 2 in(\phi, lang.formula) \wedge (\exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, op(three, op(p, s)))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, op(four, op(t, s)))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(\phi, op(five, \psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(\phi, op(six, op(\psi, \chi)))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(\phi, op(seven, op(x, \psi)))))
+          apply invoke rightward sep(lang.formula, \lambda^P \phi. \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, form_atom(p, s))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, form_eq(t, s))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(\phi, form_neg(\psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(\phi, form_and(\psi, \chi))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(\phi, form_exists(x, \psi))), G) for \phi
+          split 2 in(\phi, lang.formula) \wedge (\exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(\phi, form_atom(p, s))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(\phi, form_eq(t, s))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(\phi, form_neg(\psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(\phi, form_and(\psi, \chi))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(\phi, form_exists(x, \psi))))
         }
       }
+    }
+  }
+}
+
+theorem form_neg_is_formula \forall lang: Lang \forall \phi (in(\phi, lang.formula) \to in(form_neg(\phi), lang.formula)) {
+  any lang: Lang, \phi {
+    assume in(\phi, lang.formula) {
+      assert lang.formula.existence
+      split 1 lang.formulaset(lang.formula)
+      split lang.formulaclosed(lang.formula)
+      apply invoke \forall \phi (in(\phi, lang.formula) \to in(form_neg(\phi), lang.formula)) for \phi
+    }
+  }
+}
+
+theorem form_and_is_formula \forall lang: Lang \forall \phi \forall \psi (in(\phi, lang.formula) \wedge in(\psi, lang.formula) \to in(form_and(\phi, \psi), lang.formula)) {
+  any lang: Lang, \phi, \psi {
+    assume in(\phi, lang.formula) \wedge in(\psi, lang.formula) {
+      assert lang.formula.existence
+      split 1 lang.formulaset(lang.formula)
+      split lang.formulaclosed(lang.formula)
+      apply invoke \forall \phi \forall \psi (in(\phi, lang.formula) \wedge in(\psi, lang.formula) \to in(form_and(\phi, \psi), lang.formula)) for \phi, \psi
+    }
+  }
+}
+
+theorem form_exists_is_formula \forall lang: Lang \forall v \forall \phi (in(v, lang.var) \wedge in(\phi, lang.formula) \to in(form_exists(v, \phi), lang.formula)) {
+  any lang: Lang, v, \phi {
+    assume in(v, lang.var) \wedge in(\phi, lang.formula) {
+      assert lang.formula.existence
+      split 1 lang.formulaset(lang.formula)
+      split lang.formulaclosed(lang.formula)
+      apply invoke \forall x \forall \phi (in(x, lang.var) \wedge in(\phi, lang.formula) \to in(form_exists(x, \phi), lang.formula)) for v, \phi
+    }
+  }
+}
+
+theorem form_or_is_formula \forall lang: Lang \forall \phi \forall \psi (in(\phi, lang.formula) \wedge in(\psi, lang.formula) \to in(form_or(\phi, \psi), lang.formula)) {
+  any lang: Lang, \phi, \psi {
+    assume in(\phi, lang.formula) \wedge in(\psi, lang.formula) {
+      split in(\phi, lang.formula) \wedge in(\psi, lang.formula)
+      apply invoke form_neg_is_formula for lang, \phi
+      apply invoke form_neg_is_formula for lang, \psi
+      connect in(form_neg(\phi), lang.formula) \wedge in(form_neg(\psi), lang.formula)
+      apply invoke form_and_is_formula for lang, form_neg(\phi), form_neg(\psi)
+      apply invoke form_neg_is_formula for lang, form_and(form_neg(\phi), form_neg(\psi))
+      fold for form_or conclude in(form_or(\phi, \psi), lang.formula)
+    }
+  }
+}
+
+theorem form_imp_is_formula \forall lang: Lang \forall \phi \forall \psi (in(\phi, lang.formula) \wedge in(\psi, lang.formula) \to in(form_imp(\phi, \psi), lang.formula)) {
+  any lang: Lang, \phi, \psi {
+    assume in(\phi, lang.formula) \wedge in(\psi, lang.formula) {
+      split in(\phi, lang.formula) \wedge in(\psi, lang.formula)
+      apply invoke form_neg_is_formula for lang, \psi
+      connect in(\phi, lang.formula) \wedge in(form_neg(\psi), lang.formula)
+      apply invoke form_and_is_formula for lang, \phi, form_neg(\psi)
+      apply invoke form_neg_is_formula for lang, form_and(\phi, form_neg(\psi))
+      fold for form_imp conclude in(form_imp(\phi, \psi), lang.formula)
+    }
+  }
+}
+
+theorem form_forall_is_formula \forall lang: Lang \forall v \forall \phi (in(v, lang.var) \wedge in(\phi, lang.formula) \to in(form_forall(v, \phi), lang.formula)) {
+  any lang: Lang, v, \phi {
+    assume in(v, lang.var) \wedge in(\phi, lang.formula) {
+      split in(v, lang.var) \wedge in(\phi, lang.formula)
+      apply invoke form_neg_is_formula for lang, \phi
+      connect in(v, lang.var) \wedge in(form_neg(\phi), lang.formula)
+      apply invoke form_exists_is_formula for lang, v, form_neg(\phi)
+      apply invoke form_neg_is_formula for lang, form_exists(v, form_neg(\phi))
+      fold for form_forall conclude in(form_forall(v, \phi), lang.formula)
     }
   }
 }

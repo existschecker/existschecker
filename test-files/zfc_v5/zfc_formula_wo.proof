@@ -1,32 +1,32 @@
 include "zfc_wo_ops.proof"
 
-theorem setlang_term_is_var \forall t (in(t, setlang.term) \to \exists v (in(v, omega) \wedge equal(t, op(zero, v)))) {
+theorem setlang_term_is_var \forall t (in(t, setlang.term) \to \exists v (in(v, omega) \wedge equal(t, term_var(v)))) {
   any t {
     assume in(t, setlang.term) {
       apply invoke term_cases for setlang, t
-      divide \exists x (in(x, omega) \wedge equal(t, op(zero, x))) \vee \exists c (in(c, emptyset) \wedge equal(t, op(one, c))) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, emptyset) \wedge in(op(f, n), emptyset) \wedge map(s, n, setlang.term) \wedge equal(t, op(two, op(f, s))))
-        case \exists x (in(x, omega) \wedge equal(t, op(zero, x))) {}
-        case \exists c (in(c, emptyset) \wedge equal(t, op(one, c))) {
-          some c such \exists c (in(c, emptyset) \wedge equal(t, op(one, c))) {
-            split 1 in(c, emptyset) \wedge equal(t, op(one, c))
+      divide \exists x (in(x, omega) \wedge equal(t, term_var(x))) \vee \exists c (in(c, emptyset) \wedge equal(t, term_const(c))) \vee \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, emptyset) \wedge in(op(f, n), emptyset) \wedge map(s, n, setlang.term) \wedge equal(t, term_app(f, s)))
+        case \exists x (in(x, omega) \wedge equal(t, term_var(x))) {}
+        case \exists c (in(c, emptyset) \wedge equal(t, term_const(c))) {
+          some c such \exists c (in(c, emptyset) \wedge equal(t, term_const(c))) {
+            split 1 in(c, emptyset) \wedge equal(t, term_const(c))
             apply emptyset.existence for c
             contradict in(c, emptyset)
-            explode \exists v (in(v, omega) \wedge equal(t, op(zero, v)))
+            explode \exists v (in(v, omega) \wedge equal(t, term_var(v)))
           }
         }
-        case \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, emptyset) \wedge in(op(f, n), emptyset) \wedge map(s, n, setlang.term) \wedge equal(t, op(two, op(f, s)))) {
-          some n, f, s such \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, emptyset) \wedge in(op(f, n), emptyset) \wedge map(s, n, setlang.term) \wedge equal(t, op(two, op(f, s)))) {
-            split 2 in(n, rem(omega, emptyset)) \wedge in(f, emptyset) \wedge in(op(f, n), emptyset) \wedge map(s, n, setlang.term) \wedge equal(t, op(two, op(f, s)))
+        case \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, emptyset) \wedge in(op(f, n), emptyset) \wedge map(s, n, setlang.term) \wedge equal(t, term_app(f, s))) {
+          some n, f, s such \exists n \exists f \exists s (in(n, rem(omega, emptyset)) \wedge in(f, emptyset) \wedge in(op(f, n), emptyset) \wedge map(s, n, setlang.term) \wedge equal(t, term_app(f, s))) {
+            split 2 in(n, rem(omega, emptyset)) \wedge in(f, emptyset) \wedge in(op(f, n), emptyset) \wedge map(s, n, setlang.term) \wedge equal(t, term_app(f, s))
             apply emptyset.existence for f
             contradict in(f, emptyset)
-            explode \exists v (in(v, omega) \wedge equal(t, op(zero, v)))
+            explode \exists v (in(v, omega) \wedge equal(t, term_var(v)))
           }
         }
     }
   }
 }
 
-theorem setlang_two_term_map_is_pair \forall s (map(s, two, setlang.term) \to \exists u \exists v (in(u, omega) \wedge in(v, omega) \wedge equal(s, pair(op(zero, op(zero, u)), op(one, op(zero, v)))))) {
+theorem setlang_two_term_map_is_pair \forall s (map(s, two, setlang.term) \to \exists u \exists v (in(u, omega) \wedge in(v, omega) \wedge equal(s, pair(op(zero, term_var(u)), op(one, term_var(v)))))) {
   any s {
     assume map(s, two, setlang.term) {
       apply in_suc for zero
@@ -49,33 +49,33 @@ theorem setlang_two_term_map_is_pair \forall s (map(s, two, setlang.term) \to \e
           split 2 in(one, two) \wedge in(t1, setlang.term)
           apply invoke setlang_term_is_var for t0
           apply invoke setlang_term_is_var for t1
-          some u such \exists u (in(u, omega) \wedge equal(t0, op(zero, u))) {
-            split in(u, omega) \wedge equal(t0, op(zero, u))
-            some v such \exists v (in(v, omega) \wedge equal(t1, op(zero, v))) {
-              split in(v, omega) \wedge equal(t1, op(zero, v))
-              substitute in(op(zero, t0), s) for t0: op(zero, u)
-              substitute in(op(one, t1), s) for t1: op(zero, v)
-              substitute in(t0, setlang.term) for t0: op(zero, u)
-              substitute in(t1, setlang.term) for t1: op(zero, v)
-              connect in(op(zero, u), setlang.term) \wedge in(op(zero, v), setlang.term)
-              apply invoke pair_two_is_map for setlang.term, op(zero, u), op(zero, v)
+          some u such \exists u (in(u, omega) \wedge equal(t0, term_var(u))) {
+            split in(u, omega) \wedge equal(t0, term_var(u))
+            some v such \exists v (in(v, omega) \wedge equal(t1, term_var(v))) {
+              split in(v, omega) \wedge equal(t1, term_var(v))
+              substitute in(op(zero, t0), s) for t0: term_var(u)
+              substitute in(op(one, t1), s) for t1: term_var(v)
+              substitute in(t0, setlang.term) for t0: term_var(u)
+              substitute in(t1, setlang.term) for t1: term_var(v)
+              connect in(term_var(u), setlang.term) \wedge in(term_var(v), setlang.term)
+              apply invoke pair_two_is_map for setlang.term, term_var(u), term_var(v)
               any z {
-                assume in(z, pair(op(zero, op(zero, u)), op(one, op(zero, v)))) {
-                  apply invoke rightward pair_characterization for op(zero, op(zero, u)), op(one, op(zero, v)), z
-                  divide equal(z, op(zero, op(zero, u))) \vee equal(z, op(one, op(zero, v)))
-                    case equal(z, op(zero, op(zero, u))) {
-                      substitute in(op(zero, op(zero, u)), s) for op(zero, op(zero, u)): z
+                assume in(z, pair(op(zero, term_var(u)), op(one, term_var(v)))) {
+                  apply invoke rightward pair_characterization for op(zero, term_var(u)), op(one, term_var(v)), z
+                  divide equal(z, op(zero, term_var(u))) \vee equal(z, op(one, term_var(v)))
+                    case equal(z, op(zero, term_var(u))) {
+                      substitute in(op(zero, term_var(u)), s) for op(zero, term_var(u)): z
                     }
-                    case equal(z, op(one, op(zero, v))) {
-                      substitute in(op(one, op(zero, v)), s) for op(one, op(zero, v)): z
+                    case equal(z, op(one, term_var(v))) {
+                      substitute in(op(one, term_var(v)), s) for op(one, term_var(v)): z
                     }
                 }
               }
-              fold for subset conclude subset(pair(op(zero, op(zero, u)), op(one, op(zero, v))), s)
-              connect map(pair(op(zero, op(zero, u)), op(one, op(zero, v))), two, setlang.term) \wedge map(s, two, setlang.term) \wedge subset(pair(op(zero, op(zero, u)), op(one, op(zero, v))), s)
-              apply invoke map_subset_implies_equal for pair(op(zero, op(zero, u)), op(one, op(zero, v))), s, two, setlang.term
-              connect in(u, omega) \wedge in(v, omega) \wedge equal(s, pair(op(zero, op(zero, u)), op(one, op(zero, v))))
-              lift for u, v conclude \exists u \exists v (in(u, omega) \wedge in(v, omega) \wedge equal(s, pair(op(zero, op(zero, u)), op(one, op(zero, v)))))
+              fold for subset conclude subset(pair(op(zero, term_var(u)), op(one, term_var(v))), s)
+              connect map(pair(op(zero, term_var(u)), op(one, term_var(v))), two, setlang.term) \wedge map(s, two, setlang.term) \wedge subset(pair(op(zero, term_var(u)), op(one, term_var(v))), s)
+              apply invoke map_subset_implies_equal for pair(op(zero, term_var(u)), op(one, term_var(v))), s, two, setlang.term
+              connect in(u, omega) \wedge in(v, omega) \wedge equal(s, pair(op(zero, term_var(u)), op(one, term_var(v))))
+              lift for u, v conclude \exists u \exists v (in(u, omega) \wedge in(v, omega) \wedge equal(s, pair(op(zero, term_var(u)), op(one, term_var(v)))))
             }
           }
         }
@@ -332,24 +332,24 @@ definition constant wo_sf_eq as wo_image(wo_prod(wo_omega, wo_omega), f_sf_eq)
 
 definition constant wo_sf_base as wo_sum(wo_sf_in, wo_sf_eq)
 
-theorem f_sf_neg_exists_uniquely \forall X \exists! f \forall z (in(z, f) \leftrightarrow in(z, ftimes(X, tagged(five, X))) \wedge \exists \phi (in(\phi, X) \wedge equal(z, op(\phi, sf_neg(\phi))))) {
+theorem f_sf_neg_exists_uniquely \forall X \exists! f \forall z (in(z, f) \leftrightarrow in(z, ftimes(X, tagged(five, X))) \wedge \exists \phi (in(\phi, X) \wedge equal(z, op(\phi, form_neg(\phi))))) {
   any X {
-    apply separation_exists_uniquely for ftimes(X, tagged(five, X)), \lambda^P z. \exists \phi (in(\phi, X) \wedge equal(z, op(\phi, sf_neg(\phi))))
-    expand \exists! f (sep(ftimes(X, tagged(five, X)), \lambda^P z. \exists \phi (in(\phi, X) \wedge equal(z, op(\phi, sf_neg(\phi)))), f)) for sep
+    apply separation_exists_uniquely for ftimes(X, tagged(five, X)), \lambda^P z. \exists \phi (in(\phi, X) \wedge equal(z, op(\phi, form_neg(\phi))))
+    expand \exists! f (sep(ftimes(X, tagged(five, X)), \lambda^P z. \exists \phi (in(\phi, X) \wedge equal(z, op(\phi, form_neg(\phi)))), f)) for sep
   }
 }
 
 definition function f_sf_neg by f_sf_neg_exists_uniquely
 
-theorem f_sf_neg_props \forall X (fun(f_sf_neg(X)) \wedge dom(f_sf_neg(X), X) \wedge \forall \psi (in(\psi, fran(f_sf_neg(X))) \leftrightarrow \exists \phi (in(\phi, X) \wedge equal(\psi, sf_neg(\phi))))) {
+theorem f_sf_neg_props \forall X (fun(f_sf_neg(X)) \wedge dom(f_sf_neg(X), X) \wedge \forall \psi (in(\psi, fran(f_sf_neg(X))) \leftrightarrow \exists \phi (in(\phi, X) \wedge equal(\psi, form_neg(\phi))))) {
   any X {
     any z {
       assume in(z, f_sf_neg(X)) {
         apply invoke rightward f_sf_neg.existence for X, z
-        split 2 in(z, ftimes(X, tagged(five, X))) \wedge \exists \phi (in(\phi, X) \wedge equal(z, op(\phi, sf_neg(\phi))))
-        some \phi such \exists \phi (in(\phi, X) \wedge equal(z, op(\phi, sf_neg(\phi)))) {
-          split 2 in(\phi, X) \wedge equal(z, op(\phi, sf_neg(\phi)))
-          lift for \phi, sf_neg(\phi) conclude \exists a \exists b (equal(z, op(a, b)))
+        split 2 in(z, ftimes(X, tagged(five, X))) \wedge \exists \phi (in(\phi, X) \wedge equal(z, op(\phi, form_neg(\phi))))
+        some \phi such \exists \phi (in(\phi, X) \wedge equal(z, op(\phi, form_neg(\phi)))) {
+          split 2 in(\phi, X) \wedge equal(z, op(\phi, form_neg(\phi)))
+          lift for \phi, form_neg(\phi) conclude \exists a \exists b (equal(z, op(a, b)))
         }
       }
     }
@@ -358,20 +358,20 @@ theorem f_sf_neg_props \forall X (fun(f_sf_neg(X)) \wedge dom(f_sf_neg(X), X) \w
       assume in(op(x, y1), f_sf_neg(X)) \wedge in(op(x, y2), f_sf_neg(X)) {
         split in(op(x, y1), f_sf_neg(X)) \wedge in(op(x, y2), f_sf_neg(X))
         apply invoke rightward f_sf_neg.existence for X, op(x, y1)
-        split 2 in(op(x, y1), ftimes(X, tagged(five, X))) \wedge \exists \phi (in(\phi, X) \wedge equal(op(x, y1), op(\phi, sf_neg(\phi))))
+        split 2 in(op(x, y1), ftimes(X, tagged(five, X))) \wedge \exists \phi (in(\phi, X) \wedge equal(op(x, y1), op(\phi, form_neg(\phi))))
         apply invoke rightward f_sf_neg.existence for X, op(x, y2)
-        split 2 in(op(x, y2), ftimes(X, tagged(five, X))) \wedge \exists \phi (in(\phi, X) \wedge equal(op(x, y2), op(\phi, sf_neg(\phi))))
-        some \phi1 such \exists \phi (in(\phi, X) \wedge equal(op(x, y1), op(\phi, sf_neg(\phi)))) {
-          split 2 in(\phi1, X) \wedge equal(op(x, y1), op(\phi1, sf_neg(\phi1)))
-          some \phi2 such \exists \phi (in(\phi, X) \wedge equal(op(x, y2), op(\phi, sf_neg(\phi)))) {
-            split 2 in(\phi2, X) \wedge equal(op(x, y2), op(\phi2, sf_neg(\phi2)))
-            apply invoke op_characterization for x, y1, \phi1, sf_neg(\phi1)
-            split equal(x, \phi1) \wedge equal(y1, sf_neg(\phi1))
-            apply invoke op_characterization for x, y2, \phi2, sf_neg(\phi2)
-            split equal(x, \phi2) \wedge equal(y2, sf_neg(\phi2))
-            substitute equal(y2, sf_neg(\phi2)) for \phi2: x
-            substitute equal(y1, sf_neg(\phi1)) for \phi1: x
-            substitute equal(y1, sf_neg(x)) for sf_neg(x): y2
+        split 2 in(op(x, y2), ftimes(X, tagged(five, X))) \wedge \exists \phi (in(\phi, X) \wedge equal(op(x, y2), op(\phi, form_neg(\phi))))
+        some \phi1 such \exists \phi (in(\phi, X) \wedge equal(op(x, y1), op(\phi, form_neg(\phi)))) {
+          split 2 in(\phi1, X) \wedge equal(op(x, y1), op(\phi1, form_neg(\phi1)))
+          some \phi2 such \exists \phi (in(\phi, X) \wedge equal(op(x, y2), op(\phi, form_neg(\phi)))) {
+            split 2 in(\phi2, X) \wedge equal(op(x, y2), op(\phi2, form_neg(\phi2)))
+            apply invoke op_characterization for x, y1, \phi1, form_neg(\phi1)
+            split equal(x, \phi1) \wedge equal(y1, form_neg(\phi1))
+            apply invoke op_characterization for x, y2, \phi2, form_neg(\phi2)
+            split equal(x, \phi2) \wedge equal(y2, form_neg(\phi2))
+            substitute equal(y2, form_neg(\phi2)) for \phi2: x
+            substitute equal(y1, form_neg(\phi1)) for \phi1: x
+            substitute equal(y1, form_neg(x)) for form_neg(x): y2
           }
         }
       }
@@ -379,27 +379,27 @@ theorem f_sf_neg_props \forall X (fun(f_sf_neg(X)) \wedge dom(f_sf_neg(X), X) \w
     connect fun(f_sf_neg(X))
     any \phi {
       assume in(\phi, X) {
-        fold for sf_neg[1] conclude equal(sf_neg(\phi), op(five, \phi))
-        connect in(\phi, X) \wedge equal(sf_neg(\phi), op(five, \phi))
-        lift for \phi conclude \exists u (in(u, X) \wedge equal(sf_neg(\phi), op(five, u)))
-        apply invoke leftward tagged.existence for five, X, sf_neg(\phi)
-        connect in(\phi, X) \wedge in(sf_neg(\phi), tagged(five, X)) \wedge equal(op(\phi, sf_neg(\phi)), op(\phi, sf_neg(\phi)))
-        lift for \phi, sf_neg(\phi) conclude \exists a \exists b (in(a, X) \wedge in(b, tagged(five, X)) \wedge equal(op(\phi, sf_neg(\phi)), op(a, b)))
-        apply invoke leftward ftimes_characterization for X, tagged(five, X), op(\phi, sf_neg(\phi))
-        connect in(\phi, X) \wedge equal(op(\phi, sf_neg(\phi)), op(\phi, sf_neg(\phi)))
-        lift for \phi conclude \exists u (in(u, X) \wedge equal(op(\phi, sf_neg(\phi)), op(u, sf_neg(u))))
-        connect in(op(\phi, sf_neg(\phi)), ftimes(X, tagged(five, X))) \wedge \exists u (in(u, X) \wedge equal(op(\phi, sf_neg(\phi)), op(u, sf_neg(u))))
-        apply invoke leftward f_sf_neg.existence for X, op(\phi, sf_neg(\phi))
-        lift for sf_neg(\phi) conclude \exists y (in(op(\phi, y), f_sf_neg(X)))
+        fold for form_neg[1] conclude equal(form_neg(\phi), op(five, \phi))
+        connect in(\phi, X) \wedge equal(form_neg(\phi), op(five, \phi))
+        lift for \phi conclude \exists u (in(u, X) \wedge equal(form_neg(\phi), op(five, u)))
+        apply invoke leftward tagged.existence for five, X, form_neg(\phi)
+        connect in(\phi, X) \wedge in(form_neg(\phi), tagged(five, X)) \wedge equal(op(\phi, form_neg(\phi)), op(\phi, form_neg(\phi)))
+        lift for \phi, form_neg(\phi) conclude \exists a \exists b (in(a, X) \wedge in(b, tagged(five, X)) \wedge equal(op(\phi, form_neg(\phi)), op(a, b)))
+        apply invoke leftward ftimes_characterization for X, tagged(five, X), op(\phi, form_neg(\phi))
+        connect in(\phi, X) \wedge equal(op(\phi, form_neg(\phi)), op(\phi, form_neg(\phi)))
+        lift for \phi conclude \exists u (in(u, X) \wedge equal(op(\phi, form_neg(\phi)), op(u, form_neg(u))))
+        connect in(op(\phi, form_neg(\phi)), ftimes(X, tagged(five, X))) \wedge \exists u (in(u, X) \wedge equal(op(\phi, form_neg(\phi)), op(u, form_neg(u))))
+        apply invoke leftward f_sf_neg.existence for X, op(\phi, form_neg(\phi))
+        lift for form_neg(\phi) conclude \exists y (in(op(\phi, y), f_sf_neg(X)))
       }
       assume \exists y (in(op(\phi, y), f_sf_neg(X))) {
         some y such \exists y (in(op(\phi, y), f_sf_neg(X))) {
           apply invoke rightward f_sf_neg.existence for X, op(\phi, y)
-          split 2 in(op(\phi, y), ftimes(X, tagged(five, X))) \wedge \exists u (in(u, X) \wedge equal(op(\phi, y), op(u, sf_neg(u))))
-          some u such \exists u (in(u, X) \wedge equal(op(\phi, y), op(u, sf_neg(u)))) {
-            split in(u, X) \wedge equal(op(\phi, y), op(u, sf_neg(u)))
-            apply invoke op_characterization for \phi, y, u, sf_neg(u)
-            split 1 equal(\phi, u) \wedge equal(y, sf_neg(u))
+          split 2 in(op(\phi, y), ftimes(X, tagged(five, X))) \wedge \exists u (in(u, X) \wedge equal(op(\phi, y), op(u, form_neg(u))))
+          some u such \exists u (in(u, X) \wedge equal(op(\phi, y), op(u, form_neg(u)))) {
+            split in(u, X) \wedge equal(op(\phi, y), op(u, form_neg(u)))
+            apply invoke op_characterization for \phi, y, u, form_neg(u)
+            split 1 equal(\phi, u) \wedge equal(y, form_neg(u))
             substitute in(u, X) for u: \phi
           }
         }
@@ -413,60 +413,60 @@ theorem f_sf_neg_props \forall X (fun(f_sf_neg(X)) \wedge dom(f_sf_neg(X), X) \w
         apply invoke rightward ran(f_sf_neg(X), fran(f_sf_neg(X))) for \psi
         some \phi such \exists \phi (in(op(\phi, \psi), f_sf_neg(X))) {
           apply invoke rightward f_sf_neg.existence for X, op(\phi, \psi)
-          split 2 in(op(\phi, \psi), ftimes(X, tagged(five, X))) \wedge \exists u (in(u, X) \wedge equal(op(\phi, \psi), op(u, sf_neg(u))))
-          some u such \exists u (in(u, X) \wedge equal(op(\phi, \psi), op(u, sf_neg(u)))) {
-            split in(u, X) \wedge equal(op(\phi, \psi), op(u, sf_neg(u)))
-            apply invoke op_characterization for \phi, \psi, u, sf_neg(u)
-            split 2 equal(\phi, u) \wedge equal(\psi, sf_neg(u))
-            connect in(u, X) \wedge equal(\psi, sf_neg(u))
-            lift for u conclude \exists u (in(u, X) \wedge equal(\psi, sf_neg(u)))
+          split 2 in(op(\phi, \psi), ftimes(X, tagged(five, X))) \wedge \exists u (in(u, X) \wedge equal(op(\phi, \psi), op(u, form_neg(u))))
+          some u such \exists u (in(u, X) \wedge equal(op(\phi, \psi), op(u, form_neg(u)))) {
+            split in(u, X) \wedge equal(op(\phi, \psi), op(u, form_neg(u)))
+            apply invoke op_characterization for \phi, \psi, u, form_neg(u)
+            split 2 equal(\phi, u) \wedge equal(\psi, form_neg(u))
+            connect in(u, X) \wedge equal(\psi, form_neg(u))
+            lift for u conclude \exists u (in(u, X) \wedge equal(\psi, form_neg(u)))
           }
         }
       }
-      assume \exists \phi (in(\phi, X) \wedge equal(\psi, sf_neg(\phi))) {
-        some \phi such \exists \phi (in(\phi, X) \wedge equal(\psi, sf_neg(\phi))) {
-          split in(\phi, X) \wedge equal(\psi, sf_neg(\phi))
-          fold for sf_neg[1] conclude equal(sf_neg(\phi), op(five, \phi))
-          connect in(\phi, X) \wedge equal(sf_neg(\phi), op(five, \phi))
-          lift for \phi conclude \exists u (in(u, X) \wedge equal(sf_neg(\phi), op(five, u)))
-          apply invoke leftward tagged.existence for five, X, sf_neg(\phi)
-          substitute in(sf_neg(\phi), tagged(five, X)) for sf_neg(\phi): \psi
+      assume \exists \phi (in(\phi, X) \wedge equal(\psi, form_neg(\phi))) {
+        some \phi such \exists \phi (in(\phi, X) \wedge equal(\psi, form_neg(\phi))) {
+          split in(\phi, X) \wedge equal(\psi, form_neg(\phi))
+          fold for form_neg[1] conclude equal(form_neg(\phi), op(five, \phi))
+          connect in(\phi, X) \wedge equal(form_neg(\phi), op(five, \phi))
+          lift for \phi conclude \exists u (in(u, X) \wedge equal(form_neg(\phi), op(five, u)))
+          apply invoke leftward tagged.existence for five, X, form_neg(\phi)
+          substitute in(form_neg(\phi), tagged(five, X)) for form_neg(\phi): \psi
           connect in(\phi, X) \wedge in(\psi, tagged(five, X)) \wedge equal(op(\phi, \psi), op(\phi, \psi))
           lift for \phi, \psi conclude \exists a \exists b (in(a, X) \wedge in(b, tagged(five, X)) \wedge equal(op(\phi, \psi), op(a, b)))
           apply invoke leftward ftimes_characterization for X, tagged(five, X), op(\phi, \psi)
-          substitute equal(op(\phi, \psi), op(\phi, \psi)) for \psi[2]: sf_neg(\phi)
-          connect in(\phi, X) \wedge equal(op(\phi, \psi), op(\phi, sf_neg(\phi)))
-          lift for \phi conclude \exists u (in(u, X) \wedge equal(op(\phi, \psi), op(u, sf_neg(u))))
-          connect in(op(\phi, \psi), ftimes(X, tagged(five, X))) \wedge \exists u (in(u, X) \wedge equal(op(\phi, \psi), op(u, sf_neg(u))))
+          substitute equal(op(\phi, \psi), op(\phi, \psi)) for \psi[2]: form_neg(\phi)
+          connect in(\phi, X) \wedge equal(op(\phi, \psi), op(\phi, form_neg(\phi)))
+          lift for \phi conclude \exists u (in(u, X) \wedge equal(op(\phi, \psi), op(u, form_neg(u))))
+          connect in(op(\phi, \psi), ftimes(X, tagged(five, X))) \wedge \exists u (in(u, X) \wedge equal(op(\phi, \psi), op(u, form_neg(u))))
           apply invoke leftward f_sf_neg.existence for X, op(\phi, \psi)
           lift for \phi conclude \exists u (in(op(u, \psi), f_sf_neg(X)))
           apply invoke leftward ran(f_sf_neg(X), fran(f_sf_neg(X))) for \psi
         }
       }
-      connect in(\psi, fran(f_sf_neg(X))) \leftrightarrow \exists \phi (in(\phi, X) \wedge equal(\psi, sf_neg(\phi)))
+      connect in(\psi, fran(f_sf_neg(X))) \leftrightarrow \exists \phi (in(\phi, X) \wedge equal(\psi, form_neg(\phi)))
     }
-    connect fun(f_sf_neg(X)) \wedge dom(f_sf_neg(X), X) \wedge \forall \psi (in(\psi, fran(f_sf_neg(X))) \leftrightarrow \exists \phi (in(\phi, X) \wedge equal(\psi, sf_neg(\phi))))
+    connect fun(f_sf_neg(X)) \wedge dom(f_sf_neg(X), X) \wedge \forall \psi (in(\psi, fran(f_sf_neg(X))) \leftrightarrow \exists \phi (in(\phi, X) \wedge equal(\psi, form_neg(\phi))))
   }
 }
 
-theorem f_sf_and_exists_uniquely \forall X \exists! f \forall z (in(z, f) \leftrightarrow in(z, ftimes(ftimes(X, X), tagged(six, ftimes(X, X)))) \wedge \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(z, op(op(\phi, \psi), sf_and(\phi, \psi))))) {
+theorem f_sf_and_exists_uniquely \forall X \exists! f \forall z (in(z, f) \leftrightarrow in(z, ftimes(ftimes(X, X), tagged(six, ftimes(X, X)))) \wedge \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(z, op(op(\phi, \psi), form_and(\phi, \psi))))) {
   any X {
-    apply separation_exists_uniquely for ftimes(ftimes(X, X), tagged(six, ftimes(X, X))), \lambda^P z. \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(z, op(op(\phi, \psi), sf_and(\phi, \psi))))
-    expand \exists! f (sep(ftimes(ftimes(X, X), tagged(six, ftimes(X, X))), \lambda^P z. \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(z, op(op(\phi, \psi), sf_and(\phi, \psi)))), f)) for sep
+    apply separation_exists_uniquely for ftimes(ftimes(X, X), tagged(six, ftimes(X, X))), \lambda^P z. \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(z, op(op(\phi, \psi), form_and(\phi, \psi))))
+    expand \exists! f (sep(ftimes(ftimes(X, X), tagged(six, ftimes(X, X))), \lambda^P z. \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(z, op(op(\phi, \psi), form_and(\phi, \psi)))), f)) for sep
   }
 }
 
 definition function f_sf_and by f_sf_and_exists_uniquely
 
-theorem f_sf_and_props \forall X (fun(f_sf_and(X)) \wedge dom(f_sf_and(X), ftimes(X, X)) \wedge \forall \chi (in(\chi, fran(f_sf_and(X))) \leftrightarrow \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(\chi, sf_and(\phi, \psi))))) {
+theorem f_sf_and_props \forall X (fun(f_sf_and(X)) \wedge dom(f_sf_and(X), ftimes(X, X)) \wedge \forall \chi (in(\chi, fran(f_sf_and(X))) \leftrightarrow \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(\chi, form_and(\phi, \psi))))) {
   any X {
     any z {
       assume in(z, f_sf_and(X)) {
         apply invoke rightward f_sf_and.existence for X, z
-        split 2 in(z, ftimes(ftimes(X, X), tagged(six, ftimes(X, X)))) \wedge \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(z, op(op(\phi, \psi), sf_and(\phi, \psi))))
-        some \phi, \psi such \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(z, op(op(\phi, \psi), sf_and(\phi, \psi)))) {
-          split 3 in(\phi, X) \wedge in(\psi, X) \wedge equal(z, op(op(\phi, \psi), sf_and(\phi, \psi)))
-          lift for op(\phi, \psi), sf_and(\phi, \psi) conclude \exists a \exists b (equal(z, op(a, b)))
+        split 2 in(z, ftimes(ftimes(X, X), tagged(six, ftimes(X, X)))) \wedge \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(z, op(op(\phi, \psi), form_and(\phi, \psi))))
+        some \phi, \psi such \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(z, op(op(\phi, \psi), form_and(\phi, \psi)))) {
+          split 3 in(\phi, X) \wedge in(\psi, X) \wedge equal(z, op(op(\phi, \psi), form_and(\phi, \psi)))
+          lift for op(\phi, \psi), form_and(\phi, \psi) conclude \exists a \exists b (equal(z, op(a, b)))
         }
       }
     }
@@ -475,22 +475,22 @@ theorem f_sf_and_props \forall X (fun(f_sf_and(X)) \wedge dom(f_sf_and(X), ftime
       assume in(op(p, y1), f_sf_and(X)) \wedge in(op(p, y2), f_sf_and(X)) {
         split in(op(p, y1), f_sf_and(X)) \wedge in(op(p, y2), f_sf_and(X))
         apply invoke rightward f_sf_and.existence for X, op(p, y1)
-        split 2 in(op(p, y1), ftimes(ftimes(X, X), tagged(six, ftimes(X, X)))) \wedge \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(op(p, y1), op(op(\phi, \psi), sf_and(\phi, \psi))))
+        split 2 in(op(p, y1), ftimes(ftimes(X, X), tagged(six, ftimes(X, X)))) \wedge \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(op(p, y1), op(op(\phi, \psi), form_and(\phi, \psi))))
         apply invoke rightward f_sf_and.existence for X, op(p, y2)
-        split 2 in(op(p, y2), ftimes(ftimes(X, X), tagged(six, ftimes(X, X)))) \wedge \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(op(p, y2), op(op(\phi, \psi), sf_and(\phi, \psi))))
-        some \phi1, \psi1 such \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(op(p, y1), op(op(\phi, \psi), sf_and(\phi, \psi)))) {
-          split 3 in(\phi1, X) \wedge in(\psi1, X) \wedge equal(op(p, y1), op(op(\phi1, \psi1), sf_and(\phi1, \psi1)))
-          some \phi2, \psi2 such \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(op(p, y2), op(op(\phi, \psi), sf_and(\phi, \psi)))) {
-            split 3 in(\phi2, X) \wedge in(\psi2, X) \wedge equal(op(p, y2), op(op(\phi2, \psi2), sf_and(\phi2, \psi2)))
-            apply invoke op_characterization for p, y1, op(\phi1, \psi1), sf_and(\phi1, \psi1)
-            split equal(p, op(\phi1, \psi1)) \wedge equal(y1, sf_and(\phi1, \psi1))
-            apply invoke op_characterization for p, y2, op(\phi2, \psi2), sf_and(\phi2, \psi2)
-            split equal(p, op(\phi2, \psi2)) \wedge equal(y2, sf_and(\phi2, \psi2))
+        split 2 in(op(p, y2), ftimes(ftimes(X, X), tagged(six, ftimes(X, X)))) \wedge \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(op(p, y2), op(op(\phi, \psi), form_and(\phi, \psi))))
+        some \phi1, \psi1 such \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(op(p, y1), op(op(\phi, \psi), form_and(\phi, \psi)))) {
+          split 3 in(\phi1, X) \wedge in(\psi1, X) \wedge equal(op(p, y1), op(op(\phi1, \psi1), form_and(\phi1, \psi1)))
+          some \phi2, \psi2 such \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(op(p, y2), op(op(\phi, \psi), form_and(\phi, \psi)))) {
+            split 3 in(\phi2, X) \wedge in(\psi2, X) \wedge equal(op(p, y2), op(op(\phi2, \psi2), form_and(\phi2, \psi2)))
+            apply invoke op_characterization for p, y1, op(\phi1, \psi1), form_and(\phi1, \psi1)
+            split equal(p, op(\phi1, \psi1)) \wedge equal(y1, form_and(\phi1, \psi1))
+            apply invoke op_characterization for p, y2, op(\phi2, \psi2), form_and(\phi2, \psi2)
+            split equal(p, op(\phi2, \psi2)) \wedge equal(y2, form_and(\phi2, \psi2))
             substitute equal(p, op(\phi1, \psi1)) for p: op(\phi2, \psi2)
             apply invoke op_characterization for \phi2, \psi2, \phi1, \psi1
             split equal(\phi2, \phi1) \wedge equal(\psi2, \psi1)
-            substitute equal(y2, sf_and(\phi2, \psi2)) for \phi2: \phi1, \psi2: \psi1
-            substitute equal(y1, sf_and(\phi1, \psi1)) for sf_and(\phi1, \psi1): y2
+            substitute equal(y2, form_and(\phi2, \psi2)) for \phi2: \phi1, \psi2: \psi1
+            substitute equal(y1, form_and(\phi1, \psi1)) for form_and(\phi1, \psi1): y2
           }
         }
       }
@@ -501,30 +501,30 @@ theorem f_sf_and_props \forall X (fun(f_sf_and(X)) \wedge dom(f_sf_and(X), ftime
         apply invoke rightward ftimes_characterization for X, X, p
         some \phi, \psi such \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(p, op(\phi, \psi))) {
           split in(\phi, X) \wedge in(\psi, X) \wedge equal(p, op(\phi, \psi))
-          fold for sf_and[1] conclude equal(sf_and(\phi, \psi), op(six, op(\phi, \psi)))
-          substitute equal(sf_and(\phi, \psi), op(six, op(\phi, \psi))) for op(\phi, \psi): p
-          connect in(p, ftimes(X, X)) \wedge equal(sf_and(\phi, \psi), op(six, p))
-          lift for p conclude \exists u (in(u, ftimes(X, X)) \wedge equal(sf_and(\phi, \psi), op(six, u)))
-          apply invoke leftward tagged.existence for six, ftimes(X, X), sf_and(\phi, \psi)
-          connect in(p, ftimes(X, X)) \wedge in(sf_and(\phi, \psi), tagged(six, ftimes(X, X))) \wedge equal(op(p, sf_and(\phi, \psi)), op(p, sf_and(\phi, \psi)))
-          lift for p, sf_and(\phi, \psi) conclude \exists a \exists b (in(a, ftimes(X, X)) \wedge in(b, tagged(six, ftimes(X, X))) \wedge equal(op(p, sf_and(\phi, \psi)), op(a, b)))
-          apply invoke leftward ftimes_characterization for ftimes(X, X), tagged(six, ftimes(X, X)), op(p, sf_and(\phi, \psi))
-          substitute equal(op(p, sf_and(\phi, \psi)), op(p, sf_and(\phi, \psi))) for p[2]: op(\phi, \psi)
-          connect in(\phi, X) \wedge in(\psi, X) \wedge equal(op(p, sf_and(\phi, \psi)), op(op(\phi, \psi), sf_and(\phi, \psi)))
-          lift for \phi, \psi conclude \exists \phi1 \exists \psi1 (in(\phi1, X) \wedge in(\psi1, X) \wedge equal(op(p, sf_and(\phi, \psi)), op(op(\phi1, \psi1), sf_and(\phi1, \psi1))))
-          connect in(op(p, sf_and(\phi, \psi)), ftimes(ftimes(X, X), tagged(six, ftimes(X, X)))) \wedge \exists \phi1 \exists \psi1 (in(\phi1, X) \wedge in(\psi1, X) \wedge equal(op(p, sf_and(\phi, \psi)), op(op(\phi1, \psi1), sf_and(\phi1, \psi1))))
-          apply invoke leftward f_sf_and.existence for X, op(p, sf_and(\phi, \psi))
-          lift for sf_and(\phi, \psi) conclude \exists y (in(op(p, y), f_sf_and(X)))
+          fold for form_and[1] conclude equal(form_and(\phi, \psi), op(six, op(\phi, \psi)))
+          substitute equal(form_and(\phi, \psi), op(six, op(\phi, \psi))) for op(\phi, \psi): p
+          connect in(p, ftimes(X, X)) \wedge equal(form_and(\phi, \psi), op(six, p))
+          lift for p conclude \exists u (in(u, ftimes(X, X)) \wedge equal(form_and(\phi, \psi), op(six, u)))
+          apply invoke leftward tagged.existence for six, ftimes(X, X), form_and(\phi, \psi)
+          connect in(p, ftimes(X, X)) \wedge in(form_and(\phi, \psi), tagged(six, ftimes(X, X))) \wedge equal(op(p, form_and(\phi, \psi)), op(p, form_and(\phi, \psi)))
+          lift for p, form_and(\phi, \psi) conclude \exists a \exists b (in(a, ftimes(X, X)) \wedge in(b, tagged(six, ftimes(X, X))) \wedge equal(op(p, form_and(\phi, \psi)), op(a, b)))
+          apply invoke leftward ftimes_characterization for ftimes(X, X), tagged(six, ftimes(X, X)), op(p, form_and(\phi, \psi))
+          substitute equal(op(p, form_and(\phi, \psi)), op(p, form_and(\phi, \psi))) for p[2]: op(\phi, \psi)
+          connect in(\phi, X) \wedge in(\psi, X) \wedge equal(op(p, form_and(\phi, \psi)), op(op(\phi, \psi), form_and(\phi, \psi)))
+          lift for \phi, \psi conclude \exists \phi1 \exists \psi1 (in(\phi1, X) \wedge in(\psi1, X) \wedge equal(op(p, form_and(\phi, \psi)), op(op(\phi1, \psi1), form_and(\phi1, \psi1))))
+          connect in(op(p, form_and(\phi, \psi)), ftimes(ftimes(X, X), tagged(six, ftimes(X, X)))) \wedge \exists \phi1 \exists \psi1 (in(\phi1, X) \wedge in(\psi1, X) \wedge equal(op(p, form_and(\phi, \psi)), op(op(\phi1, \psi1), form_and(\phi1, \psi1))))
+          apply invoke leftward f_sf_and.existence for X, op(p, form_and(\phi, \psi))
+          lift for form_and(\phi, \psi) conclude \exists y (in(op(p, y), f_sf_and(X)))
         }
       }
       assume \exists y (in(op(p, y), f_sf_and(X))) {
         some y such \exists y (in(op(p, y), f_sf_and(X))) {
           apply invoke rightward f_sf_and.existence for X, op(p, y)
-          split 2 in(op(p, y), ftimes(ftimes(X, X), tagged(six, ftimes(X, X)))) \wedge \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(op(p, y), op(op(\phi, \psi), sf_and(\phi, \psi))))
-          some \phi, \psi such \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(op(p, y), op(op(\phi, \psi), sf_and(\phi, \psi)))) {
-            split in(\phi, X) \wedge in(\psi, X) \wedge equal(op(p, y), op(op(\phi, \psi), sf_and(\phi, \psi)))
-            apply invoke op_characterization for p, y, op(\phi, \psi), sf_and(\phi, \psi)
-            split 1 equal(p, op(\phi, \psi)) \wedge equal(y, sf_and(\phi, \psi))
+          split 2 in(op(p, y), ftimes(ftimes(X, X), tagged(six, ftimes(X, X)))) \wedge \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(op(p, y), op(op(\phi, \psi), form_and(\phi, \psi))))
+          some \phi, \psi such \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(op(p, y), op(op(\phi, \psi), form_and(\phi, \psi)))) {
+            split in(\phi, X) \wedge in(\psi, X) \wedge equal(op(p, y), op(op(\phi, \psi), form_and(\phi, \psi)))
+            apply invoke op_characterization for p, y, op(\phi, \psi), form_and(\phi, \psi)
+            split 1 equal(p, op(\phi, \psi)) \wedge equal(y, form_and(\phi, \psi))
             connect in(\phi, X) \wedge in(\psi, X) \wedge equal(p, op(\phi, \psi))
             lift for \phi, \psi conclude \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(p, op(\phi, \psi)))
             apply invoke leftward ftimes_characterization for X, X, p
@@ -540,62 +540,62 @@ theorem f_sf_and_props \forall X (fun(f_sf_and(X)) \wedge dom(f_sf_and(X), ftime
         apply invoke rightward ran(f_sf_and(X), fran(f_sf_and(X))) for \chi
         some p such \exists p (in(op(p, \chi), f_sf_and(X))) {
           apply invoke rightward f_sf_and.existence for X, op(p, \chi)
-          split 2 in(op(p, \chi), ftimes(ftimes(X, X), tagged(six, ftimes(X, X)))) \wedge \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(op(p, \chi), op(op(\phi, \psi), sf_and(\phi, \psi))))
-          some \phi, \psi such \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(op(p, \chi), op(op(\phi, \psi), sf_and(\phi, \psi)))) {
-            split in(\phi, X) \wedge in(\psi, X) \wedge equal(op(p, \chi), op(op(\phi, \psi), sf_and(\phi, \psi)))
-            apply invoke op_characterization for p, \chi, op(\phi, \psi), sf_and(\phi, \psi)
-            split 2 equal(p, op(\phi, \psi)) \wedge equal(\chi, sf_and(\phi, \psi))
-            connect in(\phi, X) \wedge in(\psi, X) \wedge equal(\chi, sf_and(\phi, \psi))
-            lift for \phi, \psi conclude \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(\chi, sf_and(\phi, \psi)))
+          split 2 in(op(p, \chi), ftimes(ftimes(X, X), tagged(six, ftimes(X, X)))) \wedge \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(op(p, \chi), op(op(\phi, \psi), form_and(\phi, \psi))))
+          some \phi, \psi such \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(op(p, \chi), op(op(\phi, \psi), form_and(\phi, \psi)))) {
+            split in(\phi, X) \wedge in(\psi, X) \wedge equal(op(p, \chi), op(op(\phi, \psi), form_and(\phi, \psi)))
+            apply invoke op_characterization for p, \chi, op(\phi, \psi), form_and(\phi, \psi)
+            split 2 equal(p, op(\phi, \psi)) \wedge equal(\chi, form_and(\phi, \psi))
+            connect in(\phi, X) \wedge in(\psi, X) \wedge equal(\chi, form_and(\phi, \psi))
+            lift for \phi, \psi conclude \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(\chi, form_and(\phi, \psi)))
           }
         }
       }
-      assume \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(\chi, sf_and(\phi, \psi))) {
-        some \phi, \psi such \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(\chi, sf_and(\phi, \psi))) {
-          split in(\phi, X) \wedge in(\psi, X) \wedge equal(\chi, sf_and(\phi, \psi))
+      assume \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(\chi, form_and(\phi, \psi))) {
+        some \phi, \psi such \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(\chi, form_and(\phi, \psi))) {
+          split in(\phi, X) \wedge in(\psi, X) \wedge equal(\chi, form_and(\phi, \psi))
           connect in(\phi, X) \wedge in(\psi, X) \wedge equal(op(\phi, \psi), op(\phi, \psi))
           lift for \phi, \psi conclude \exists a \exists b (in(a, X) \wedge in(b, X) \wedge equal(op(\phi, \psi), op(a, b)))
           apply invoke leftward ftimes_characterization for X, X, op(\phi, \psi)
-          expand equal(\chi, sf_and(\phi, \psi)) for sf_and
+          expand equal(\chi, form_and(\phi, \psi)) for form_and
           connect in(op(\phi, \psi), ftimes(X, X)) \wedge equal(\chi, op(six, op(\phi, \psi)))
           lift for op(\phi, \psi) conclude \exists u (in(u, ftimes(X, X)) \wedge equal(\chi, op(six, u)))
           apply invoke leftward tagged.existence for six, ftimes(X, X), \chi
           connect in(op(\phi, \psi), ftimes(X, X)) \wedge in(\chi, tagged(six, ftimes(X, X))) \wedge equal(op(op(\phi, \psi), \chi), op(op(\phi, \psi), \chi))
           lift for op(\phi, \psi), \chi conclude \exists a \exists b (in(a, ftimes(X, X)) \wedge in(b, tagged(six, ftimes(X, X))) \wedge equal(op(op(\phi, \psi), \chi), op(a, b)))
           apply invoke leftward ftimes_characterization for ftimes(X, X), tagged(six, ftimes(X, X)), op(op(\phi, \psi), \chi)
-          substitute equal(op(op(\phi, \psi), \chi), op(op(\phi, \psi), \chi)) for \chi[2]: sf_and(\phi, \psi)
-          connect in(\phi, X) \wedge in(\psi, X) \wedge equal(op(op(\phi, \psi), \chi), op(op(\phi, \psi), sf_and(\phi, \psi)))
-          lift for \phi, \psi conclude \exists \phi1 \exists \psi1 (in(\phi1, X) \wedge in(\psi1, X) \wedge equal(op(op(\phi, \psi), \chi), op(op(\phi1, \psi1), sf_and(\phi1, \psi1))))
-          connect in(op(op(\phi, \psi), \chi), ftimes(ftimes(X, X), tagged(six, ftimes(X, X)))) \wedge \exists \phi1 \exists \psi1 (in(\phi1, X) \wedge in(\psi1, X) \wedge equal(op(op(\phi, \psi), \chi), op(op(\phi1, \psi1), sf_and(\phi1, \psi1))))
+          substitute equal(op(op(\phi, \psi), \chi), op(op(\phi, \psi), \chi)) for \chi[2]: form_and(\phi, \psi)
+          connect in(\phi, X) \wedge in(\psi, X) \wedge equal(op(op(\phi, \psi), \chi), op(op(\phi, \psi), form_and(\phi, \psi)))
+          lift for \phi, \psi conclude \exists \phi1 \exists \psi1 (in(\phi1, X) \wedge in(\psi1, X) \wedge equal(op(op(\phi, \psi), \chi), op(op(\phi1, \psi1), form_and(\phi1, \psi1))))
+          connect in(op(op(\phi, \psi), \chi), ftimes(ftimes(X, X), tagged(six, ftimes(X, X)))) \wedge \exists \phi1 \exists \psi1 (in(\phi1, X) \wedge in(\psi1, X) \wedge equal(op(op(\phi, \psi), \chi), op(op(\phi1, \psi1), form_and(\phi1, \psi1))))
           apply invoke leftward f_sf_and.existence for X, op(op(\phi, \psi), \chi)
           lift for op(\phi, \psi) conclude \exists p (in(op(p, \chi), f_sf_and(X)))
           apply invoke leftward ran(f_sf_and(X), fran(f_sf_and(X))) for \chi
         }
       }
-      connect in(\chi, fran(f_sf_and(X))) \leftrightarrow \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(\chi, sf_and(\phi, \psi)))
+      connect in(\chi, fran(f_sf_and(X))) \leftrightarrow \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(\chi, form_and(\phi, \psi)))
     }
-    connect fun(f_sf_and(X)) \wedge dom(f_sf_and(X), ftimes(X, X)) \wedge \forall \chi (in(\chi, fran(f_sf_and(X))) \leftrightarrow \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(\chi, sf_and(\phi, \psi))))
+    connect fun(f_sf_and(X)) \wedge dom(f_sf_and(X), ftimes(X, X)) \wedge \forall \chi (in(\chi, fran(f_sf_and(X))) \leftrightarrow \exists \phi \exists \psi (in(\phi, X) \wedge in(\psi, X) \wedge equal(\chi, form_and(\phi, \psi))))
   }
 }
 
-theorem f_sf_ex_exists_uniquely \forall X \exists! f \forall z (in(z, f) \leftrightarrow in(z, ftimes(ftimes(omega, X), tagged(seven, ftimes(omega, X)))) \wedge \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(z, op(op(v, \phi), sf_exists(v, \phi))))) {
+theorem f_sf_ex_exists_uniquely \forall X \exists! f \forall z (in(z, f) \leftrightarrow in(z, ftimes(ftimes(omega, X), tagged(seven, ftimes(omega, X)))) \wedge \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(z, op(op(v, \phi), form_exists(v, \phi))))) {
   any X {
-    apply separation_exists_uniquely for ftimes(ftimes(omega, X), tagged(seven, ftimes(omega, X))), \lambda^P z. \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(z, op(op(v, \phi), sf_exists(v, \phi))))
-    expand \exists! f (sep(ftimes(ftimes(omega, X), tagged(seven, ftimes(omega, X))), \lambda^P z. \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(z, op(op(v, \phi), sf_exists(v, \phi)))), f)) for sep
+    apply separation_exists_uniquely for ftimes(ftimes(omega, X), tagged(seven, ftimes(omega, X))), \lambda^P z. \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(z, op(op(v, \phi), form_exists(v, \phi))))
+    expand \exists! f (sep(ftimes(ftimes(omega, X), tagged(seven, ftimes(omega, X))), \lambda^P z. \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(z, op(op(v, \phi), form_exists(v, \phi)))), f)) for sep
   }
 }
 
 definition function f_sf_ex by f_sf_ex_exists_uniquely
 
-theorem f_sf_ex_props \forall X (fun(f_sf_ex(X)) \wedge dom(f_sf_ex(X), ftimes(omega, X)) \wedge \forall \chi (in(\chi, fran(f_sf_ex(X))) \leftrightarrow \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(\chi, sf_exists(v, \phi))))) {
+theorem f_sf_ex_props \forall X (fun(f_sf_ex(X)) \wedge dom(f_sf_ex(X), ftimes(omega, X)) \wedge \forall \chi (in(\chi, fran(f_sf_ex(X))) \leftrightarrow \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(\chi, form_exists(v, \phi))))) {
   any X {
     any z {
       assume in(z, f_sf_ex(X)) {
         apply invoke rightward f_sf_ex.existence for X, z
-        split 2 in(z, ftimes(ftimes(omega, X), tagged(seven, ftimes(omega, X)))) \wedge \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(z, op(op(v, \phi), sf_exists(v, \phi))))
-        some v, \phi such \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(z, op(op(v, \phi), sf_exists(v, \phi)))) {
-          split 3 in(v, omega) \wedge in(\phi, X) \wedge equal(z, op(op(v, \phi), sf_exists(v, \phi)))
-          lift for op(v, \phi), sf_exists(v, \phi) conclude \exists a \exists b (equal(z, op(a, b)))
+        split 2 in(z, ftimes(ftimes(omega, X), tagged(seven, ftimes(omega, X)))) \wedge \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(z, op(op(v, \phi), form_exists(v, \phi))))
+        some v, \phi such \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(z, op(op(v, \phi), form_exists(v, \phi)))) {
+          split 3 in(v, omega) \wedge in(\phi, X) \wedge equal(z, op(op(v, \phi), form_exists(v, \phi)))
+          lift for op(v, \phi), form_exists(v, \phi) conclude \exists a \exists b (equal(z, op(a, b)))
         }
       }
     }
@@ -604,22 +604,22 @@ theorem f_sf_ex_props \forall X (fun(f_sf_ex(X)) \wedge dom(f_sf_ex(X), ftimes(o
       assume in(op(p, y1), f_sf_ex(X)) \wedge in(op(p, y2), f_sf_ex(X)) {
         split in(op(p, y1), f_sf_ex(X)) \wedge in(op(p, y2), f_sf_ex(X))
         apply invoke rightward f_sf_ex.existence for X, op(p, y1)
-        split 2 in(op(p, y1), ftimes(ftimes(omega, X), tagged(seven, ftimes(omega, X)))) \wedge \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(op(p, y1), op(op(v, \phi), sf_exists(v, \phi))))
+        split 2 in(op(p, y1), ftimes(ftimes(omega, X), tagged(seven, ftimes(omega, X)))) \wedge \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(op(p, y1), op(op(v, \phi), form_exists(v, \phi))))
         apply invoke rightward f_sf_ex.existence for X, op(p, y2)
-        split 2 in(op(p, y2), ftimes(ftimes(omega, X), tagged(seven, ftimes(omega, X)))) \wedge \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(op(p, y2), op(op(v, \phi), sf_exists(v, \phi))))
-        some v1, \phi1 such \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(op(p, y1), op(op(v, \phi), sf_exists(v, \phi)))) {
-          split 3 in(v1, omega) \wedge in(\phi1, X) \wedge equal(op(p, y1), op(op(v1, \phi1), sf_exists(v1, \phi1)))
-          some v2, \phi2 such \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(op(p, y2), op(op(v, \phi), sf_exists(v, \phi)))) {
-            split 3 in(v2, omega) \wedge in(\phi2, X) \wedge equal(op(p, y2), op(op(v2, \phi2), sf_exists(v2, \phi2)))
-            apply invoke op_characterization for p, y1, op(v1, \phi1), sf_exists(v1, \phi1)
-            split equal(p, op(v1, \phi1)) \wedge equal(y1, sf_exists(v1, \phi1))
-            apply invoke op_characterization for p, y2, op(v2, \phi2), sf_exists(v2, \phi2)
-            split equal(p, op(v2, \phi2)) \wedge equal(y2, sf_exists(v2, \phi2))
+        split 2 in(op(p, y2), ftimes(ftimes(omega, X), tagged(seven, ftimes(omega, X)))) \wedge \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(op(p, y2), op(op(v, \phi), form_exists(v, \phi))))
+        some v1, \phi1 such \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(op(p, y1), op(op(v, \phi), form_exists(v, \phi)))) {
+          split 3 in(v1, omega) \wedge in(\phi1, X) \wedge equal(op(p, y1), op(op(v1, \phi1), form_exists(v1, \phi1)))
+          some v2, \phi2 such \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(op(p, y2), op(op(v, \phi), form_exists(v, \phi)))) {
+            split 3 in(v2, omega) \wedge in(\phi2, X) \wedge equal(op(p, y2), op(op(v2, \phi2), form_exists(v2, \phi2)))
+            apply invoke op_characterization for p, y1, op(v1, \phi1), form_exists(v1, \phi1)
+            split equal(p, op(v1, \phi1)) \wedge equal(y1, form_exists(v1, \phi1))
+            apply invoke op_characterization for p, y2, op(v2, \phi2), form_exists(v2, \phi2)
+            split equal(p, op(v2, \phi2)) \wedge equal(y2, form_exists(v2, \phi2))
             substitute equal(p, op(v1, \phi1)) for p: op(v2, \phi2)
             apply invoke op_characterization for v2, \phi2, v1, \phi1
             split equal(v2, v1) \wedge equal(\phi2, \phi1)
-            substitute equal(y2, sf_exists(v2, \phi2)) for v2: v1, \phi2: \phi1
-            substitute equal(y1, sf_exists(v1, \phi1)) for sf_exists(v1, \phi1): y2
+            substitute equal(y2, form_exists(v2, \phi2)) for v2: v1, \phi2: \phi1
+            substitute equal(y1, form_exists(v1, \phi1)) for form_exists(v1, \phi1): y2
           }
         }
       }
@@ -630,30 +630,30 @@ theorem f_sf_ex_props \forall X (fun(f_sf_ex(X)) \wedge dom(f_sf_ex(X), ftimes(o
         apply invoke rightward ftimes_characterization for omega, X, p
         some v, \phi such \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(p, op(v, \phi))) {
           split in(v, omega) \wedge in(\phi, X) \wedge equal(p, op(v, \phi))
-          fold for sf_exists[1] conclude equal(sf_exists(v, \phi), op(seven, op(v, \phi)))
-          substitute equal(sf_exists(v, \phi), op(seven, op(v, \phi))) for op(v, \phi): p
-          connect in(p, ftimes(omega, X)) \wedge equal(sf_exists(v, \phi), op(seven, p))
-          lift for p conclude \exists u (in(u, ftimes(omega, X)) \wedge equal(sf_exists(v, \phi), op(seven, u)))
-          apply invoke leftward tagged.existence for seven, ftimes(omega, X), sf_exists(v, \phi)
-          connect in(p, ftimes(omega, X)) \wedge in(sf_exists(v, \phi), tagged(seven, ftimes(omega, X))) \wedge equal(op(p, sf_exists(v, \phi)), op(p, sf_exists(v, \phi)))
-          lift for p, sf_exists(v, \phi) conclude \exists a \exists b (in(a, ftimes(omega, X)) \wedge in(b, tagged(seven, ftimes(omega, X))) \wedge equal(op(p, sf_exists(v, \phi)), op(a, b)))
-          apply invoke leftward ftimes_characterization for ftimes(omega, X), tagged(seven, ftimes(omega, X)), op(p, sf_exists(v, \phi))
-          substitute equal(op(p, sf_exists(v, \phi)), op(p, sf_exists(v, \phi))) for p[2]: op(v, \phi)
-          connect in(v, omega) \wedge in(\phi, X) \wedge equal(op(p, sf_exists(v, \phi)), op(op(v, \phi), sf_exists(v, \phi)))
-          lift for v, \phi conclude \exists v1 \exists \phi1 (in(v1, omega) \wedge in(\phi1, X) \wedge equal(op(p, sf_exists(v, \phi)), op(op(v1, \phi1), sf_exists(v1, \phi1))))
-          connect in(op(p, sf_exists(v, \phi)), ftimes(ftimes(omega, X), tagged(seven, ftimes(omega, X)))) \wedge \exists v1 \exists \phi1 (in(v1, omega) \wedge in(\phi1, X) \wedge equal(op(p, sf_exists(v, \phi)), op(op(v1, \phi1), sf_exists(v1, \phi1))))
-          apply invoke leftward f_sf_ex.existence for X, op(p, sf_exists(v, \phi))
-          lift for sf_exists(v, \phi) conclude \exists y (in(op(p, y), f_sf_ex(X)))
+          fold for form_exists[1] conclude equal(form_exists(v, \phi), op(seven, op(v, \phi)))
+          substitute equal(form_exists(v, \phi), op(seven, op(v, \phi))) for op(v, \phi): p
+          connect in(p, ftimes(omega, X)) \wedge equal(form_exists(v, \phi), op(seven, p))
+          lift for p conclude \exists u (in(u, ftimes(omega, X)) \wedge equal(form_exists(v, \phi), op(seven, u)))
+          apply invoke leftward tagged.existence for seven, ftimes(omega, X), form_exists(v, \phi)
+          connect in(p, ftimes(omega, X)) \wedge in(form_exists(v, \phi), tagged(seven, ftimes(omega, X))) \wedge equal(op(p, form_exists(v, \phi)), op(p, form_exists(v, \phi)))
+          lift for p, form_exists(v, \phi) conclude \exists a \exists b (in(a, ftimes(omega, X)) \wedge in(b, tagged(seven, ftimes(omega, X))) \wedge equal(op(p, form_exists(v, \phi)), op(a, b)))
+          apply invoke leftward ftimes_characterization for ftimes(omega, X), tagged(seven, ftimes(omega, X)), op(p, form_exists(v, \phi))
+          substitute equal(op(p, form_exists(v, \phi)), op(p, form_exists(v, \phi))) for p[2]: op(v, \phi)
+          connect in(v, omega) \wedge in(\phi, X) \wedge equal(op(p, form_exists(v, \phi)), op(op(v, \phi), form_exists(v, \phi)))
+          lift for v, \phi conclude \exists v1 \exists \phi1 (in(v1, omega) \wedge in(\phi1, X) \wedge equal(op(p, form_exists(v, \phi)), op(op(v1, \phi1), form_exists(v1, \phi1))))
+          connect in(op(p, form_exists(v, \phi)), ftimes(ftimes(omega, X), tagged(seven, ftimes(omega, X)))) \wedge \exists v1 \exists \phi1 (in(v1, omega) \wedge in(\phi1, X) \wedge equal(op(p, form_exists(v, \phi)), op(op(v1, \phi1), form_exists(v1, \phi1))))
+          apply invoke leftward f_sf_ex.existence for X, op(p, form_exists(v, \phi))
+          lift for form_exists(v, \phi) conclude \exists y (in(op(p, y), f_sf_ex(X)))
         }
       }
       assume \exists y (in(op(p, y), f_sf_ex(X))) {
         some y such \exists y (in(op(p, y), f_sf_ex(X))) {
           apply invoke rightward f_sf_ex.existence for X, op(p, y)
-          split 2 in(op(p, y), ftimes(ftimes(omega, X), tagged(seven, ftimes(omega, X)))) \wedge \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(op(p, y), op(op(v, \phi), sf_exists(v, \phi))))
-          some v, \phi such \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(op(p, y), op(op(v, \phi), sf_exists(v, \phi)))) {
-            split in(v, omega) \wedge in(\phi, X) \wedge equal(op(p, y), op(op(v, \phi), sf_exists(v, \phi)))
-            apply invoke op_characterization for p, y, op(v, \phi), sf_exists(v, \phi)
-            split 1 equal(p, op(v, \phi)) \wedge equal(y, sf_exists(v, \phi))
+          split 2 in(op(p, y), ftimes(ftimes(omega, X), tagged(seven, ftimes(omega, X)))) \wedge \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(op(p, y), op(op(v, \phi), form_exists(v, \phi))))
+          some v, \phi such \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(op(p, y), op(op(v, \phi), form_exists(v, \phi)))) {
+            split in(v, omega) \wedge in(\phi, X) \wedge equal(op(p, y), op(op(v, \phi), form_exists(v, \phi)))
+            apply invoke op_characterization for p, y, op(v, \phi), form_exists(v, \phi)
+            split 1 equal(p, op(v, \phi)) \wedge equal(y, form_exists(v, \phi))
             connect in(v, omega) \wedge in(\phi, X) \wedge equal(p, op(v, \phi))
             lift for v, \phi conclude \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(p, op(v, \phi)))
             apply invoke leftward ftimes_characterization for omega, X, p
@@ -669,41 +669,41 @@ theorem f_sf_ex_props \forall X (fun(f_sf_ex(X)) \wedge dom(f_sf_ex(X), ftimes(o
         apply invoke rightward ran(f_sf_ex(X), fran(f_sf_ex(X))) for \chi
         some p such \exists p (in(op(p, \chi), f_sf_ex(X))) {
           apply invoke rightward f_sf_ex.existence for X, op(p, \chi)
-          split 2 in(op(p, \chi), ftimes(ftimes(omega, X), tagged(seven, ftimes(omega, X)))) \wedge \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(op(p, \chi), op(op(v, \phi), sf_exists(v, \phi))))
-          some v, \phi such \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(op(p, \chi), op(op(v, \phi), sf_exists(v, \phi)))) {
-            split in(v, omega) \wedge in(\phi, X) \wedge equal(op(p, \chi), op(op(v, \phi), sf_exists(v, \phi)))
-            apply invoke op_characterization for p, \chi, op(v, \phi), sf_exists(v, \phi)
-            split 2 equal(p, op(v, \phi)) \wedge equal(\chi, sf_exists(v, \phi))
-            connect in(v, omega) \wedge in(\phi, X) \wedge equal(\chi, sf_exists(v, \phi))
-            lift for v, \phi conclude \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(\chi, sf_exists(v, \phi)))
+          split 2 in(op(p, \chi), ftimes(ftimes(omega, X), tagged(seven, ftimes(omega, X)))) \wedge \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(op(p, \chi), op(op(v, \phi), form_exists(v, \phi))))
+          some v, \phi such \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(op(p, \chi), op(op(v, \phi), form_exists(v, \phi)))) {
+            split in(v, omega) \wedge in(\phi, X) \wedge equal(op(p, \chi), op(op(v, \phi), form_exists(v, \phi)))
+            apply invoke op_characterization for p, \chi, op(v, \phi), form_exists(v, \phi)
+            split 2 equal(p, op(v, \phi)) \wedge equal(\chi, form_exists(v, \phi))
+            connect in(v, omega) \wedge in(\phi, X) \wedge equal(\chi, form_exists(v, \phi))
+            lift for v, \phi conclude \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(\chi, form_exists(v, \phi)))
           }
         }
       }
-      assume \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(\chi, sf_exists(v, \phi))) {
-        some v, \phi such \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(\chi, sf_exists(v, \phi))) {
-          split in(v, omega) \wedge in(\phi, X) \wedge equal(\chi, sf_exists(v, \phi))
+      assume \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(\chi, form_exists(v, \phi))) {
+        some v, \phi such \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(\chi, form_exists(v, \phi))) {
+          split in(v, omega) \wedge in(\phi, X) \wedge equal(\chi, form_exists(v, \phi))
           connect in(v, omega) \wedge in(\phi, X) \wedge equal(op(v, \phi), op(v, \phi))
           lift for v, \phi conclude \exists a \exists b (in(a, omega) \wedge in(b, X) \wedge equal(op(v, \phi), op(a, b)))
           apply invoke leftward ftimes_characterization for omega, X, op(v, \phi)
-          expand equal(\chi, sf_exists(v, \phi)) for sf_exists
+          expand equal(\chi, form_exists(v, \phi)) for form_exists
           connect in(op(v, \phi), ftimes(omega, X)) \wedge equal(\chi, op(seven, op(v, \phi)))
           lift for op(v, \phi) conclude \exists u (in(u, ftimes(omega, X)) \wedge equal(\chi, op(seven, u)))
           apply invoke leftward tagged.existence for seven, ftimes(omega, X), \chi
           connect in(op(v, \phi), ftimes(omega, X)) \wedge in(\chi, tagged(seven, ftimes(omega, X))) \wedge equal(op(op(v, \phi), \chi), op(op(v, \phi), \chi))
           lift for op(v, \phi), \chi conclude \exists a \exists b (in(a, ftimes(omega, X)) \wedge in(b, tagged(seven, ftimes(omega, X))) \wedge equal(op(op(v, \phi), \chi), op(a, b)))
           apply invoke leftward ftimes_characterization for ftimes(omega, X), tagged(seven, ftimes(omega, X)), op(op(v, \phi), \chi)
-          substitute equal(op(op(v, \phi), \chi), op(op(v, \phi), \chi)) for \chi[2]: sf_exists(v, \phi)
-          connect in(v, omega) \wedge in(\phi, X) \wedge equal(op(op(v, \phi), \chi), op(op(v, \phi), sf_exists(v, \phi)))
-          lift for v, \phi conclude \exists v1 \exists \phi1 (in(v1, omega) \wedge in(\phi1, X) \wedge equal(op(op(v, \phi), \chi), op(op(v1, \phi1), sf_exists(v1, \phi1))))
-          connect in(op(op(v, \phi), \chi), ftimes(ftimes(omega, X), tagged(seven, ftimes(omega, X)))) \wedge \exists v1 \exists \phi1 (in(v1, omega) \wedge in(\phi1, X) \wedge equal(op(op(v, \phi), \chi), op(op(v1, \phi1), sf_exists(v1, \phi1))))
+          substitute equal(op(op(v, \phi), \chi), op(op(v, \phi), \chi)) for \chi[2]: form_exists(v, \phi)
+          connect in(v, omega) \wedge in(\phi, X) \wedge equal(op(op(v, \phi), \chi), op(op(v, \phi), form_exists(v, \phi)))
+          lift for v, \phi conclude \exists v1 \exists \phi1 (in(v1, omega) \wedge in(\phi1, X) \wedge equal(op(op(v, \phi), \chi), op(op(v1, \phi1), form_exists(v1, \phi1))))
+          connect in(op(op(v, \phi), \chi), ftimes(ftimes(omega, X), tagged(seven, ftimes(omega, X)))) \wedge \exists v1 \exists \phi1 (in(v1, omega) \wedge in(\phi1, X) \wedge equal(op(op(v, \phi), \chi), op(op(v1, \phi1), form_exists(v1, \phi1))))
           apply invoke leftward f_sf_ex.existence for X, op(op(v, \phi), \chi)
           lift for op(v, \phi) conclude \exists p (in(op(p, \chi), f_sf_ex(X)))
           apply invoke leftward ran(f_sf_ex(X), fran(f_sf_ex(X))) for \chi
         }
       }
-      connect in(\chi, fran(f_sf_ex(X))) \leftrightarrow \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(\chi, sf_exists(v, \phi)))
+      connect in(\chi, fran(f_sf_ex(X))) \leftrightarrow \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(\chi, form_exists(v, \phi)))
     }
-    connect fun(f_sf_ex(X)) \wedge dom(f_sf_ex(X), ftimes(omega, X)) \wedge \forall \chi (in(\chi, fran(f_sf_ex(X))) \leftrightarrow \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(\chi, sf_exists(v, \phi))))
+    connect fun(f_sf_ex(X)) \wedge dom(f_sf_ex(X), ftimes(omega, X)) \wedge \forall \chi (in(\chi, fran(f_sf_ex(X))) \leftrightarrow \exists v \exists \phi (in(v, omega) \wedge in(\phi, X) \wedge equal(\chi, form_exists(v, \phi))))
   }
 }
 
@@ -725,16 +725,16 @@ theorem wo_sf_step_is_functional functional(wo_sf_step) {
   fold for functional conclude functional(wo_sf_step)
 }
 
-theorem wo_sf_step_props \forall p (is_wo(p) \wedge subset(ffield(p), setlang.formula) \to is_wo(wo_sf_step_fn(p)) \wedge subset(ffield(wo_sf_step_fn(p)), setlang.formula) \wedge wo_end_ext(p, wo_sf_step_fn(p)) \wedge \forall \phi (in(\phi, ffield(p)) \to in(sf_neg(\phi), ffield(wo_sf_step_fn(p)))) \wedge \forall \phi \forall \psi (in(\phi, ffield(p)) \wedge in(\psi, ffield(p)) \to in(sf_and(\phi, \psi), ffield(wo_sf_step_fn(p)))) \wedge \forall v \forall \phi (in(v, omega) \wedge in(\phi, ffield(p)) \to in(sf_exists(v, \phi), ffield(wo_sf_step_fn(p))))) {
+theorem wo_sf_step_props \forall p (is_wo(p) \wedge subset(ffield(p), setlang.formula) \to is_wo(wo_sf_step_fn(p)) \wedge subset(ffield(wo_sf_step_fn(p)), setlang.formula) \wedge wo_end_ext(p, wo_sf_step_fn(p)) \wedge \forall \phi (in(\phi, ffield(p)) \to in(form_neg(\phi), ffield(wo_sf_step_fn(p)))) \wedge \forall \phi \forall \psi (in(\phi, ffield(p)) \wedge in(\psi, ffield(p)) \to in(form_and(\phi, \psi), ffield(wo_sf_step_fn(p)))) \wedge \forall v \forall \phi (in(v, omega) \wedge in(\phi, ffield(p)) \to in(form_exists(v, \phi), ffield(wo_sf_step_fn(p))))) {
   any p {
     assume is_wo(p) \wedge subset(ffield(p), setlang.formula) {
       split is_wo(p) \wedge subset(ffield(p), setlang.formula)
       apply f_sf_neg_props for ffield(p)
-      split fun(f_sf_neg(ffield(p))) \wedge dom(f_sf_neg(ffield(p)), ffield(p)) \wedge \forall \psi (in(\psi, fran(f_sf_neg(ffield(p)))) \leftrightarrow \exists \phi (in(\phi, ffield(p)) \wedge equal(\psi, sf_neg(\phi))))
+      split fun(f_sf_neg(ffield(p))) \wedge dom(f_sf_neg(ffield(p)), ffield(p)) \wedge \forall \psi (in(\psi, fran(f_sf_neg(ffield(p)))) \leftrightarrow \exists \phi (in(\phi, ffield(p)) \wedge equal(\psi, form_neg(\phi))))
       apply f_sf_and_props for ffield(p)
-      split fun(f_sf_and(ffield(p))) \wedge dom(f_sf_and(ffield(p)), ftimes(ffield(p), ffield(p))) \wedge \forall \chi (in(\chi, fran(f_sf_and(ffield(p)))) \leftrightarrow \exists \phi \exists \psi (in(\phi, ffield(p)) \wedge in(\psi, ffield(p)) \wedge equal(\chi, sf_and(\phi, \psi))))
+      split fun(f_sf_and(ffield(p))) \wedge dom(f_sf_and(ffield(p)), ftimes(ffield(p), ffield(p))) \wedge \forall \chi (in(\chi, fran(f_sf_and(ffield(p)))) \leftrightarrow \exists \phi \exists \psi (in(\phi, ffield(p)) \wedge in(\psi, ffield(p)) \wedge equal(\chi, form_and(\phi, \psi))))
       apply f_sf_ex_props for ffield(p)
-      split fun(f_sf_ex(ffield(p))) \wedge dom(f_sf_ex(ffield(p)), ftimes(omega, ffield(p))) \wedge \forall \chi (in(\chi, fran(f_sf_ex(ffield(p)))) \leftrightarrow \exists v \exists \phi (in(v, omega) \wedge in(\phi, ffield(p)) \wedge equal(\chi, sf_exists(v, \phi))))
+      split fun(f_sf_ex(ffield(p))) \wedge dom(f_sf_ex(ffield(p)), ftimes(omega, ffield(p))) \wedge \forall \chi (in(\chi, fran(f_sf_ex(ffield(p)))) \leftrightarrow \exists v \exists \phi (in(v, omega) \wedge in(\phi, ffield(p)) \wedge equal(\chi, form_exists(v, \phi))))
       connect is_wo(p) \wedge fun(f_sf_neg(ffield(p))) \wedge dom(f_sf_neg(ffield(p)), ffield(p))
       apply invoke wo_image_is_wo for p, f_sf_neg(ffield(p))
       split is_wo(wo_image(p, f_sf_neg(ffield(p)))) \wedge is_refrel(wo_image(p, f_sf_neg(ffield(p)))) \wedge equal(ffield(wo_image(p, f_sf_neg(ffield(p)))), fran(f_sf_neg(ffield(p))))
@@ -780,13 +780,13 @@ theorem wo_sf_step_props \forall p (is_wo(p) \wedge subset(ffield(p), setlang.fo
           apply invoke rightward fcup_characterization for ffield(wo_sf_step2(p)), fran(f_sf_ex(ffield(p))), \chi
           divide in(\chi, ffield(wo_sf_step2(p))) \vee in(\chi, fran(f_sf_ex(ffield(p))))
             case in(\chi, fran(f_sf_ex(ffield(p)))) {
-              apply invoke rightward \forall \chi (in(\chi, fran(f_sf_ex(ffield(p)))) \leftrightarrow \exists v \exists \phi (in(v, omega) \wedge in(\phi, ffield(p)) \wedge equal(\chi, sf_exists(v, \phi)))) for \chi
-              some v, \phi such \exists v \exists \phi (in(v, omega) \wedge in(\phi, ffield(p)) \wedge equal(\chi, sf_exists(v, \phi))) {
-                split in(v, omega) \wedge in(\phi, ffield(p)) \wedge equal(\chi, sf_exists(v, \phi))
+              apply invoke rightward \forall \chi (in(\chi, fran(f_sf_ex(ffield(p)))) \leftrightarrow \exists v \exists \phi (in(v, omega) \wedge in(\phi, ffield(p)) \wedge equal(\chi, form_exists(v, \phi)))) for \chi
+              some v, \phi such \exists v \exists \phi (in(v, omega) \wedge in(\phi, ffield(p)) \wedge equal(\chi, form_exists(v, \phi))) {
+                split in(v, omega) \wedge in(\phi, ffield(p)) \wedge equal(\chi, form_exists(v, \phi))
                 apply invoke subset(ffield(p), setlang.formula) for \phi
                 connect in(v, omega) \wedge in(\phi, setlang.formula)
-                apply invoke sf_exists_is_formula for v, \phi
-                substitute in(sf_exists(v, \phi), setlang.formula) for sf_exists(v, \phi): \chi
+                apply invoke form_exists_is_formula for setlang, v, \phi
+                substitute in(form_exists(v, \phi), setlang.formula) for form_exists(v, \phi): \chi
               }
             }
             case in(\chi, ffield(wo_sf_step2(p))) {
@@ -794,14 +794,14 @@ theorem wo_sf_step_props \forall p (is_wo(p) \wedge subset(ffield(p), setlang.fo
               apply invoke rightward fcup_characterization for ffield(wo_sf_step1(p)), fran(f_sf_and(ffield(p))), \chi
               divide in(\chi, ffield(wo_sf_step1(p))) \vee in(\chi, fran(f_sf_and(ffield(p))))
                 case in(\chi, fran(f_sf_and(ffield(p)))) {
-                  apply invoke rightward \forall \chi (in(\chi, fran(f_sf_and(ffield(p)))) \leftrightarrow \exists \phi \exists \psi (in(\phi, ffield(p)) \wedge in(\psi, ffield(p)) \wedge equal(\chi, sf_and(\phi, \psi)))) for \chi
-                  some \phi, \psi such \exists \phi \exists \psi (in(\phi, ffield(p)) \wedge in(\psi, ffield(p)) \wedge equal(\chi, sf_and(\phi, \psi))) {
-                    split in(\phi, ffield(p)) \wedge in(\psi, ffield(p)) \wedge equal(\chi, sf_and(\phi, \psi))
+                  apply invoke rightward \forall \chi (in(\chi, fran(f_sf_and(ffield(p)))) \leftrightarrow \exists \phi \exists \psi (in(\phi, ffield(p)) \wedge in(\psi, ffield(p)) \wedge equal(\chi, form_and(\phi, \psi)))) for \chi
+                  some \phi, \psi such \exists \phi \exists \psi (in(\phi, ffield(p)) \wedge in(\psi, ffield(p)) \wedge equal(\chi, form_and(\phi, \psi))) {
+                    split in(\phi, ffield(p)) \wedge in(\psi, ffield(p)) \wedge equal(\chi, form_and(\phi, \psi))
                     apply invoke subset(ffield(p), setlang.formula) for \phi
                     apply invoke subset(ffield(p), setlang.formula) for \psi
                     connect in(\phi, setlang.formula) \wedge in(\psi, setlang.formula)
-                    apply invoke sf_and_is_formula for \phi, \psi
-                    substitute in(sf_and(\phi, \psi), setlang.formula) for sf_and(\phi, \psi): \chi
+                    apply invoke form_and_is_formula for setlang, \phi, \psi
+                    substitute in(form_and(\phi, \psi), setlang.formula) for form_and(\phi, \psi): \chi
                   }
                 }
                 case in(\chi, ffield(wo_sf_step1(p))) {
@@ -812,12 +812,12 @@ theorem wo_sf_step_props \forall p (is_wo(p) \wedge subset(ffield(p), setlang.fo
                       apply invoke subset(ffield(p), setlang.formula) for \chi
                     }
                     case in(\chi, fran(f_sf_neg(ffield(p)))) {
-                      apply invoke rightward \forall \psi (in(\psi, fran(f_sf_neg(ffield(p)))) \leftrightarrow \exists \phi (in(\phi, ffield(p)) \wedge equal(\psi, sf_neg(\phi)))) for \chi
-                      some \phi such \exists \phi (in(\phi, ffield(p)) \wedge equal(\chi, sf_neg(\phi))) {
-                        split in(\phi, ffield(p)) \wedge equal(\chi, sf_neg(\phi))
+                      apply invoke rightward \forall \psi (in(\psi, fran(f_sf_neg(ffield(p)))) \leftrightarrow \exists \phi (in(\phi, ffield(p)) \wedge equal(\psi, form_neg(\phi)))) for \chi
+                      some \phi such \exists \phi (in(\phi, ffield(p)) \wedge equal(\chi, form_neg(\phi))) {
+                        split in(\phi, ffield(p)) \wedge equal(\chi, form_neg(\phi))
                         apply invoke subset(ffield(p), setlang.formula) for \phi
-                        apply invoke sf_neg_is_formula for \phi
-                        substitute in(sf_neg(\phi), setlang.formula) for sf_neg(\phi): \chi
+                        apply invoke form_neg_is_formula for setlang, \phi
+                        substitute in(form_neg(\phi), setlang.formula) for form_neg(\phi): \chi
                       }
                     }
                 }
@@ -827,46 +827,46 @@ theorem wo_sf_step_props \forall p (is_wo(p) \wedge subset(ffield(p), setlang.fo
       fold for subset conclude subset(ffield(wo_sf_step_fn(p)), setlang.formula)
       any \phi {
         assume in(\phi, ffield(p)) {
-          connect in(\phi, ffield(p)) \wedge equal(sf_neg(\phi), sf_neg(\phi))
-          lift for \phi conclude \exists u (in(u, ffield(p)) \wedge equal(sf_neg(\phi), sf_neg(u)))
-          apply invoke leftward \forall \psi (in(\psi, fran(f_sf_neg(ffield(p)))) \leftrightarrow \exists \phi (in(\phi, ffield(p)) \wedge equal(\psi, sf_neg(\phi)))) for sf_neg(\phi)
-          pad in(sf_neg(\phi), fran(f_sf_neg(ffield(p)))) conclude in(sf_neg(\phi), ffield(p)) \vee in(sf_neg(\phi), fran(f_sf_neg(ffield(p))))
-          apply invoke leftward fcup_characterization for ffield(p), fran(f_sf_neg(ffield(p))), sf_neg(\phi)
-          substitute in(sf_neg(\phi), fcup(ffield(p), fran(f_sf_neg(ffield(p))))) for fcup(ffield(p), fran(f_sf_neg(ffield(p)))): ffield(wo_sf_step1(p))
-          pad in(sf_neg(\phi), ffield(wo_sf_step1(p))) conclude in(sf_neg(\phi), ffield(wo_sf_step1(p))) \vee in(sf_neg(\phi), fran(f_sf_and(ffield(p))))
-          apply invoke leftward fcup_characterization for ffield(wo_sf_step1(p)), fran(f_sf_and(ffield(p))), sf_neg(\phi)
-          substitute in(sf_neg(\phi), fcup(ffield(wo_sf_step1(p)), fran(f_sf_and(ffield(p))))) for fcup(ffield(wo_sf_step1(p)), fran(f_sf_and(ffield(p)))): ffield(wo_sf_step2(p))
-          pad in(sf_neg(\phi), ffield(wo_sf_step2(p))) conclude in(sf_neg(\phi), ffield(wo_sf_step2(p))) \vee in(sf_neg(\phi), fran(f_sf_ex(ffield(p))))
-          apply invoke leftward fcup_characterization for ffield(wo_sf_step2(p)), fran(f_sf_ex(ffield(p))), sf_neg(\phi)
-          substitute in(sf_neg(\phi), fcup(ffield(wo_sf_step2(p)), fran(f_sf_ex(ffield(p))))) for fcup(ffield(wo_sf_step2(p)), fran(f_sf_ex(ffield(p)))): ffield(wo_sf_step_fn(p))
+          connect in(\phi, ffield(p)) \wedge equal(form_neg(\phi), form_neg(\phi))
+          lift for \phi conclude \exists u (in(u, ffield(p)) \wedge equal(form_neg(\phi), form_neg(u)))
+          apply invoke leftward \forall \psi (in(\psi, fran(f_sf_neg(ffield(p)))) \leftrightarrow \exists \phi (in(\phi, ffield(p)) \wedge equal(\psi, form_neg(\phi)))) for form_neg(\phi)
+          pad in(form_neg(\phi), fran(f_sf_neg(ffield(p)))) conclude in(form_neg(\phi), ffield(p)) \vee in(form_neg(\phi), fran(f_sf_neg(ffield(p))))
+          apply invoke leftward fcup_characterization for ffield(p), fran(f_sf_neg(ffield(p))), form_neg(\phi)
+          substitute in(form_neg(\phi), fcup(ffield(p), fran(f_sf_neg(ffield(p))))) for fcup(ffield(p), fran(f_sf_neg(ffield(p)))): ffield(wo_sf_step1(p))
+          pad in(form_neg(\phi), ffield(wo_sf_step1(p))) conclude in(form_neg(\phi), ffield(wo_sf_step1(p))) \vee in(form_neg(\phi), fran(f_sf_and(ffield(p))))
+          apply invoke leftward fcup_characterization for ffield(wo_sf_step1(p)), fran(f_sf_and(ffield(p))), form_neg(\phi)
+          substitute in(form_neg(\phi), fcup(ffield(wo_sf_step1(p)), fran(f_sf_and(ffield(p))))) for fcup(ffield(wo_sf_step1(p)), fran(f_sf_and(ffield(p)))): ffield(wo_sf_step2(p))
+          pad in(form_neg(\phi), ffield(wo_sf_step2(p))) conclude in(form_neg(\phi), ffield(wo_sf_step2(p))) \vee in(form_neg(\phi), fran(f_sf_ex(ffield(p))))
+          apply invoke leftward fcup_characterization for ffield(wo_sf_step2(p)), fran(f_sf_ex(ffield(p))), form_neg(\phi)
+          substitute in(form_neg(\phi), fcup(ffield(wo_sf_step2(p)), fran(f_sf_ex(ffield(p))))) for fcup(ffield(wo_sf_step2(p)), fran(f_sf_ex(ffield(p)))): ffield(wo_sf_step_fn(p))
         }
       }
       any \phi, \psi {
         assume in(\phi, ffield(p)) \wedge in(\psi, ffield(p)) {
           split in(\phi, ffield(p)) \wedge in(\psi, ffield(p))
-          connect in(\phi, ffield(p)) \wedge in(\psi, ffield(p)) \wedge equal(sf_and(\phi, \psi), sf_and(\phi, \psi))
-          lift for \phi, \psi conclude \exists u \exists w (in(u, ffield(p)) \wedge in(w, ffield(p)) \wedge equal(sf_and(\phi, \psi), sf_and(u, w)))
-          apply invoke leftward \forall \chi (in(\chi, fran(f_sf_and(ffield(p)))) \leftrightarrow \exists \phi \exists \psi (in(\phi, ffield(p)) \wedge in(\psi, ffield(p)) \wedge equal(\chi, sf_and(\phi, \psi)))) for sf_and(\phi, \psi)
-          pad in(sf_and(\phi, \psi), fran(f_sf_and(ffield(p)))) conclude in(sf_and(\phi, \psi), ffield(wo_sf_step1(p))) \vee in(sf_and(\phi, \psi), fran(f_sf_and(ffield(p))))
-          apply invoke leftward fcup_characterization for ffield(wo_sf_step1(p)), fran(f_sf_and(ffield(p))), sf_and(\phi, \psi)
-          substitute in(sf_and(\phi, \psi), fcup(ffield(wo_sf_step1(p)), fran(f_sf_and(ffield(p))))) for fcup(ffield(wo_sf_step1(p)), fran(f_sf_and(ffield(p)))): ffield(wo_sf_step2(p))
-          pad in(sf_and(\phi, \psi), ffield(wo_sf_step2(p))) conclude in(sf_and(\phi, \psi), ffield(wo_sf_step2(p))) \vee in(sf_and(\phi, \psi), fran(f_sf_ex(ffield(p))))
-          apply invoke leftward fcup_characterization for ffield(wo_sf_step2(p)), fran(f_sf_ex(ffield(p))), sf_and(\phi, \psi)
-          substitute in(sf_and(\phi, \psi), fcup(ffield(wo_sf_step2(p)), fran(f_sf_ex(ffield(p))))) for fcup(ffield(wo_sf_step2(p)), fran(f_sf_ex(ffield(p)))): ffield(wo_sf_step_fn(p))
+          connect in(\phi, ffield(p)) \wedge in(\psi, ffield(p)) \wedge equal(form_and(\phi, \psi), form_and(\phi, \psi))
+          lift for \phi, \psi conclude \exists u \exists w (in(u, ffield(p)) \wedge in(w, ffield(p)) \wedge equal(form_and(\phi, \psi), form_and(u, w)))
+          apply invoke leftward \forall \chi (in(\chi, fran(f_sf_and(ffield(p)))) \leftrightarrow \exists \phi \exists \psi (in(\phi, ffield(p)) \wedge in(\psi, ffield(p)) \wedge equal(\chi, form_and(\phi, \psi)))) for form_and(\phi, \psi)
+          pad in(form_and(\phi, \psi), fran(f_sf_and(ffield(p)))) conclude in(form_and(\phi, \psi), ffield(wo_sf_step1(p))) \vee in(form_and(\phi, \psi), fran(f_sf_and(ffield(p))))
+          apply invoke leftward fcup_characterization for ffield(wo_sf_step1(p)), fran(f_sf_and(ffield(p))), form_and(\phi, \psi)
+          substitute in(form_and(\phi, \psi), fcup(ffield(wo_sf_step1(p)), fran(f_sf_and(ffield(p))))) for fcup(ffield(wo_sf_step1(p)), fran(f_sf_and(ffield(p)))): ffield(wo_sf_step2(p))
+          pad in(form_and(\phi, \psi), ffield(wo_sf_step2(p))) conclude in(form_and(\phi, \psi), ffield(wo_sf_step2(p))) \vee in(form_and(\phi, \psi), fran(f_sf_ex(ffield(p))))
+          apply invoke leftward fcup_characterization for ffield(wo_sf_step2(p)), fran(f_sf_ex(ffield(p))), form_and(\phi, \psi)
+          substitute in(form_and(\phi, \psi), fcup(ffield(wo_sf_step2(p)), fran(f_sf_ex(ffield(p))))) for fcup(ffield(wo_sf_step2(p)), fran(f_sf_ex(ffield(p)))): ffield(wo_sf_step_fn(p))
         }
       }
       any v, \phi {
         assume in(v, omega) \wedge in(\phi, ffield(p)) {
           split in(v, omega) \wedge in(\phi, ffield(p))
-          connect in(v, omega) \wedge in(\phi, ffield(p)) \wedge equal(sf_exists(v, \phi), sf_exists(v, \phi))
-          lift for v, \phi conclude \exists u \exists w (in(u, omega) \wedge in(w, ffield(p)) \wedge equal(sf_exists(v, \phi), sf_exists(u, w)))
-          apply invoke leftward \forall \chi (in(\chi, fran(f_sf_ex(ffield(p)))) \leftrightarrow \exists v \exists \phi (in(v, omega) \wedge in(\phi, ffield(p)) \wedge equal(\chi, sf_exists(v, \phi)))) for sf_exists(v, \phi)
-          pad in(sf_exists(v, \phi), fran(f_sf_ex(ffield(p)))) conclude in(sf_exists(v, \phi), ffield(wo_sf_step2(p))) \vee in(sf_exists(v, \phi), fran(f_sf_ex(ffield(p))))
-          apply invoke leftward fcup_characterization for ffield(wo_sf_step2(p)), fran(f_sf_ex(ffield(p))), sf_exists(v, \phi)
-          substitute in(sf_exists(v, \phi), fcup(ffield(wo_sf_step2(p)), fran(f_sf_ex(ffield(p))))) for fcup(ffield(wo_sf_step2(p)), fran(f_sf_ex(ffield(p)))): ffield(wo_sf_step_fn(p))
+          connect in(v, omega) \wedge in(\phi, ffield(p)) \wedge equal(form_exists(v, \phi), form_exists(v, \phi))
+          lift for v, \phi conclude \exists u \exists w (in(u, omega) \wedge in(w, ffield(p)) \wedge equal(form_exists(v, \phi), form_exists(u, w)))
+          apply invoke leftward \forall \chi (in(\chi, fran(f_sf_ex(ffield(p)))) \leftrightarrow \exists v \exists \phi (in(v, omega) \wedge in(\phi, ffield(p)) \wedge equal(\chi, form_exists(v, \phi)))) for form_exists(v, \phi)
+          pad in(form_exists(v, \phi), fran(f_sf_ex(ffield(p)))) conclude in(form_exists(v, \phi), ffield(wo_sf_step2(p))) \vee in(form_exists(v, \phi), fran(f_sf_ex(ffield(p))))
+          apply invoke leftward fcup_characterization for ffield(wo_sf_step2(p)), fran(f_sf_ex(ffield(p))), form_exists(v, \phi)
+          substitute in(form_exists(v, \phi), fcup(ffield(wo_sf_step2(p)), fran(f_sf_ex(ffield(p))))) for fcup(ffield(wo_sf_step2(p)), fran(f_sf_ex(ffield(p)))): ffield(wo_sf_step_fn(p))
         }
       }
-      connect is_wo(wo_sf_step_fn(p)) \wedge subset(ffield(wo_sf_step_fn(p)), setlang.formula) \wedge wo_end_ext(p, wo_sf_step_fn(p)) \wedge \forall \phi (in(\phi, ffield(p)) \to in(sf_neg(\phi), ffield(wo_sf_step_fn(p)))) \wedge \forall \phi \forall \psi (in(\phi, ffield(p)) \wedge in(\psi, ffield(p)) \to in(sf_and(\phi, \psi), ffield(wo_sf_step_fn(p)))) \wedge \forall v \forall \phi (in(v, omega) \wedge in(\phi, ffield(p)) \to in(sf_exists(v, \phi), ffield(wo_sf_step_fn(p))))
+      connect is_wo(wo_sf_step_fn(p)) \wedge subset(ffield(wo_sf_step_fn(p)), setlang.formula) \wedge wo_end_ext(p, wo_sf_step_fn(p)) \wedge \forall \phi (in(\phi, ffield(p)) \to in(form_neg(\phi), ffield(wo_sf_step_fn(p)))) \wedge \forall \phi \forall \psi (in(\phi, ffield(p)) \wedge in(\psi, ffield(p)) \to in(form_and(\phi, \psi), ffield(wo_sf_step_fn(p)))) \wedge \forall v \forall \phi (in(v, omega) \wedge in(\phi, ffield(p)) \to in(form_exists(v, \phi), ffield(wo_sf_step_fn(p))))
     }
   }
 }
@@ -965,7 +965,7 @@ theorem wo_sf_iter_props \forall m (natural(m) \to \exists p (piterate(wo_sf_ste
           split piterate(wo_sf_step, m, wo_sf_base, p) \wedge is_wo(p) \wedge subset(ffield(p), setlang.formula) \wedge \forall k \forall q (natural(k) \wedge in(k, m) \wedge piterate(wo_sf_step, k, wo_sf_base, q) \to wo_end_ext(q, p))
           connect is_wo(p) \wedge subset(ffield(p), setlang.formula)
           apply invoke wo_sf_step_props for p
-          split is_wo(wo_sf_step_fn(p)) \wedge subset(ffield(wo_sf_step_fn(p)), setlang.formula) \wedge wo_end_ext(p, wo_sf_step_fn(p)) \wedge \forall \phi (in(\phi, ffield(p)) \to in(sf_neg(\phi), ffield(wo_sf_step_fn(p)))) \wedge \forall \phi \forall \psi (in(\phi, ffield(p)) \wedge in(\psi, ffield(p)) \to in(sf_and(\phi, \psi), ffield(wo_sf_step_fn(p)))) \wedge \forall v \forall \phi (in(v, omega) \wedge in(\phi, ffield(p)) \to in(sf_exists(v, \phi), ffield(wo_sf_step_fn(p))))
+          split is_wo(wo_sf_step_fn(p)) \wedge subset(ffield(wo_sf_step_fn(p)), setlang.formula) \wedge wo_end_ext(p, wo_sf_step_fn(p)) \wedge \forall \phi (in(\phi, ffield(p)) \to in(form_neg(\phi), ffield(wo_sf_step_fn(p)))) \wedge \forall \phi \forall \psi (in(\phi, ffield(p)) \wedge in(\psi, ffield(p)) \to in(form_and(\phi, \psi), ffield(wo_sf_step_fn(p)))) \wedge \forall v \forall \phi (in(v, omega) \wedge in(\phi, ffield(p)) \to in(form_exists(v, \phi), ffield(wo_sf_step_fn(p))))
           fold for wo_sf_step conclude wo_sf_step(p, wo_sf_step_fn(p))
           connect natural(m) \wedge piterate(wo_sf_step, m, wo_sf_base, p) \wedge wo_sf_step(p, wo_sf_step_fn(p))
           apply invoke piterate_induction_step for wo_sf_step, m, wo_sf_base, p, wo_sf_step_fn(p)
@@ -1149,8 +1149,8 @@ theorem wo_setformula_is_wo is_wo(wo_setformula) \wedge equal(ffield(wo_setformu
       split equal(pr, emptyset) \wedge equal(n, two)
       substitute map(s, n, setlang.term) for n: two
       apply invoke setlang_two_term_map_is_pair for s
-      some u, v such \exists u \exists v (in(u, omega) \wedge in(v, omega) \wedge equal(s, pair(op(zero, op(zero, u)), op(one, op(zero, v))))) {
-        split in(u, omega) \wedge in(v, omega) \wedge equal(s, pair(op(zero, op(zero, u)), op(one, op(zero, v))))
+      some u, v such \exists u \exists v (in(u, omega) \wedge in(v, omega) \wedge equal(s, pair(op(zero, term_var(u)), op(one, term_var(v))))) {
+        split in(u, omega) \wedge in(v, omega) \wedge equal(s, pair(op(zero, term_var(u)), op(one, term_var(v))))
         connect in(u, omega) \wedge in(v, omega)
         apply invoke \forall u \forall v (in(u, omega) \wedge in(v, omega) \to in(sf_in(u, v), ffield(wo_sf_base)) \wedge in(sf_eq(u, v), ffield(wo_sf_base))) for u, v
         split 1 in(sf_in(u, v), ffield(wo_sf_base)) \wedge in(sf_eq(u, v), ffield(wo_sf_base))
@@ -1158,7 +1158,7 @@ theorem wo_setformula_is_wo is_wo(wo_setformula) \wedge equal(ffield(wo_setformu
         lift for wo_sf_base conclude \exists p (in(p, wo_sf_chain) \wedge in(sf_in(u, v), ffield(p)))
         apply invoke leftward in_ffield_fbigcup for wo_sf_chain, sf_in(u, v)
         expand in(sf_in(u, v), ffield(fbigcup(wo_sf_chain))) for sf_in
-        substitute in(op(three, op(emptyset, pair(op(zero, op(zero, u)), op(one, op(zero, v))))), ffield(fbigcup(wo_sf_chain))) for emptyset: pr, pair(op(zero, op(zero, u)), op(one, op(zero, v))): s
+        substitute in(form_atom(emptyset, pair(op(zero, term_var(u)), op(one, term_var(v)))), ffield(fbigcup(wo_sf_chain))) for emptyset: pr, pair(op(zero, term_var(u)), op(one, term_var(v))): s
       }
     }
   }
@@ -1167,10 +1167,10 @@ theorem wo_setformula_is_wo is_wo(wo_setformula) \wedge equal(ffield(wo_setformu
       split in(t, setlang.term) \wedge in(s, setlang.term)
       apply invoke setlang_term_is_var for t
       apply invoke setlang_term_is_var for s
-      some u such \exists u (in(u, omega) \wedge equal(t, op(zero, u))) {
-        split in(u, omega) \wedge equal(t, op(zero, u))
-        some v such \exists v (in(v, omega) \wedge equal(s, op(zero, v))) {
-          split in(v, omega) \wedge equal(s, op(zero, v))
+      some u such \exists u (in(u, omega) \wedge equal(t, term_var(u))) {
+        split in(u, omega) \wedge equal(t, term_var(u))
+        some v such \exists v (in(v, omega) \wedge equal(s, term_var(v))) {
+          split in(v, omega) \wedge equal(s, term_var(v))
           connect in(u, omega) \wedge in(v, omega)
           apply invoke \forall u \forall v (in(u, omega) \wedge in(v, omega) \to in(sf_in(u, v), ffield(wo_sf_base)) \wedge in(sf_eq(u, v), ffield(wo_sf_base))) for u, v
           split 2 in(sf_in(u, v), ffield(wo_sf_base)) \wedge in(sf_eq(u, v), ffield(wo_sf_base))
@@ -1178,7 +1178,7 @@ theorem wo_setformula_is_wo is_wo(wo_setformula) \wedge equal(ffield(wo_setformu
           lift for wo_sf_base conclude \exists p (in(p, wo_sf_chain) \wedge in(sf_eq(u, v), ffield(p)))
           apply invoke leftward in_ffield_fbigcup for wo_sf_chain, sf_eq(u, v)
           expand in(sf_eq(u, v), ffield(fbigcup(wo_sf_chain))) for sf_eq
-          substitute in(op(four, op(op(zero, u), op(zero, v))), ffield(fbigcup(wo_sf_chain))) for op(zero, u): t, op(zero, v): s
+          substitute in(form_eq(term_var(u), term_var(v)), ffield(fbigcup(wo_sf_chain))) for term_var(u): t, term_var(v): s
         }
       }
     }
@@ -1201,8 +1201,8 @@ theorem wo_setformula_is_wo is_wo(wo_setformula) \wedge equal(ffield(wo_setformu
             substitute subset(ffield(p'), setlang.formula) for p': p
             connect is_wo(p) \wedge subset(ffield(p), setlang.formula)
             apply invoke wo_sf_step_props for p
-            split 4 is_wo(wo_sf_step_fn(p)) \wedge subset(ffield(wo_sf_step_fn(p)), setlang.formula) \wedge wo_end_ext(p, wo_sf_step_fn(p)) \wedge \forall \phi (in(\phi, ffield(p)) \to in(sf_neg(\phi), ffield(wo_sf_step_fn(p)))) \wedge \forall \phi \forall \psi (in(\phi, ffield(p)) \wedge in(\psi, ffield(p)) \to in(sf_and(\phi, \psi), ffield(wo_sf_step_fn(p)))) \wedge \forall v \forall \phi (in(v, omega) \wedge in(\phi, ffield(p)) \to in(sf_exists(v, \phi), ffield(wo_sf_step_fn(p))))
-            apply invoke \forall \phi (in(\phi, ffield(p)) \to in(sf_neg(\phi), ffield(wo_sf_step_fn(p)))) for \phi
+            split 4 is_wo(wo_sf_step_fn(p)) \wedge subset(ffield(wo_sf_step_fn(p)), setlang.formula) \wedge wo_end_ext(p, wo_sf_step_fn(p)) \wedge \forall \phi (in(\phi, ffield(p)) \to in(form_neg(\phi), ffield(wo_sf_step_fn(p)))) \wedge \forall \phi \forall \psi (in(\phi, ffield(p)) \wedge in(\psi, ffield(p)) \to in(form_and(\phi, \psi), ffield(wo_sf_step_fn(p)))) \wedge \forall v \forall \phi (in(v, omega) \wedge in(\phi, ffield(p)) \to in(form_exists(v, \phi), ffield(wo_sf_step_fn(p))))
+            apply invoke \forall \phi (in(\phi, ffield(p)) \to in(form_neg(\phi), ffield(wo_sf_step_fn(p)))) for \phi
             fold for wo_sf_step conclude wo_sf_step(p, wo_sf_step_fn(p))
             connect natural(m) \wedge piterate(wo_sf_step, m, wo_sf_base, p) \wedge wo_sf_step(p, wo_sf_step_fn(p))
             apply invoke piterate_induction_step for wo_sf_step, m, wo_sf_base, p, wo_sf_step_fn(p)
@@ -1211,10 +1211,9 @@ theorem wo_setformula_is_wo is_wo(wo_setformula) \wedge equal(ffield(wo_setformu
             connect in(suc(m), omega) \wedge piterate(wo_sf_step, suc(m), wo_sf_base, wo_sf_step_fn(p))
             lift for suc(m) conclude \exists m (in(m, omega) \wedge piterate(wo_sf_step, m, wo_sf_base, wo_sf_step_fn(p)))
             apply invoke leftward wo_sf_chain.existence for wo_sf_step_fn(p)
-            connect in(wo_sf_step_fn(p), wo_sf_chain) \wedge in(sf_neg(\phi), ffield(wo_sf_step_fn(p)))
-            lift for wo_sf_step_fn(p) conclude \exists q (in(q, wo_sf_chain) \wedge in(sf_neg(\phi), ffield(q)))
-            apply invoke leftward in_ffield_fbigcup for wo_sf_chain, sf_neg(\phi)
-            expand in(sf_neg(\phi), ffield(fbigcup(wo_sf_chain))) for sf_neg
+            connect in(wo_sf_step_fn(p), wo_sf_chain) \wedge in(form_neg(\phi), ffield(wo_sf_step_fn(p)))
+            lift for wo_sf_step_fn(p) conclude \exists q (in(q, wo_sf_chain) \wedge in(form_neg(\phi), ffield(q)))
+            apply invoke leftward in_ffield_fbigcup for wo_sf_chain, form_neg(\phi)
           }
         }
       }
@@ -1261,9 +1260,9 @@ theorem wo_setformula_is_wo is_wo(wo_setformula) \wedge equal(ffield(wo_setformu
                 substitute subset(ffield(p'), setlang.formula) for p': p
                 connect is_wo(p) \wedge subset(ffield(p), setlang.formula)
                 apply invoke wo_sf_step_props for p
-                split 5 is_wo(wo_sf_step_fn(p)) \wedge subset(ffield(wo_sf_step_fn(p)), setlang.formula) \wedge wo_end_ext(p, wo_sf_step_fn(p)) \wedge \forall \phi (in(\phi, ffield(p)) \to in(sf_neg(\phi), ffield(wo_sf_step_fn(p)))) \wedge \forall \phi \forall \psi (in(\phi, ffield(p)) \wedge in(\psi, ffield(p)) \to in(sf_and(\phi, \psi), ffield(wo_sf_step_fn(p)))) \wedge \forall v \forall \phi (in(v, omega) \wedge in(\phi, ffield(p)) \to in(sf_exists(v, \phi), ffield(wo_sf_step_fn(p))))
+                split 5 is_wo(wo_sf_step_fn(p)) \wedge subset(ffield(wo_sf_step_fn(p)), setlang.formula) \wedge wo_end_ext(p, wo_sf_step_fn(p)) \wedge \forall \phi (in(\phi, ffield(p)) \to in(form_neg(\phi), ffield(wo_sf_step_fn(p)))) \wedge \forall \phi \forall \psi (in(\phi, ffield(p)) \wedge in(\psi, ffield(p)) \to in(form_and(\phi, \psi), ffield(wo_sf_step_fn(p)))) \wedge \forall v \forall \phi (in(v, omega) \wedge in(\phi, ffield(p)) \to in(form_exists(v, \phi), ffield(wo_sf_step_fn(p))))
                 connect in(\phi, ffield(p)) \wedge in(\psi, ffield(p))
-                apply invoke \forall \phi \forall \psi (in(\phi, ffield(p)) \wedge in(\psi, ffield(p)) \to in(sf_and(\phi, \psi), ffield(wo_sf_step_fn(p)))) for \phi, \psi
+                apply invoke \forall \phi \forall \psi (in(\phi, ffield(p)) \wedge in(\psi, ffield(p)) \to in(form_and(\phi, \psi), ffield(wo_sf_step_fn(p)))) for \phi, \psi
                 fold for wo_sf_step conclude wo_sf_step(p, wo_sf_step_fn(p))
                 connect natural(m) \wedge piterate(wo_sf_step, m, wo_sf_base, p) \wedge wo_sf_step(p, wo_sf_step_fn(p))
                 apply invoke piterate_induction_step for wo_sf_step, m, wo_sf_base, p, wo_sf_step_fn(p)
@@ -1272,10 +1271,9 @@ theorem wo_setformula_is_wo is_wo(wo_setformula) \wedge equal(ffield(wo_setformu
                 connect in(suc(m), omega) \wedge piterate(wo_sf_step, suc(m), wo_sf_base, wo_sf_step_fn(p))
                 lift for suc(m) conclude \exists m (in(m, omega) \wedge piterate(wo_sf_step, m, wo_sf_base, wo_sf_step_fn(p)))
                 apply invoke leftward wo_sf_chain.existence for wo_sf_step_fn(p)
-                connect in(wo_sf_step_fn(p), wo_sf_chain) \wedge in(sf_and(\phi, \psi), ffield(wo_sf_step_fn(p)))
-                lift for wo_sf_step_fn(p) conclude \exists q (in(q, wo_sf_chain) \wedge in(sf_and(\phi, \psi), ffield(q)))
-                apply invoke leftward in_ffield_fbigcup for wo_sf_chain, sf_and(\phi, \psi)
-                expand in(sf_and(\phi, \psi), ffield(fbigcup(wo_sf_chain))) for sf_and
+                connect in(wo_sf_step_fn(p), wo_sf_chain) \wedge in(form_and(\phi, \psi), ffield(wo_sf_step_fn(p)))
+                lift for wo_sf_step_fn(p) conclude \exists q (in(q, wo_sf_chain) \wedge in(form_and(\phi, \psi), ffield(q)))
+                apply invoke leftward in_ffield_fbigcup for wo_sf_chain, form_and(\phi, \psi)
               }
             }
           }
@@ -1302,9 +1300,9 @@ theorem wo_setformula_is_wo is_wo(wo_setformula) \wedge equal(ffield(wo_setformu
             substitute subset(ffield(p'), setlang.formula) for p': p
             connect is_wo(p) \wedge subset(ffield(p), setlang.formula)
             apply invoke wo_sf_step_props for p
-            split 6 is_wo(wo_sf_step_fn(p)) \wedge subset(ffield(wo_sf_step_fn(p)), setlang.formula) \wedge wo_end_ext(p, wo_sf_step_fn(p)) \wedge \forall \phi (in(\phi, ffield(p)) \to in(sf_neg(\phi), ffield(wo_sf_step_fn(p)))) \wedge \forall \phi \forall \psi (in(\phi, ffield(p)) \wedge in(\psi, ffield(p)) \to in(sf_and(\phi, \psi), ffield(wo_sf_step_fn(p)))) \wedge \forall v \forall \phi (in(v, omega) \wedge in(\phi, ffield(p)) \to in(sf_exists(v, \phi), ffield(wo_sf_step_fn(p))))
+            split 6 is_wo(wo_sf_step_fn(p)) \wedge subset(ffield(wo_sf_step_fn(p)), setlang.formula) \wedge wo_end_ext(p, wo_sf_step_fn(p)) \wedge \forall \phi (in(\phi, ffield(p)) \to in(form_neg(\phi), ffield(wo_sf_step_fn(p)))) \wedge \forall \phi \forall \psi (in(\phi, ffield(p)) \wedge in(\psi, ffield(p)) \to in(form_and(\phi, \psi), ffield(wo_sf_step_fn(p)))) \wedge \forall v \forall \phi (in(v, omega) \wedge in(\phi, ffield(p)) \to in(form_exists(v, \phi), ffield(wo_sf_step_fn(p))))
             connect in(v, omega) \wedge in(\phi, ffield(p))
-            apply invoke \forall v \forall \phi (in(v, omega) \wedge in(\phi, ffield(p)) \to in(sf_exists(v, \phi), ffield(wo_sf_step_fn(p)))) for v, \phi
+            apply invoke \forall v \forall \phi (in(v, omega) \wedge in(\phi, ffield(p)) \to in(form_exists(v, \phi), ffield(wo_sf_step_fn(p)))) for v, \phi
             fold for wo_sf_step conclude wo_sf_step(p, wo_sf_step_fn(p))
             connect natural(m) \wedge piterate(wo_sf_step, m, wo_sf_base, p) \wedge wo_sf_step(p, wo_sf_step_fn(p))
             apply invoke piterate_induction_step for wo_sf_step, m, wo_sf_base, p, wo_sf_step_fn(p)
@@ -1313,10 +1311,9 @@ theorem wo_setformula_is_wo is_wo(wo_setformula) \wedge equal(ffield(wo_setformu
             connect in(suc(m), omega) \wedge piterate(wo_sf_step, suc(m), wo_sf_base, wo_sf_step_fn(p))
             lift for suc(m) conclude \exists m (in(m, omega) \wedge piterate(wo_sf_step, m, wo_sf_base, wo_sf_step_fn(p)))
             apply invoke leftward wo_sf_chain.existence for wo_sf_step_fn(p)
-            connect in(wo_sf_step_fn(p), wo_sf_chain) \wedge in(sf_exists(v, \phi), ffield(wo_sf_step_fn(p)))
-            lift for wo_sf_step_fn(p) conclude \exists q (in(q, wo_sf_chain) \wedge in(sf_exists(v, \phi), ffield(q)))
-            apply invoke leftward in_ffield_fbigcup for wo_sf_chain, sf_exists(v, \phi)
-            expand in(sf_exists(v, \phi), ffield(fbigcup(wo_sf_chain))) for sf_exists
+            connect in(wo_sf_step_fn(p), wo_sf_chain) \wedge in(form_exists(v, \phi), ffield(wo_sf_step_fn(p)))
+            lift for wo_sf_step_fn(p) conclude \exists q (in(q, wo_sf_chain) \wedge in(form_exists(v, \phi), ffield(q)))
+            apply invoke leftward in_ffield_fbigcup for wo_sf_chain, form_exists(v, \phi)
           }
         }
       }
@@ -1409,8 +1406,8 @@ theorem setlang_coincidence \forall \phi (in(\phi, setlang.formula) \to \exists 
         split equal(pr, emptyset) \wedge equal(n_ar, two)
         substitute map(s, n_ar, setlang.term) for n_ar: two
         apply invoke setlang_two_term_map_is_pair for s
-        some u, v such \exists u \exists v (in(u, omega) \wedge in(v, omega) \wedge equal(s, pair(op(zero, op(zero, u)), op(one, op(zero, v))))) {
-          split in(u, omega) \wedge in(v, omega) \wedge equal(s, pair(op(zero, op(zero, u)), op(one, op(zero, v))))
+        some u, v such \exists u \exists v (in(u, omega) \wedge in(v, omega) \wedge equal(s, pair(op(zero, term_var(u)), op(one, term_var(v))))) {
+          split in(u, omega) \wedge in(v, omega) \wedge equal(s, pair(op(zero, term_var(u)), op(one, term_var(v))))
           connect in(u, omega) \wedge in(v, omega)
           apply invoke sf_in_is_formula for u, v
           connect in(u, omega) \wedge in(v, omega)
@@ -1460,7 +1457,7 @@ theorem setlang_coincidence \forall \phi (in(\phi, setlang.formula) \to \exists 
           connect in(sf_in(u, v), setlang.formula) \wedge \exists n (sf_bounded_sat(sf_in(u, v), n))
           apply invoke leftward sep(setlang.formula, \lambda^P \phi. \exists n (sf_bounded_sat(\phi, n)), G) for sf_in(u, v)
           expand in(sf_in(u, v), G) for sf_in
-          substitute in(op(three, op(emptyset, pair(op(zero, op(zero, u)), op(one, op(zero, v))))), G) for emptyset: pr, pair(op(zero, op(zero, u)), op(one, op(zero, v))): s
+          substitute in(form_atom(emptyset, pair(op(zero, term_var(u)), op(one, term_var(v)))), G) for emptyset: pr, pair(op(zero, term_var(u)), op(one, term_var(v))): s
         }
       }
     }
@@ -1469,10 +1466,10 @@ theorem setlang_coincidence \forall \phi (in(\phi, setlang.formula) \to \exists 
         split in(t, setlang.term) \wedge in(s, setlang.term)
         apply invoke setlang_term_is_var for t
         apply invoke setlang_term_is_var for s
-        some u such \exists u (in(u, omega) \wedge equal(t, op(zero, u))) {
-          split in(u, omega) \wedge equal(t, op(zero, u))
-          some v such \exists v (in(v, omega) \wedge equal(s, op(zero, v))) {
-            split in(v, omega) \wedge equal(s, op(zero, v))
+        some u such \exists u (in(u, omega) \wedge equal(t, term_var(u))) {
+          split in(u, omega) \wedge equal(t, term_var(u))
+          some v such \exists v (in(v, omega) \wedge equal(s, term_var(v))) {
+            split in(v, omega) \wedge equal(s, term_var(v))
             connect in(u, omega) \wedge in(v, omega)
             apply invoke sf_eq_is_formula for u, v
             connect in(u, omega) \wedge in(v, omega)
@@ -1522,7 +1519,7 @@ theorem setlang_coincidence \forall \phi (in(\phi, setlang.formula) \to \exists 
             connect in(sf_eq(u, v), setlang.formula) \wedge \exists n (sf_bounded_sat(sf_eq(u, v), n))
             apply invoke leftward sep(setlang.formula, \lambda^P \phi. \exists n (sf_bounded_sat(\phi, n)), G) for sf_eq(u, v)
             expand in(sf_eq(u, v), G) for sf_eq
-            substitute in(op(four, op(op(zero, u), op(zero, v))), G) for op(zero, u): t, op(zero, v): s
+            substitute in(form_eq(term_var(u), term_var(v)), G) for term_var(u): t, term_var(v): s
           }
         }
       }
@@ -1531,7 +1528,7 @@ theorem setlang_coincidence \forall \phi (in(\phi, setlang.formula) \to \exists 
       assume in(\phi, G) {
         apply invoke rightward sep(setlang.formula, \lambda^P \phi. \exists n (sf_bounded_sat(\phi, n)), G) for \phi
         split in(\phi, setlang.formula) \wedge \exists n (sf_bounded_sat(\phi, n))
-        apply invoke sf_neg_is_formula for \phi
+        apply invoke form_neg_is_formula for setlang, \phi
         some n such \exists n (sf_bounded_sat(\phi, n)) {
           split sf_bounded_sat(\phi, n)
           any X, s1, s2 {
@@ -1539,34 +1536,33 @@ theorem setlang_coincidence \forall \phi (in(\phi, setlang.formula) \to \exists 
               apply invoke \forall X \forall s1 \forall s2 (epstruct(X).assignment(s1) \wedge epstruct(X).assignment(s2) \wedge (\forall w \forall a (in(w, n) \to (in(op(w, a), s1) \leftrightarrow in(op(w, a), s2)))) \to (epstruct(X).sat(s1, \phi) \leftrightarrow epstruct(X).sat(s2, \phi))) for X, s1, s2
               split epstruct(X).assignment(s1) \wedge epstruct(X).assignment(s2) \wedge \forall w \forall a (in(w, n) \to (in(op(w, a), s1) \leftrightarrow in(op(w, a), s2)))
               connect epstruct(X).assignment(s1) \wedge in(\phi, setlang.formula)
-              apply invoke sf_sat_neg for X, s1, \phi
+              apply invoke sat_neg for setlang, epstruct(X), s1, \phi
               connect epstruct(X).assignment(s2) \wedge in(\phi, setlang.formula)
-              apply invoke sf_sat_neg for X, s2, \phi
-              assume epstruct(X).sat(s1, sf_neg(\phi)) {
-                invoke rightward epstruct(X).sat(s1, sf_neg(\phi)) \leftrightarrow \neg(epstruct(X).sat(s1, \phi))
+              apply invoke sat_neg for setlang, epstruct(X), s2, \phi
+              assume epstruct(X).sat(s1, form_neg(\phi)) {
+                invoke rightward epstruct(X).sat(s1, form_neg(\phi)) \leftrightarrow \neg(epstruct(X).sat(s1, \phi))
                 deny epstruct(X).sat(s2, \phi) {
                   invoke leftward epstruct(X).sat(s1, \phi) \leftrightarrow epstruct(X).sat(s2, \phi)
                   contradict epstruct(X).sat(s1, \phi)
                 }
-                invoke leftward epstruct(X).sat(s2, sf_neg(\phi)) \leftrightarrow \neg(epstruct(X).sat(s2, \phi))
+                invoke leftward epstruct(X).sat(s2, form_neg(\phi)) \leftrightarrow \neg(epstruct(X).sat(s2, \phi))
               }
-              assume epstruct(X).sat(s2, sf_neg(\phi)) {
-                invoke rightward epstruct(X).sat(s2, sf_neg(\phi)) \leftrightarrow \neg(epstruct(X).sat(s2, \phi))
+              assume epstruct(X).sat(s2, form_neg(\phi)) {
+                invoke rightward epstruct(X).sat(s2, form_neg(\phi)) \leftrightarrow \neg(epstruct(X).sat(s2, \phi))
                 deny epstruct(X).sat(s1, \phi) {
                   invoke rightward epstruct(X).sat(s1, \phi) \leftrightarrow epstruct(X).sat(s2, \phi)
                   contradict epstruct(X).sat(s2, \phi)
                 }
-                invoke leftward epstruct(X).sat(s1, sf_neg(\phi)) \leftrightarrow \neg(epstruct(X).sat(s1, \phi))
+                invoke leftward epstruct(X).sat(s1, form_neg(\phi)) \leftrightarrow \neg(epstruct(X).sat(s1, \phi))
               }
-              connect epstruct(X).sat(s1, sf_neg(\phi)) \leftrightarrow epstruct(X).sat(s2, sf_neg(\phi))
+              connect epstruct(X).sat(s1, form_neg(\phi)) \leftrightarrow epstruct(X).sat(s2, form_neg(\phi))
             }
           }
-          connect sf_bounded_sat(sf_neg(\phi), n)
-          lift for n conclude \exists n (sf_bounded_sat(sf_neg(\phi), n))
+          connect sf_bounded_sat(form_neg(\phi), n)
+          lift for n conclude \exists n (sf_bounded_sat(form_neg(\phi), n))
         }
-        connect in(sf_neg(\phi), setlang.formula) \wedge \exists n (sf_bounded_sat(sf_neg(\phi), n))
-        apply invoke leftward sep(setlang.formula, \lambda^P \phi. \exists n (sf_bounded_sat(\phi, n)), G) for sf_neg(\phi)
-        expand in(sf_neg(\phi), G) for sf_neg
+        connect in(form_neg(\phi), setlang.formula) \wedge \exists n (sf_bounded_sat(form_neg(\phi), n))
+        apply invoke leftward sep(setlang.formula, \lambda^P \phi. \exists n (sf_bounded_sat(\phi, n)), G) for form_neg(\phi)
       }
     }
     any \phi, \psi {
@@ -1577,7 +1573,7 @@ theorem setlang_coincidence \forall \phi (in(\phi, setlang.formula) \to \exists 
         apply invoke rightward sep(setlang.formula, \lambda^P \chi. \exists n (sf_bounded_sat(\chi, n)), G) for \psi
         split in(\psi, setlang.formula) \wedge \exists n (sf_bounded_sat(\psi, n))
         connect in(\phi, setlang.formula) \wedge in(\psi, setlang.formula)
-        apply invoke sf_and_is_formula for \phi, \psi
+        apply invoke form_and_is_formula for setlang, \phi, \psi
         some n1 such \exists n (sf_bounded_sat(\phi, n)) {
           some n2 such \exists n (sf_bounded_sat(\psi, n)) {
             split 1 sf_bounded_sat(\phi, n1)
@@ -1622,36 +1618,35 @@ theorem setlang_coincidence \forall \phi (in(\phi, setlang.formula) \to \exists 
                   apply invoke \forall X \forall s1 \forall s2 (epstruct(X).assignment(s1) \wedge epstruct(X).assignment(s2) \wedge (\forall w \forall a (in(w, n) \to (in(op(w, a), s1) \leftrightarrow in(op(w, a), s2)))) \to (epstruct(X).sat(s1, \psi) \leftrightarrow epstruct(X).sat(s2, \psi))) for X, s1, s2
                   split epstruct(X).assignment(s1) \wedge epstruct(X).assignment(s2) \wedge \forall w \forall a (in(w, n) \to (in(op(w, a), s1) \leftrightarrow in(op(w, a), s2)))
                   connect epstruct(X).assignment(s1) \wedge in(\phi, setlang.formula) \wedge in(\psi, setlang.formula)
-                  apply invoke sf_sat_and for X, s1, \phi, \psi
+                  apply invoke sat_and for setlang, epstruct(X), s1, \phi, \psi
                   connect epstruct(X).assignment(s2) \wedge in(\phi, setlang.formula) \wedge in(\psi, setlang.formula)
-                  apply invoke sf_sat_and for X, s2, \phi, \psi
-                  assume epstruct(X).sat(s1, sf_and(\phi, \psi)) {
-                    invoke rightward epstruct(X).sat(s1, sf_and(\phi, \psi)) \leftrightarrow epstruct(X).sat(s1, \phi) \wedge epstruct(X).sat(s1, \psi)
+                  apply invoke sat_and for setlang, epstruct(X), s2, \phi, \psi
+                  assume epstruct(X).sat(s1, form_and(\phi, \psi)) {
+                    invoke rightward epstruct(X).sat(s1, form_and(\phi, \psi)) \leftrightarrow epstruct(X).sat(s1, \phi) \wedge epstruct(X).sat(s1, \psi)
                     split epstruct(X).sat(s1, \phi) \wedge epstruct(X).sat(s1, \psi)
                     invoke rightward epstruct(X).sat(s1, \phi) \leftrightarrow epstruct(X).sat(s2, \phi)
                     invoke rightward epstruct(X).sat(s1, \psi) \leftrightarrow epstruct(X).sat(s2, \psi)
                     connect epstruct(X).sat(s2, \phi) \wedge epstruct(X).sat(s2, \psi)
-                    invoke leftward epstruct(X).sat(s2, sf_and(\phi, \psi)) \leftrightarrow epstruct(X).sat(s2, \phi) \wedge epstruct(X).sat(s2, \psi)
+                    invoke leftward epstruct(X).sat(s2, form_and(\phi, \psi)) \leftrightarrow epstruct(X).sat(s2, \phi) \wedge epstruct(X).sat(s2, \psi)
                   }
-                  assume epstruct(X).sat(s2, sf_and(\phi, \psi)) {
-                    invoke rightward epstruct(X).sat(s2, sf_and(\phi, \psi)) \leftrightarrow epstruct(X).sat(s2, \phi) \wedge epstruct(X).sat(s2, \psi)
+                  assume epstruct(X).sat(s2, form_and(\phi, \psi)) {
+                    invoke rightward epstruct(X).sat(s2, form_and(\phi, \psi)) \leftrightarrow epstruct(X).sat(s2, \phi) \wedge epstruct(X).sat(s2, \psi)
                     split epstruct(X).sat(s2, \phi) \wedge epstruct(X).sat(s2, \psi)
                     invoke leftward epstruct(X).sat(s1, \phi) \leftrightarrow epstruct(X).sat(s2, \phi)
                     invoke leftward epstruct(X).sat(s1, \psi) \leftrightarrow epstruct(X).sat(s2, \psi)
                     connect epstruct(X).sat(s1, \phi) \wedge epstruct(X).sat(s1, \psi)
-                    invoke leftward epstruct(X).sat(s1, sf_and(\phi, \psi)) \leftrightarrow epstruct(X).sat(s1, \phi) \wedge epstruct(X).sat(s1, \psi)
+                    invoke leftward epstruct(X).sat(s1, form_and(\phi, \psi)) \leftrightarrow epstruct(X).sat(s1, \phi) \wedge epstruct(X).sat(s1, \psi)
                   }
-                  connect epstruct(X).sat(s1, sf_and(\phi, \psi)) \leftrightarrow epstruct(X).sat(s2, sf_and(\phi, \psi))
+                  connect epstruct(X).sat(s1, form_and(\phi, \psi)) \leftrightarrow epstruct(X).sat(s2, form_and(\phi, \psi))
                 }
               }
-              connect sf_bounded_sat(sf_and(\phi, \psi), n)
-              lift for n conclude \exists n (sf_bounded_sat(sf_and(\phi, \psi), n))
+              connect sf_bounded_sat(form_and(\phi, \psi), n)
+              lift for n conclude \exists n (sf_bounded_sat(form_and(\phi, \psi), n))
             }
           }
         }
-        connect in(sf_and(\phi, \psi), setlang.formula) \wedge \exists n (sf_bounded_sat(sf_and(\phi, \psi), n))
-        apply invoke leftward sep(setlang.formula, \lambda^P \chi. \exists n (sf_bounded_sat(\chi, n)), G) for sf_and(\phi, \psi)
-        expand in(sf_and(\phi, \psi), G) for sf_and
+        connect in(form_and(\phi, \psi), setlang.formula) \wedge \exists n (sf_bounded_sat(form_and(\phi, \psi), n))
+        apply invoke leftward sep(setlang.formula, \lambda^P \chi. \exists n (sf_bounded_sat(\chi, n)), G) for form_and(\phi, \psi)
       }
     }
     any v, \phi {
@@ -1660,16 +1655,16 @@ theorem setlang_coincidence \forall \phi (in(\phi, setlang.formula) \to \exists 
         apply invoke rightward sep(setlang.formula, \lambda^P \chi. \exists n (sf_bounded_sat(\chi, n)), G) for \phi
         split in(\phi, setlang.formula) \wedge \exists n (sf_bounded_sat(\phi, n))
         connect in(v, omega) \wedge in(\phi, setlang.formula)
-        apply invoke sf_exists_is_formula for v, \phi
+        apply invoke form_exists_is_formula for setlang, v, \phi
         some n such \exists n (sf_bounded_sat(\phi, n)) {
           split sf_bounded_sat(\phi, n)
           any X, s1, s2 {
             assume epstruct(X).assignment(s1) \wedge epstruct(X).assignment(s2) \wedge \forall w \forall a (in(w, n) \to (in(op(w, a), s1) \leftrightarrow in(op(w, a), s2))) {
               split epstruct(X).assignment(s1) \wedge epstruct(X).assignment(s2) \wedge \forall w \forall a (in(w, n) \to (in(op(w, a), s1) \leftrightarrow in(op(w, a), s2)))
               connect epstruct(X).assignment(s1) \wedge in(v, omega) \wedge in(\phi, setlang.formula)
-              apply invoke sf_sat_exists for X, s1, v, \phi
+              apply invoke sat_exists for setlang, epstruct(X), s1, v, \phi
               connect epstruct(X).assignment(s2) \wedge in(v, omega) \wedge in(\phi, setlang.formula)
-              apply invoke sf_sat_exists for X, s2, v, \phi
+              apply invoke sat_exists for setlang, epstruct(X), s2, v, \phi
               any d {
                 assume in(d, X) {
                   connect epstruct(X).assignment(s1) \wedge in(v, omega) \wedge in(d, X)
@@ -1714,8 +1709,8 @@ theorem setlang_coincidence \forall \phi (in(\phi, setlang.formula) \to \exists 
                   apply invoke \forall X \forall s1 \forall s2 (epstruct(X).assignment(s1) \wedge epstruct(X).assignment(s2) \wedge (\forall w \forall a (in(w, n) \to (in(op(w, a), s1) \leftrightarrow in(op(w, a), s2)))) \to (epstruct(X).sat(s1, \phi) \leftrightarrow epstruct(X).sat(s2, \phi))) for X, fupdate(s1, v, d), fupdate(s2, v, d)
                 }
               }
-              assume epstruct(X).sat(s1, sf_exists(v, \phi)) {
-                invoke rightward epstruct(X).sat(s1, sf_exists(v, \phi)) \leftrightarrow \exists d (in(d, X) \wedge epstruct(X).sat(fupdate(s1, v, d), \phi))
+              assume epstruct(X).sat(s1, form_exists(v, \phi)) {
+                invoke rightward epstruct(X).sat(s1, form_exists(v, \phi)) \leftrightarrow \exists d (in(d, X) \wedge epstruct(X).sat(fupdate(s1, v, d), \phi))
                 some d such \exists d (in(d, X) \wedge epstruct(X).sat(fupdate(s1, v, d), \phi)) {
                   split in(d, X) \wedge epstruct(X).sat(fupdate(s1, v, d), \phi)
                   apply invoke \forall d (in(d, X) \to (epstruct(X).sat(fupdate(s1, v, d), \phi) \leftrightarrow epstruct(X).sat(fupdate(s2, v, d), \phi))) for d
@@ -1723,10 +1718,10 @@ theorem setlang_coincidence \forall \phi (in(\phi, setlang.formula) \to \exists 
                   connect in(d, X) \wedge epstruct(X).sat(fupdate(s2, v, d), \phi)
                   lift for d conclude \exists d (in(d, X) \wedge epstruct(X).sat(fupdate(s2, v, d), \phi))
                 }
-                invoke leftward epstruct(X).sat(s2, sf_exists(v, \phi)) \leftrightarrow \exists d (in(d, X) \wedge epstruct(X).sat(fupdate(s2, v, d), \phi))
+                invoke leftward epstruct(X).sat(s2, form_exists(v, \phi)) \leftrightarrow \exists d (in(d, X) \wedge epstruct(X).sat(fupdate(s2, v, d), \phi))
               }
-              assume epstruct(X).sat(s2, sf_exists(v, \phi)) {
-                invoke rightward epstruct(X).sat(s2, sf_exists(v, \phi)) \leftrightarrow \exists d (in(d, X) \wedge epstruct(X).sat(fupdate(s2, v, d), \phi))
+              assume epstruct(X).sat(s2, form_exists(v, \phi)) {
+                invoke rightward epstruct(X).sat(s2, form_exists(v, \phi)) \leftrightarrow \exists d (in(d, X) \wedge epstruct(X).sat(fupdate(s2, v, d), \phi))
                 some d such \exists d (in(d, X) \wedge epstruct(X).sat(fupdate(s2, v, d), \phi)) {
                   split in(d, X) \wedge epstruct(X).sat(fupdate(s2, v, d), \phi)
                   apply invoke \forall d (in(d, X) \to (epstruct(X).sat(fupdate(s1, v, d), \phi) \leftrightarrow epstruct(X).sat(fupdate(s2, v, d), \phi))) for d
@@ -1734,17 +1729,16 @@ theorem setlang_coincidence \forall \phi (in(\phi, setlang.formula) \to \exists 
                   connect in(d, X) \wedge epstruct(X).sat(fupdate(s1, v, d), \phi)
                   lift for d conclude \exists d (in(d, X) \wedge epstruct(X).sat(fupdate(s1, v, d), \phi))
                 }
-                invoke leftward epstruct(X).sat(s1, sf_exists(v, \phi)) \leftrightarrow \exists d (in(d, X) \wedge epstruct(X).sat(fupdate(s1, v, d), \phi))
+                invoke leftward epstruct(X).sat(s1, form_exists(v, \phi)) \leftrightarrow \exists d (in(d, X) \wedge epstruct(X).sat(fupdate(s1, v, d), \phi))
               }
-              connect epstruct(X).sat(s1, sf_exists(v, \phi)) \leftrightarrow epstruct(X).sat(s2, sf_exists(v, \phi))
+              connect epstruct(X).sat(s1, form_exists(v, \phi)) \leftrightarrow epstruct(X).sat(s2, form_exists(v, \phi))
             }
           }
-          connect sf_bounded_sat(sf_exists(v, \phi), n)
-          lift for n conclude \exists n (sf_bounded_sat(sf_exists(v, \phi), n))
+          connect sf_bounded_sat(form_exists(v, \phi), n)
+          lift for n conclude \exists n (sf_bounded_sat(form_exists(v, \phi), n))
         }
-        connect in(sf_exists(v, \phi), setlang.formula) \wedge \exists n (sf_bounded_sat(sf_exists(v, \phi), n))
-        apply invoke leftward sep(setlang.formula, \lambda^P \chi. \exists n (sf_bounded_sat(\chi, n)), G) for sf_exists(v, \phi)
-        expand in(sf_exists(v, \phi), G) for sf_exists
+        connect in(form_exists(v, \phi), setlang.formula) \wedge \exists n (sf_bounded_sat(form_exists(v, \phi), n))
+        apply invoke leftward sep(setlang.formula, \lambda^P \chi. \exists n (sf_bounded_sat(\chi, n)), G) for form_exists(v, \phi)
       }
     }
     connect setlang.formulaclosed(G)
