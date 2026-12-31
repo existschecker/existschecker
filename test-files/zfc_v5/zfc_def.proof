@@ -147,3 +147,241 @@ theorem ep_sat_implies_assignment \forall X \forall s \forall \phi (epstruct(X).
     }
   }
 }
+
+definition function sf_in(u, v) as form_atom(emptyset, pair(op(zero, term_var(u)), op(one, term_var(v))))
+
+definition function sf_eq(u, v) as form_eq(term_var(u), term_var(v))
+
+theorem sf_in_is_formula \forall u \forall v (in(u, omega) \wedge in(v, omega) \to in(sf_in(u, v), setlang.formula)) {
+  any u, v {
+    assume in(u, omega) \wedge in(v, omega) {
+      split in(u, omega) \wedge in(v, omega)
+      assert two_in_omega
+      assert two_neq_zero
+      expand neq(two, zero) for zero
+      connect in(two, omega) \wedge neq(two, emptyset)
+      apply invoke leftward rem.existence for omega, emptyset, two
+      assert setlang.term.existence
+      split 1 setlang.termset(setlang.term)
+      split setlang.termclosed(setlang.term)
+      apply invoke \forall x (in(x, omega) \to in(term_var(x), setlang.term)) for u
+      apply invoke \forall x (in(x, omega) \to in(term_var(x), setlang.term)) for v
+      connect in(term_var(u), setlang.term) \wedge in(term_var(v), setlang.term)
+      apply invoke pair_two_is_map for setlang.term, term_var(u), term_var(v)
+      apply invoke leftward singleton_characterization for emptyset, emptyset
+      apply invoke leftward singleton_characterization for op(emptyset, two), op(emptyset, two)
+      assert setlang.formula.existence
+      split 1 setlang.formulaset(setlang.formula)
+      split setlang.formulaclosed(setlang.formula)
+      connect in(two, rem(omega, emptyset)) \wedge in(emptyset, singleton(emptyset)) \wedge map(pair(op(zero, term_var(u)), op(one, term_var(v))), two, setlang.term) \wedge in(op(emptyset, two), singleton(op(emptyset, two)))
+      apply invoke \forall n \forall p \forall t (in(n, rem(omega, emptyset)) \wedge in(p, singleton(emptyset)) \wedge map(t, n, setlang.term) \wedge in(op(p, n), singleton(op(emptyset, two))) \to in(form_atom(p, t), setlang.formula)) for two, emptyset, pair(op(zero, term_var(u)), op(one, term_var(v)))
+      fold for sf_in conclude in(sf_in(u, v), setlang.formula)
+    }
+  }
+}
+
+theorem sf_eq_is_formula \forall u \forall v (in(u, omega) \wedge in(v, omega) \to in(sf_eq(u, v), setlang.formula)) {
+  any u, v {
+    assume in(u, omega) \wedge in(v, omega) {
+      split in(u, omega) \wedge in(v, omega)
+      assert setlang.term.existence
+      split 1 setlang.termset(setlang.term)
+      split setlang.termclosed(setlang.term)
+      apply invoke \forall x (in(x, omega) \to in(term_var(x), setlang.term)) for u
+      apply invoke \forall x (in(x, omega) \to in(term_var(x), setlang.term)) for v
+      assert setlang.formula.existence
+      split 1 setlang.formulaset(setlang.formula)
+      split setlang.formulaclosed(setlang.formula)
+      connect in(term_var(u), setlang.term) \wedge in(term_var(v), setlang.term)
+      apply invoke \forall t \forall s (in(t, setlang.term) \wedge in(s, setlang.term) \to in(form_eq(t, s), setlang.formula)) for term_var(u), term_var(v)
+      fold for sf_eq conclude in(sf_eq(u, v), setlang.formula)
+    }
+  }
+}
+
+theorem sf_sat_in \forall X \forall s \forall u \forall v \forall a \forall b (epstruct(X).assignment(s) \wedge in(u, omega) \wedge in(v, omega) \wedge in(a, X) \wedge in(b, X) \wedge in(op(u, a), s) \wedge in(op(v, b), s) \to (epstruct(X).sat(s, sf_in(u, v)) \leftrightarrow in(a, b))) {
+  any X, s, u, v, a, b {
+    assume epstruct(X).assignment(s) \wedge in(u, omega) \wedge in(v, omega) \wedge in(a, X) \wedge in(b, X) \wedge in(op(u, a), s) \wedge in(op(v, b), s) {
+      split epstruct(X).assignment(s) \wedge in(u, omega) \wedge in(v, omega) \wedge in(a, X) \wedge in(b, X) \wedge in(op(u, a), s) \wedge in(op(v, b), s)
+      assert setlang.term.existence
+      split 1 setlang.termset(setlang.term)
+      split setlang.termclosed(setlang.term)
+      apply invoke \forall x (in(x, omega) \to in(term_var(x), setlang.term)) for u
+      apply invoke \forall x (in(x, omega) \to in(term_var(x), setlang.term)) for v
+      connect in(term_var(u), setlang.term) \wedge in(term_var(v), setlang.term)
+      apply invoke pair_two_is_map for setlang.term, term_var(u), term_var(v)
+      apply invoke leftward fmapset_characterization for two, setlang.term, pair(op(zero, term_var(u)), op(one, term_var(v)))
+      apply invoke leftward singleton_characterization for op(emptyset, two), op(emptyset, two)
+      apply invoke leftward singleton_characterization for op(emptyset, fep_rel(X)), op(emptyset, fep_rel(X))
+      connect epstruct(X).assignment(s) \wedge in(op(emptyset, two), singleton(op(emptyset, two))) \wedge in(pair(op(zero, term_var(u)), op(one, term_var(v))), fmapset(two, setlang.term)) \wedge in(op(emptyset, fep_rel(X)), singleton(op(emptyset, fep_rel(X))))
+      apply invoke sat_atom for setlang, epstruct(X), s, two, emptyset, pair(op(zero, term_var(u)), op(one, term_var(v))), fep_rel(X)
+      any V0 {
+        assume epstruct(X).termval(s, V0) {
+          split epstruct(X).termval(s, V0)
+          apply invoke rightward fmapset_characterization for setlang.term, X, V0
+          split 1 map(V0, setlang.term, X)
+          split fun(V0)
+          apply invoke \forall x \forall y (in(op(x, y), s) \to in(op(term_var(x), y), V0)) for u, a
+          apply invoke \forall x \forall y (in(op(x, y), s) \to in(op(term_var(x), y), V0)) for v, b
+          any z {
+            assume in(z, fcomp(V0, pair(op(zero, term_var(u)), op(one, term_var(v))))) {
+              apply invoke rightward fcomp_characterization for V0, pair(op(zero, term_var(u)), op(one, term_var(v))), z
+              some i, t, w such \exists i \exists t \exists w (in(op(i, t), pair(op(zero, term_var(u)), op(one, term_var(v)))) \wedge in(op(t, w), V0) \wedge equal(z, op(i, w))) {
+                split in(op(i, t), pair(op(zero, term_var(u)), op(one, term_var(v)))) \wedge in(op(t, w), V0) \wedge equal(z, op(i, w))
+                apply invoke rightward pair_characterization for op(zero, term_var(u)), op(one, term_var(v)), op(i, t)
+                divide equal(op(i, t), op(zero, term_var(u))) \vee equal(op(i, t), op(one, term_var(v)))
+                  case equal(op(i, t), op(zero, term_var(u))) {
+                    apply invoke op_characterization for i, t, zero, term_var(u)
+                    split equal(i, zero) \wedge equal(t, term_var(u))
+                    substitute in(op(t, w), V0) for t: term_var(u)
+                    connect in(op(term_var(u), w), V0) \wedge in(op(term_var(u), a), V0)
+                    apply invoke \forall t1 \forall w1 \forall w2 (in(op(t1, w1), V0) \wedge in(op(t1, w2), V0) \to equal(w1, w2)) for term_var(u), w, a
+                    substitute equal(z, op(i, w)) for i: zero, w: a
+                    pad equal(z, op(zero, a)) conclude equal(z, op(zero, a)) \vee equal(z, op(one, b))
+                    apply invoke leftward pair_characterization for op(zero, a), op(one, b), z
+                  }
+                  case equal(op(i, t), op(one, term_var(v))) {
+                    apply invoke op_characterization for i, t, one, term_var(v)
+                    split equal(i, one) \wedge equal(t, term_var(v))
+                    substitute in(op(t, w), V0) for t: term_var(v)
+                    connect in(op(term_var(v), w), V0) \wedge in(op(term_var(v), b), V0)
+                    apply invoke \forall t1 \forall w1 \forall w2 (in(op(t1, w1), V0) \wedge in(op(t1, w2), V0) \to equal(w1, w2)) for term_var(v), w, b
+                    substitute equal(z, op(i, w)) for i: one, w: b
+                    pad equal(z, op(one, b)) conclude equal(z, op(zero, a)) \vee equal(z, op(one, b))
+                    apply invoke leftward pair_characterization for op(zero, a), op(one, b), z
+                  }
+              }
+            }
+            assume in(z, pair(op(zero, a), op(one, b))) {
+              apply invoke rightward pair_characterization for op(zero, a), op(one, b), z
+              divide equal(z, op(zero, a)) \vee equal(z, op(one, b))
+                case equal(z, op(zero, a)) {
+                  apply pair_cor1 for op(zero, term_var(u)), op(one, term_var(v))
+                  connect in(op(zero, term_var(u)), pair(op(zero, term_var(u)), op(one, term_var(v)))) \wedge in(op(term_var(u), a), V0) \wedge equal(z, op(zero, a))
+                  lift for zero, term_var(u), a conclude \exists i \exists t \exists w (in(op(i, t), pair(op(zero, term_var(u)), op(one, term_var(v)))) \wedge in(op(t, w), V0) \wedge equal(z, op(i, w)))
+                  apply invoke leftward fcomp_characterization for V0, pair(op(zero, term_var(u)), op(one, term_var(v))), z
+                }
+                case equal(z, op(one, b)) {
+                  apply pair_cor2 for op(zero, term_var(u)), op(one, term_var(v))
+                  connect in(op(one, term_var(v)), pair(op(zero, term_var(u)), op(one, term_var(v)))) \wedge in(op(term_var(v), b), V0) \wedge equal(z, op(one, b))
+                  lift for one, term_var(v), b conclude \exists i \exists t \exists w (in(op(i, t), pair(op(zero, term_var(u)), op(one, term_var(v)))) \wedge in(op(t, w), V0) \wedge equal(z, op(i, w)))
+                  apply invoke leftward fcomp_characterization for V0, pair(op(zero, term_var(u)), op(one, term_var(v))), z
+                }
+            }
+            connect in(z, fcomp(V0, pair(op(zero, term_var(u)), op(one, term_var(v))))) \leftrightarrow in(z, pair(op(zero, a), op(one, b)))
+          }
+          apply invoke axiom_of_extensionality for fcomp(V0, pair(op(zero, term_var(u)), op(one, term_var(v)))), pair(op(zero, a), op(one, b))
+        }
+      }
+      assert zero_neq_one
+      assert one_neq_zero
+      assume epstruct(X).sat(s, form_atom(emptyset, pair(op(zero, term_var(u)), op(one, term_var(v))))) {
+        invoke rightward epstruct(X).sat(s, form_atom(emptyset, pair(op(zero, term_var(u)), op(one, term_var(v))))) \leftrightarrow epstruct(X).truthset_atom_cond(pair(op(zero, term_var(u)), op(one, term_var(v))), fep_rel(X), s)
+        some V0 such \exists V0 (epstruct(X).termval(s, V0) \wedge in(fcomp(V0, pair(op(zero, term_var(u)), op(one, term_var(v)))), fep_rel(X))) {
+          split epstruct(X).termval(s, V0) \wedge in(fcomp(V0, pair(op(zero, term_var(u)), op(one, term_var(v)))), fep_rel(X))
+          apply invoke \forall V0 (epstruct(X).termval(s, V0) \to equal(fcomp(V0, pair(op(zero, term_var(u)), op(one, term_var(v)))), pair(op(zero, a), op(one, b)))) for V0
+          substitute in(fcomp(V0, pair(op(zero, term_var(u)), op(one, term_var(v)))), fep_rel(X)) for fcomp(V0, pair(op(zero, term_var(u)), op(one, term_var(v)))): pair(op(zero, a), op(one, b))
+          apply invoke rightward fep_rel_characterization for X, pair(op(zero, a), op(one, b))
+          split 2 in(pair(op(zero, a), op(one, b)), fmapset(two, X)) \wedge \exists x1 \exists y1 (equal(pair(op(zero, a), op(one, b)), pair(op(zero, x1), op(one, y1))) \wedge in(x1, y1))
+          some x1, y1 such \exists x1 \exists y1 (equal(pair(op(zero, a), op(one, b)), pair(op(zero, x1), op(one, y1))) \wedge in(x1, y1)) {
+            split equal(pair(op(zero, a), op(one, b)), pair(op(zero, x1), op(one, y1))) \wedge in(x1, y1)
+            apply pair_cor1 for op(zero, a), op(one, b)
+            substitute in(op(zero, a), pair(op(zero, a), op(one, b))) for pair(op(zero, a), op(one, b)): pair(op(zero, x1), op(one, y1))
+            apply invoke rightward pair_characterization for op(zero, x1), op(one, y1), op(zero, a)
+            divide equal(op(zero, a), op(zero, x1)) \vee equal(op(zero, a), op(one, y1))
+              case equal(op(zero, a), op(zero, x1)) {
+                apply invoke op_characterization for zero, a, zero, x1
+                split 2 equal(zero, zero) \wedge equal(a, x1)
+              }
+              case equal(op(zero, a), op(one, y1)) {
+                apply invoke op_characterization for zero, a, one, y1
+                split 1 equal(zero, one) \wedge equal(a, y1)
+                contradict equal(zero, one)
+                explode equal(a, x1)
+              }
+            apply pair_cor2 for op(zero, a), op(one, b)
+            substitute in(op(one, b), pair(op(zero, a), op(one, b))) for pair(op(zero, a), op(one, b)): pair(op(zero, x1), op(one, y1))
+            apply invoke rightward pair_characterization for op(zero, x1), op(one, y1), op(one, b)
+            divide equal(op(one, b), op(zero, x1)) \vee equal(op(one, b), op(one, y1))
+              case equal(op(one, b), op(zero, x1)) {
+                apply invoke op_characterization for one, b, zero, x1
+                split 1 equal(one, zero) \wedge equal(b, x1)
+                contradict equal(one, zero)
+                explode equal(b, y1)
+              }
+              case equal(op(one, b), op(one, y1)) {
+                apply invoke op_characterization for one, b, one, y1
+                split 2 equal(one, one) \wedge equal(b, y1)
+              }
+            substitute in(x1, y1) for x1: a, y1: b
+          }
+        }
+      }
+      assume in(a, b) {
+        apply invoke termval_exists for setlang, epstruct(X), s
+        some V0 such \exists V0 (epstruct(X).termval(s, V0)) {
+          apply invoke \forall V0 (epstruct(X).termval(s, V0) \to equal(fcomp(V0, pair(op(zero, term_var(u)), op(one, term_var(v)))), pair(op(zero, a), op(one, b)))) for V0
+          connect in(a, X) \wedge in(b, X)
+          apply invoke pair_two_is_map for X, a, b
+          apply invoke leftward fmapset_characterization for two, X, pair(op(zero, a), op(one, b))
+          connect equal(pair(op(zero, a), op(one, b)), pair(op(zero, a), op(one, b))) \wedge in(a, b)
+          lift for a, b conclude \exists x1 \exists y1 (equal(pair(op(zero, a), op(one, b)), pair(op(zero, x1), op(one, y1))) \wedge in(x1, y1))
+          connect in(pair(op(zero, a), op(one, b)), fmapset(two, X)) \wedge \exists x1 \exists y1 (equal(pair(op(zero, a), op(one, b)), pair(op(zero, x1), op(one, y1))) \wedge in(x1, y1))
+          apply invoke leftward fep_rel_characterization for X, pair(op(zero, a), op(one, b))
+          substitute in(pair(op(zero, a), op(one, b)), fep_rel(X)) for pair(op(zero, a), op(one, b)): fcomp(V0, pair(op(zero, term_var(u)), op(one, term_var(v))))
+          connect epstruct(X).termval(s, V0) \wedge in(fcomp(V0, pair(op(zero, term_var(u)), op(one, term_var(v)))), fep_rel(X))
+          lift for V0 conclude \exists V0 (epstruct(X).termval(s, V0) \wedge in(fcomp(V0, pair(op(zero, term_var(u)), op(one, term_var(v)))), fep_rel(X)))
+          invoke leftward epstruct(X).sat(s, form_atom(emptyset, pair(op(zero, term_var(u)), op(one, term_var(v))))) \leftrightarrow epstruct(X).truthset_atom_cond(pair(op(zero, term_var(u)), op(one, term_var(v))), fep_rel(X), s)
+        }
+      }
+      connect epstruct(X).sat(s, form_atom(emptyset, pair(op(zero, term_var(u)), op(one, term_var(v))))) \leftrightarrow in(a, b)
+      fold for sf_in conclude epstruct(X).sat(s, sf_in(u, v)) \leftrightarrow in(a, b)
+    }
+  }
+}
+
+theorem sf_sat_eq \forall X \forall s \forall u \forall v \forall a \forall b (epstruct(X).assignment(s) \wedge in(u, omega) \wedge in(v, omega) \wedge in(a, X) \wedge in(b, X) \wedge in(op(u, a), s) \wedge in(op(v, b), s) \to (epstruct(X).sat(s, sf_eq(u, v)) \leftrightarrow equal(a, b))) {
+  any X, s, u, v, a, b {
+    assume epstruct(X).assignment(s) \wedge in(u, omega) \wedge in(v, omega) \wedge in(a, X) \wedge in(b, X) \wedge in(op(u, a), s) \wedge in(op(v, b), s) {
+      split epstruct(X).assignment(s) \wedge in(u, omega) \wedge in(v, omega) \wedge in(a, X) \wedge in(b, X) \wedge in(op(u, a), s) \wedge in(op(v, b), s)
+      assert setlang.term.existence
+      split 1 setlang.termset(setlang.term)
+      split setlang.termclosed(setlang.term)
+      apply invoke \forall x (in(x, omega) \to in(term_var(x), setlang.term)) for u
+      apply invoke \forall x (in(x, omega) \to in(term_var(x), setlang.term)) for v
+      connect epstruct(X).assignment(s) \wedge in(term_var(u), setlang.term) \wedge in(term_var(v), setlang.term)
+      apply invoke sat_eq for setlang, epstruct(X), s, term_var(u), term_var(v)
+      assume epstruct(X).sat(s, form_eq(term_var(u), term_var(v))) {
+        invoke rightward epstruct(X).sat(s, form_eq(term_var(u), term_var(v))) \leftrightarrow epstruct(X).truthset_eq_cond(term_var(u), term_var(v), s)
+        some V0, d such \exists V0 \exists d (epstruct(X).termval(s, V0) \wedge in(op(term_var(u), d), V0) \wedge in(op(term_var(v), d), V0)) {
+          split epstruct(X).termval(s, V0) \wedge in(op(term_var(u), d), V0) \wedge in(op(term_var(v), d), V0)
+          split epstruct(X).termval(s, V0)
+          apply invoke rightward fmapset_characterization for setlang.term, X, V0
+          split 1 map(V0, setlang.term, X)
+          split fun(V0)
+          apply invoke \forall x \forall y (in(op(x, y), s) \to in(op(term_var(x), y), V0)) for u, a
+          apply invoke \forall x \forall y (in(op(x, y), s) \to in(op(term_var(x), y), V0)) for v, b
+          connect in(op(term_var(u), a), V0) \wedge in(op(term_var(u), d), V0)
+          apply invoke \forall t1 \forall w1 \forall w2 (in(op(t1, w1), V0) \wedge in(op(t1, w2), V0) \to equal(w1, w2)) for term_var(u), a, d
+          connect in(op(term_var(v), b), V0) \wedge in(op(term_var(v), d), V0)
+          apply invoke \forall t1 \forall w1 \forall w2 (in(op(t1, w1), V0) \wedge in(op(t1, w2), V0) \to equal(w1, w2)) for term_var(v), b, d
+          substitute equal(a, d) for d: b
+        }
+      }
+      assume equal(a, b) {
+        apply invoke termval_exists for setlang, epstruct(X), s
+        some V0 such \exists V0 (epstruct(X).termval(s, V0)) {
+          split epstruct(X).termval(s, V0)
+          apply invoke \forall x \forall y (in(op(x, y), s) \to in(op(term_var(x), y), V0)) for u, a
+          apply invoke \forall x \forall y (in(op(x, y), s) \to in(op(term_var(x), y), V0)) for v, b
+          substitute in(op(term_var(v), b), V0) for b: a
+          connect epstruct(X).termval(s, V0) \wedge in(op(term_var(u), a), V0) \wedge in(op(term_var(v), a), V0)
+          lift for V0, a conclude \exists V0 \exists d (epstruct(X).termval(s, V0) \wedge in(op(term_var(u), d), V0) \wedge in(op(term_var(v), d), V0))
+          invoke leftward epstruct(X).sat(s, form_eq(term_var(u), term_var(v))) \leftrightarrow epstruct(X).truthset_eq_cond(term_var(u), term_var(v), s)
+        }
+      }
+      connect epstruct(X).sat(s, form_eq(term_var(u), term_var(v))) \leftrightarrow equal(a, b)
+      fold for sf_eq conclude epstruct(X).sat(s, sf_eq(u, v)) \leftrightarrow equal(a, b)
+    }
+  }
+}
