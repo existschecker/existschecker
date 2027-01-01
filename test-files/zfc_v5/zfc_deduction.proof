@@ -1,0 +1,611 @@
+include "zfc_subst.proof"
+
+struct Lang predicate finformset(H) as \forall G (in(G, H) \leftrightarrow subset(G, formula) \wedge finite(G))
+
+theorem finform_exists_uniquely \forall lang: Lang \exists! H (lang.finformset(H)) {
+  any lang: Lang {
+    apply axiom_of_separation for fpowerset(lang.formula), \lambda^P G. finite(G)
+    some H such \exists H (sep(fpowerset(lang.formula), \lambda^P G. finite(G), H)) {
+      any G {
+        assume in(G, H) {
+          apply invoke rightward sep(fpowerset(lang.formula), \lambda^P G. finite(G), H) for G
+          split in(G, fpowerset(lang.formula)) \wedge finite(G)
+          apply invoke rightward fpowerset_characterization for lang.formula, G
+          connect subset(G, lang.formula) \wedge finite(G)
+        }
+        assume subset(G, lang.formula) \wedge finite(G) {
+          split subset(G, lang.formula) \wedge finite(G)
+          apply invoke leftward fpowerset_characterization for lang.formula, G
+          connect in(G, fpowerset(lang.formula)) \wedge finite(G)
+          apply invoke leftward sep(fpowerset(lang.formula), \lambda^P G. finite(G), H) for G
+        }
+        connect in(G, H) \leftrightarrow subset(G, lang.formula) \wedge finite(G)
+      }
+      lift for H conclude \exists H \forall G (in(G, H) \leftrightarrow subset(G, lang.formula) \wedge finite(G))
+    }
+    apply invoke set_exists_implies_set_exists_uniquely for \lambda^P G. subset(G, lang.formula) \wedge finite(G)
+  }
+}
+
+struct Lang constant finform by finform_exists_uniquely
+
+theorem finform_characterization \forall lang: Lang \forall G (in(G, lang.finform) \leftrightarrow subset(G, lang.formula) \wedge finite(G)) {
+  any lang: Lang, G {
+    assert lang.finform.existence
+    apply lang.finformset(lang.finform) for G
+  }
+}
+
+theorem finform_adj \forall lang: Lang \forall G \forall \psi (in(G, lang.finform) \wedge in(\psi, lang.formula) \to in(adj(G, \psi), lang.finform)) {
+  any lang: Lang, G, \psi {
+    assume in(G, lang.finform) \wedge in(\psi, lang.formula) {
+      split in(G, lang.finform) \wedge in(\psi, lang.formula)
+      apply invoke rightward finform_characterization for lang, G
+      split subset(G, lang.formula) \wedge finite(G)
+      apply invoke finite_adj for G, \psi
+      any z {
+        assume in(z, adj(G, \psi)) {
+          apply invoke rightward adj.existence for G, \psi, z
+          divide in(z, G) \vee equal(z, \psi)
+            case in(z, G) {
+              apply invoke subset(G, lang.formula) for z
+            }
+            case equal(z, \psi) {
+              substitute in(\psi, lang.formula) for \psi: z
+            }
+        }
+      }
+      fold for subset conclude subset(adj(G, \psi), lang.formula)
+      connect subset(adj(G, \psi), lang.formula) \wedge finite(adj(G, \psi))
+      apply invoke leftward finform_characterization for lang, adj(G, \psi)
+    }
+  }
+}
+
+theorem finform_adj_implies_base \forall lang: Lang \forall G \forall \psi (in(adj(G, \psi), lang.finform) \to in(G, lang.finform)) {
+  any lang: Lang, G, \psi {
+    assume in(adj(G, \psi), lang.finform) {
+      apply invoke rightward finform_characterization for lang, adj(G, \psi)
+      split subset(adj(G, \psi), lang.formula) \wedge finite(adj(G, \psi))
+      any z {
+        assume in(z, G) {
+          apply invoke adj_cor1 for G, \psi, z
+        }
+      }
+      fold for subset conclude subset(G, adj(G, \psi))
+      connect subset(G, adj(G, \psi)) \wedge subset(adj(G, \psi), lang.formula)
+      apply invoke subset_transivity for G, adj(G, \psi), lang.formula
+      connect finite(adj(G, \psi)) \wedge subset(G, adj(G, \psi))
+      apply invoke subset_of_finite_is_finite for adj(G, \psi), G
+      connect subset(G, lang.formula) \wedge finite(G)
+      apply invoke leftward finform_characterization for lang, G
+    }
+  }
+}
+
+
+struct Lang predicate ndclosed(D) as subset(D, ftimes(finform, formula)) \wedge \forall G \forall \phi (in(G, finform) \wedge in(\phi, G) \to in(op(G, \phi), D)) \wedge \forall G \forall \phi \forall \psi (in(op(G, \phi), D) \wedge in(\psi, formula) \to in(op(adj(G, \psi), \phi), D)) \wedge \forall G \forall \phi \forall \psi (in(op(G, \phi), D) \wedge in(op(G, \psi), D) \to in(op(G, form_and(\phi, \psi)), D)) \wedge \forall G \forall \phi \forall \psi (in(op(G, form_and(\phi, \psi)), D) \to in(op(G, \phi), D)) \wedge \forall G \forall \phi \forall \psi (in(op(G, form_and(\phi, \psi)), D) \to in(op(G, \psi), D)) \wedge \forall G \forall \phi \forall \psi (in(\phi, formula) \wedge in(op(adj(G, \phi), \psi), D) \wedge in(op(adj(G, \phi), form_neg(\psi)), D) \to in(op(G, form_neg(\phi)), D)) \wedge \forall G \forall \phi (in(op(G, form_neg(form_neg(\phi))), D) \to in(op(G, \phi), D)) \wedge \forall G \forall x \forall t \forall \phi \forall \phi1 (in(x, var) \wedge in(t, term) \wedge in(\phi, formula) \wedge formsubst(x, t, \phi, \phi1) \wedge in(op(G, \phi1), D) \to in(op(G, form_exists(x, \phi)), D)) \wedge \forall G \forall x \forall y \forall \phi \forall \phi1 \forall \psi (in(x, var) \wedge in(y, var) \wedge in(\phi, formula) \wedge in(\psi, formula) \wedge formsubst(x, term_var(y), \phi, \phi1) \wedge \forall \chi (in(\chi, G) \to \neg(formfv(\chi, y))) \wedge \neg(formfv(\psi, y)) \wedge (equal(y, x) \vee \neg(formfv(\phi, y))) \wedge in(op(G, form_exists(x, \phi)), D) \wedge in(op(adj(G, \phi1), \psi), D) \to in(op(G, \psi), D)) \wedge \forall G \forall t (in(G, finform) \wedge in(t, term) \to in(op(G, form_eq(t, t)), D)) \wedge \forall G \forall x \forall t1 \forall t2 \forall \phi \forall \phi1 \forall \phi2 (in(x, var) \wedge in(t1, term) \wedge in(t2, term) \wedge in(\phi, formula) \wedge formsubst(x, t1, \phi, \phi1) \wedge formsubst(x, t2, \phi, \phi2) \wedge in(op(G, form_eq(t1, t2)), D) \wedge in(op(G, \phi1), D) \to in(op(G, \phi2), D))
+
+theorem nd_ftimes_closed \forall lang: Lang (lang.ndclosed(ftimes(lang.finform, lang.formula))) {
+  any lang: Lang {
+    apply subset_reflexivity for ftimes(lang.finform, lang.formula)
+    any G, \phi {
+      assume in(G, lang.finform) \wedge in(\phi, G) {
+        split in(G, lang.finform) \wedge in(\phi, G)
+        apply invoke rightward finform_characterization for lang, G
+        split 1 subset(G, lang.formula) \wedge finite(G)
+        apply invoke subset(G, lang.formula) for \phi
+        connect in(G, lang.finform) \wedge in(\phi, lang.formula)
+        apply invoke leftward op_in_ftimes for lang.finform, lang.formula, G, \phi
+      }
+    }
+    any G, \phi, \psi {
+      assume in(op(G, \phi), ftimes(lang.finform, lang.formula)) \wedge in(\psi, lang.formula) {
+        split in(op(G, \phi), ftimes(lang.finform, lang.formula)) \wedge in(\psi, lang.formula)
+        apply invoke rightward op_in_ftimes for lang.finform, lang.formula, G, \phi
+        split in(G, lang.finform) \wedge in(\phi, lang.formula)
+        connect in(G, lang.finform) \wedge in(\psi, lang.formula)
+        apply invoke finform_adj for lang, G, \psi
+        connect in(adj(G, \psi), lang.finform) \wedge in(\phi, lang.formula)
+        apply invoke leftward op_in_ftimes for lang.finform, lang.formula, adj(G, \psi), \phi
+      }
+    }
+    any G, \phi, \psi {
+      assume in(op(G, \phi), ftimes(lang.finform, lang.formula)) \wedge in(op(G, \psi), ftimes(lang.finform, lang.formula)) {
+        split in(op(G, \phi), ftimes(lang.finform, lang.formula)) \wedge in(op(G, \psi), ftimes(lang.finform, lang.formula))
+        apply invoke rightward op_in_ftimes for lang.finform, lang.formula, G, \phi
+        split in(G, lang.finform) \wedge in(\phi, lang.formula)
+        apply invoke rightward op_in_ftimes for lang.finform, lang.formula, G, \psi
+        split 2 in(G, lang.finform) \wedge in(\psi, lang.formula)
+        connect in(\phi, lang.formula) \wedge in(\psi, lang.formula)
+        apply invoke form_and_is_formula for lang, \phi, \psi
+        connect in(G, lang.finform) \wedge in(form_and(\phi, \psi), lang.formula)
+        apply invoke leftward op_in_ftimes for lang.finform, lang.formula, G, form_and(\phi, \psi)
+      }
+    }
+    any G, \phi, \psi {
+      assume in(op(G, form_and(\phi, \psi)), ftimes(lang.finform, lang.formula)) {
+        apply invoke rightward op_in_ftimes for lang.finform, lang.formula, G, form_and(\phi, \psi)
+        split in(G, lang.finform) \wedge in(form_and(\phi, \psi), lang.formula)
+        apply invoke form_and_in_formula_implies for lang, \phi, \psi
+        split 1 in(\phi, lang.formula) \wedge in(\psi, lang.formula)
+        connect in(G, lang.finform) \wedge in(\phi, lang.formula)
+        apply invoke leftward op_in_ftimes for lang.finform, lang.formula, G, \phi
+      }
+    }
+    any G, \phi, \psi {
+      assume in(op(G, form_and(\phi, \psi)), ftimes(lang.finform, lang.formula)) {
+        apply invoke rightward op_in_ftimes for lang.finform, lang.formula, G, form_and(\phi, \psi)
+        split in(G, lang.finform) \wedge in(form_and(\phi, \psi), lang.formula)
+        apply invoke form_and_in_formula_implies for lang, \phi, \psi
+        split 2 in(\phi, lang.formula) \wedge in(\psi, lang.formula)
+        connect in(G, lang.finform) \wedge in(\psi, lang.formula)
+        apply invoke leftward op_in_ftimes for lang.finform, lang.formula, G, \psi
+      }
+    }
+    any G, \phi, \psi {
+      assume in(\phi, lang.formula) \wedge in(op(adj(G, \phi), \psi), ftimes(lang.finform, lang.formula)) \wedge in(op(adj(G, \phi), form_neg(\psi)), ftimes(lang.finform, lang.formula)) {
+        split in(\phi, lang.formula) \wedge in(op(adj(G, \phi), \psi), ftimes(lang.finform, lang.formula)) \wedge in(op(adj(G, \phi), form_neg(\psi)), ftimes(lang.finform, lang.formula))
+        apply invoke rightward op_in_ftimes for lang.finform, lang.formula, adj(G, \phi), \psi
+        split 1 in(adj(G, \phi), lang.finform) \wedge in(\psi, lang.formula)
+        apply invoke finform_adj_implies_base for lang, G, \phi
+        apply invoke form_neg_is_formula for lang, \phi
+        connect in(G, lang.finform) \wedge in(form_neg(\phi), lang.formula)
+        apply invoke leftward op_in_ftimes for lang.finform, lang.formula, G, form_neg(\phi)
+      }
+    }
+    any G, \phi {
+      assume in(op(G, form_neg(form_neg(\phi))), ftimes(lang.finform, lang.formula)) {
+        apply invoke rightward op_in_ftimes for lang.finform, lang.formula, G, form_neg(form_neg(\phi))
+        split in(G, lang.finform) \wedge in(form_neg(form_neg(\phi)), lang.formula)
+        apply invoke form_neg_in_formula_implies for lang, form_neg(\phi)
+        apply invoke form_neg_in_formula_implies for lang, \phi
+        connect in(G, lang.finform) \wedge in(\phi, lang.formula)
+        apply invoke leftward op_in_ftimes for lang.finform, lang.formula, G, \phi
+      }
+    }
+    any G, x, t, \phi, \phi1 {
+      assume in(x, lang.var) \wedge in(t, lang.term) \wedge in(\phi, lang.formula) \wedge lang.formsubst(x, t, \phi, \phi1) \wedge in(op(G, \phi1), ftimes(lang.finform, lang.formula)) {
+        split in(x, lang.var) \wedge in(t, lang.term) \wedge in(\phi, lang.formula) \wedge lang.formsubst(x, t, \phi, \phi1) \wedge in(op(G, \phi1), ftimes(lang.finform, lang.formula))
+        apply invoke rightward op_in_ftimes for lang.finform, lang.formula, G, \phi1
+        split 1 in(G, lang.finform) \wedge in(\phi1, lang.formula)
+        connect in(x, lang.var) \wedge in(\phi, lang.formula)
+        apply invoke form_exists_is_formula for lang, x, \phi
+        connect in(G, lang.finform) \wedge in(form_exists(x, \phi), lang.formula)
+        apply invoke leftward op_in_ftimes for lang.finform, lang.formula, G, form_exists(x, \phi)
+      }
+    }
+    any G, x, y, \phi, \phi1, \psi {
+      assume in(x, lang.var) \wedge in(y, lang.var) \wedge in(\phi, lang.formula) \wedge in(\psi, lang.formula) \wedge lang.formsubst(x, term_var(y), \phi, \phi1) \wedge \forall \chi (in(\chi, G) \to \neg(lang.formfv(\chi, y))) \wedge \neg(lang.formfv(\psi, y)) \wedge (equal(y, x) \vee \neg(lang.formfv(\phi, y))) \wedge in(op(G, form_exists(x, \phi)), ftimes(lang.finform, lang.formula)) \wedge in(op(adj(G, \phi1), \psi), ftimes(lang.finform, lang.formula)) {
+        split in(x, lang.var) \wedge in(y, lang.var) \wedge in(\phi, lang.formula) \wedge in(\psi, lang.formula) \wedge lang.formsubst(x, term_var(y), \phi, \phi1) \wedge \forall \chi (in(\chi, G) \to \neg(lang.formfv(\chi, y))) \wedge \neg(lang.formfv(\psi, y)) \wedge (equal(y, x) \vee \neg(lang.formfv(\phi, y))) \wedge in(op(G, form_exists(x, \phi)), ftimes(lang.finform, lang.formula)) \wedge in(op(adj(G, \phi1), \psi), ftimes(lang.finform, lang.formula))
+        apply invoke rightward op_in_ftimes for lang.finform, lang.formula, G, form_exists(x, \phi)
+        split 1 in(G, lang.finform) \wedge in(form_exists(x, \phi), lang.formula)
+        connect in(G, lang.finform) \wedge in(\psi, lang.formula)
+        apply invoke leftward op_in_ftimes for lang.finform, lang.formula, G, \psi
+      }
+    }
+    any G, t {
+      assume in(G, lang.finform) \wedge in(t, lang.term) {
+        split in(G, lang.finform) \wedge in(t, lang.term)
+        connect in(t, lang.term) \wedge in(t, lang.term)
+        apply invoke form_eq_is_formula for lang, t, t
+        connect in(G, lang.finform) \wedge in(form_eq(t, t), lang.formula)
+        apply invoke leftward op_in_ftimes for lang.finform, lang.formula, G, form_eq(t, t)
+      }
+    }
+    any G, x, t1, t2, \phi, \phi1, \phi2 {
+      assume in(x, lang.var) \wedge in(t1, lang.term) \wedge in(t2, lang.term) \wedge in(\phi, lang.formula) \wedge lang.formsubst(x, t1, \phi, \phi1) \wedge lang.formsubst(x, t2, \phi, \phi2) \wedge in(op(G, form_eq(t1, t2)), ftimes(lang.finform, lang.formula)) \wedge in(op(G, \phi1), ftimes(lang.finform, lang.formula)) {
+        split in(x, lang.var) \wedge in(t1, lang.term) \wedge in(t2, lang.term) \wedge in(\phi, lang.formula) \wedge lang.formsubst(x, t1, \phi, \phi1) \wedge lang.formsubst(x, t2, \phi, \phi2) \wedge in(op(G, form_eq(t1, t2)), ftimes(lang.finform, lang.formula)) \wedge in(op(G, \phi1), ftimes(lang.finform, lang.formula))
+        apply invoke rightward op_in_ftimes for lang.finform, lang.formula, G, \phi1
+        split 1 in(G, lang.finform) \wedge in(\phi1, lang.formula)
+        apply invoke formsubst_implies_in_formula for lang, x, t2, \phi, \phi2
+        split 2 in(\phi, lang.formula) \wedge in(\phi2, lang.formula)
+        connect in(G, lang.finform) \wedge in(\phi2, lang.formula)
+        apply invoke leftward op_in_ftimes for lang.finform, lang.formula, G, \phi2
+      }
+    }
+    connect lang.ndclosed(ftimes(lang.finform, lang.formula))
+  }
+}
+
+struct Lang predicate provableset(D) as ndclosed(D) \wedge \forall D' (ndclosed(D') \to subset(D, D'))
+
+theorem provable_exists_uniquely \forall lang: Lang \exists! D (lang.provableset(D)) {
+  any lang: Lang {
+    apply nd_ftimes_closed for lang
+    apply axiom_of_separation for fpowerset(ftimes(lang.finform, lang.formula)), \lambda^P D. lang.ndclosed(D)
+    some C such \exists C (sep(fpowerset(ftimes(lang.finform, lang.formula)), \lambda^P D. lang.ndclosed(D), C)) {
+      apply axiom_of_separation for ftimes(lang.finform, lang.formula), \lambda^P z. \forall D (in(D, C) \to in(z, D))
+      some P such \exists P (sep(ftimes(lang.finform, lang.formula), \lambda^P z. \forall D (in(D, C) \to in(z, D)), P)) {
+        apply invoke sep_is_subset for ftimes(lang.finform, lang.formula), \lambda^P z. \forall D (in(D, C) \to in(z, D)), P
+        any D {
+          assume lang.ndclosed(D) {
+            split 1 lang.ndclosed(D)
+            apply invoke leftward fpowerset_characterization for ftimes(lang.finform, lang.formula), D
+            connect in(D, fpowerset(ftimes(lang.finform, lang.formula))) \wedge lang.ndclosed(D)
+            apply invoke leftward sep(fpowerset(ftimes(lang.finform, lang.formula)), \lambda^P D. lang.ndclosed(D), C) for D
+            any z {
+              assume in(z, P) {
+                apply invoke rightward sep(ftimes(lang.finform, lang.formula), \lambda^P z. \forall D (in(D, C) \to in(z, D)), P) for z
+                split 2 in(z, ftimes(lang.finform, lang.formula)) \wedge \forall D (in(D, C) \to in(z, D))
+                apply invoke \forall D (in(D, C) \to in(z, D)) for D
+              }
+            }
+            fold for subset conclude subset(P, D)
+          }
+        }
+        split lang.ndclosed(ftimes(lang.finform, lang.formula))
+        any G, \phi {
+          assume in(G, lang.finform) \wedge in(\phi, G) {
+            apply invoke \forall G \forall \phi (in(G, lang.finform) \wedge in(\phi, G) \to in(op(G, \phi), ftimes(lang.finform, lang.formula))) for G, \phi
+            any D {
+              assume in(D, C) {
+                apply invoke rightward sep(fpowerset(ftimes(lang.finform, lang.formula)), \lambda^P D. lang.ndclosed(D), C) for D
+                split 2 in(D, fpowerset(ftimes(lang.finform, lang.formula))) \wedge lang.ndclosed(D)
+                split 2 lang.ndclosed(D)
+                apply invoke \forall G \forall \phi (in(G, lang.finform) \wedge in(\phi, G) \to in(op(G, \phi), D)) for G, \phi
+              }
+            }
+            connect in(op(G, \phi), ftimes(lang.finform, lang.formula)) \wedge \forall D (in(D, C) \to in(op(G, \phi), D))
+            apply invoke leftward sep(ftimes(lang.finform, lang.formula), \lambda^P z. \forall D (in(D, C) \to in(z, D)), P) for op(G, \phi)
+          }
+        }
+        any G, \phi, \psi {
+          assume in(op(G, \phi), P) \wedge in(\psi, lang.formula) {
+            split in(op(G, \phi), P) \wedge in(\psi, lang.formula)
+            apply invoke subset(P, ftimes(lang.finform, lang.formula)) for op(G, \phi)
+            connect in(op(G, \phi), ftimes(lang.finform, lang.formula)) \wedge in(\psi, lang.formula)
+            apply invoke \forall G \forall \phi \forall \psi (in(op(G, \phi), ftimes(lang.finform, lang.formula)) \wedge in(\psi, lang.formula) \to in(op(adj(G, \psi), \phi), ftimes(lang.finform, lang.formula))) for G, \phi, \psi
+            any D {
+              assume in(D, C) {
+                apply invoke rightward sep(fpowerset(ftimes(lang.finform, lang.formula)), \lambda^P D. lang.ndclosed(D), C) for D
+                split 2 in(D, fpowerset(ftimes(lang.finform, lang.formula))) \wedge lang.ndclosed(D)
+                apply invoke \forall D (lang.ndclosed(D) \to subset(P, D)) for D
+                apply invoke subset(P, D) for op(G, \phi)
+                split 3 lang.ndclosed(D)
+                connect in(op(G, \phi), D) \wedge in(\psi, lang.formula)
+                apply invoke \forall G \forall \phi \forall \psi (in(op(G, \phi), D) \wedge in(\psi, lang.formula) \to in(op(adj(G, \psi), \phi), D)) for G, \phi, \psi
+              }
+            }
+            connect in(op(adj(G, \psi), \phi), ftimes(lang.finform, lang.formula)) \wedge \forall D (in(D, C) \to in(op(adj(G, \psi), \phi), D))
+            apply invoke leftward sep(ftimes(lang.finform, lang.formula), \lambda^P z. \forall D (in(D, C) \to in(z, D)), P) for op(adj(G, \psi), \phi)
+          }
+        }
+        any G, \phi, \psi {
+          assume in(op(G, \phi), P) \wedge in(op(G, \psi), P) {
+            split in(op(G, \phi), P) \wedge in(op(G, \psi), P)
+            apply invoke subset(P, ftimes(lang.finform, lang.formula)) for op(G, \phi)
+            apply invoke subset(P, ftimes(lang.finform, lang.formula)) for op(G, \psi)
+            connect in(op(G, \phi), ftimes(lang.finform, lang.formula)) \wedge in(op(G, \psi), ftimes(lang.finform, lang.formula))
+            apply invoke \forall G \forall \phi \forall \psi (in(op(G, \phi), ftimes(lang.finform, lang.formula)) \wedge in(op(G, \psi), ftimes(lang.finform, lang.formula)) \to in(op(G, form_and(\phi, \psi)), ftimes(lang.finform, lang.formula))) for G, \phi, \psi
+            any D {
+              assume in(D, C) {
+                apply invoke rightward sep(fpowerset(ftimes(lang.finform, lang.formula)), \lambda^P D. lang.ndclosed(D), C) for D
+                split 2 in(D, fpowerset(ftimes(lang.finform, lang.formula))) \wedge lang.ndclosed(D)
+                apply invoke \forall D (lang.ndclosed(D) \to subset(P, D)) for D
+                apply invoke subset(P, D) for op(G, \phi)
+                apply invoke subset(P, D) for op(G, \psi)
+                split 4 lang.ndclosed(D)
+                connect in(op(G, \phi), D) \wedge in(op(G, \psi), D)
+                apply invoke \forall G \forall \phi \forall \psi (in(op(G, \phi), D) \wedge in(op(G, \psi), D) \to in(op(G, form_and(\phi, \psi)), D)) for G, \phi, \psi
+              }
+            }
+            connect in(op(G, form_and(\phi, \psi)), ftimes(lang.finform, lang.formula)) \wedge \forall D (in(D, C) \to in(op(G, form_and(\phi, \psi)), D))
+            apply invoke leftward sep(ftimes(lang.finform, lang.formula), \lambda^P z. \forall D (in(D, C) \to in(z, D)), P) for op(G, form_and(\phi, \psi))
+          }
+        }
+        any G, \phi, \psi {
+          assume in(op(G, form_and(\phi, \psi)), P) {
+            apply invoke subset(P, ftimes(lang.finform, lang.formula)) for op(G, form_and(\phi, \psi))
+            apply invoke \forall G \forall \phi \forall \psi (in(op(G, form_and(\phi, \psi)), ftimes(lang.finform, lang.formula)) \to in(op(G, \phi), ftimes(lang.finform, lang.formula))) for G, \phi, \psi
+            any D {
+              assume in(D, C) {
+                apply invoke rightward sep(fpowerset(ftimes(lang.finform, lang.formula)), \lambda^P D. lang.ndclosed(D), C) for D
+                split 2 in(D, fpowerset(ftimes(lang.finform, lang.formula))) \wedge lang.ndclosed(D)
+                apply invoke \forall D (lang.ndclosed(D) \to subset(P, D)) for D
+                apply invoke subset(P, D) for op(G, form_and(\phi, \psi))
+                split 5 lang.ndclosed(D)
+                apply invoke \forall G \forall \phi \forall \psi (in(op(G, form_and(\phi, \psi)), D) \to in(op(G, \phi), D)) for G, \phi, \psi
+              }
+            }
+            connect in(op(G, \phi), ftimes(lang.finform, lang.formula)) \wedge \forall D (in(D, C) \to in(op(G, \phi), D))
+            apply invoke leftward sep(ftimes(lang.finform, lang.formula), \lambda^P z. \forall D (in(D, C) \to in(z, D)), P) for op(G, \phi)
+          }
+        }
+        any G, \phi, \psi {
+          assume in(op(G, form_and(\phi, \psi)), P) {
+            apply invoke subset(P, ftimes(lang.finform, lang.formula)) for op(G, form_and(\phi, \psi))
+            apply invoke \forall G \forall \phi \forall \psi (in(op(G, form_and(\phi, \psi)), ftimes(lang.finform, lang.formula)) \to in(op(G, \psi), ftimes(lang.finform, lang.formula))) for G, \phi, \psi
+            any D {
+              assume in(D, C) {
+                apply invoke rightward sep(fpowerset(ftimes(lang.finform, lang.formula)), \lambda^P D. lang.ndclosed(D), C) for D
+                split 2 in(D, fpowerset(ftimes(lang.finform, lang.formula))) \wedge lang.ndclosed(D)
+                apply invoke \forall D (lang.ndclosed(D) \to subset(P, D)) for D
+                apply invoke subset(P, D) for op(G, form_and(\phi, \psi))
+                split 6 lang.ndclosed(D)
+                apply invoke \forall G \forall \phi \forall \psi (in(op(G, form_and(\phi, \psi)), D) \to in(op(G, \psi), D)) for G, \phi, \psi
+              }
+            }
+            connect in(op(G, \psi), ftimes(lang.finform, lang.formula)) \wedge \forall D (in(D, C) \to in(op(G, \psi), D))
+            apply invoke leftward sep(ftimes(lang.finform, lang.formula), \lambda^P z. \forall D (in(D, C) \to in(z, D)), P) for op(G, \psi)
+          }
+        }
+        any G, \phi, \psi {
+          assume in(\phi, lang.formula) \wedge in(op(adj(G, \phi), \psi), P) \wedge in(op(adj(G, \phi), form_neg(\psi)), P) {
+            split in(\phi, lang.formula) \wedge in(op(adj(G, \phi), \psi), P) \wedge in(op(adj(G, \phi), form_neg(\psi)), P)
+            apply invoke subset(P, ftimes(lang.finform, lang.formula)) for op(adj(G, \phi), \psi)
+            apply invoke subset(P, ftimes(lang.finform, lang.formula)) for op(adj(G, \phi), form_neg(\psi))
+            connect in(\phi, lang.formula) \wedge in(op(adj(G, \phi), \psi), ftimes(lang.finform, lang.formula)) \wedge in(op(adj(G, \phi), form_neg(\psi)), ftimes(lang.finform, lang.formula))
+            apply invoke \forall G \forall \phi \forall \psi (in(\phi, lang.formula) \wedge in(op(adj(G, \phi), \psi), ftimes(lang.finform, lang.formula)) \wedge in(op(adj(G, \phi), form_neg(\psi)), ftimes(lang.finform, lang.formula)) \to in(op(G, form_neg(\phi)), ftimes(lang.finform, lang.formula))) for G, \phi, \psi
+            any D {
+              assume in(D, C) {
+                apply invoke rightward sep(fpowerset(ftimes(lang.finform, lang.formula)), \lambda^P D. lang.ndclosed(D), C) for D
+                split 2 in(D, fpowerset(ftimes(lang.finform, lang.formula))) \wedge lang.ndclosed(D)
+                apply invoke \forall D (lang.ndclosed(D) \to subset(P, D)) for D
+                apply invoke subset(P, D) for op(adj(G, \phi), \psi)
+                apply invoke subset(P, D) for op(adj(G, \phi), form_neg(\psi))
+                split 7 lang.ndclosed(D)
+                connect in(\phi, lang.formula) \wedge in(op(adj(G, \phi), \psi), D) \wedge in(op(adj(G, \phi), form_neg(\psi)), D)
+                apply invoke \forall G \forall \phi \forall \psi (in(\phi, lang.formula) \wedge in(op(adj(G, \phi), \psi), D) \wedge in(op(adj(G, \phi), form_neg(\psi)), D) \to in(op(G, form_neg(\phi)), D)) for G, \phi, \psi
+              }
+            }
+            connect in(op(G, form_neg(\phi)), ftimes(lang.finform, lang.formula)) \wedge \forall D (in(D, C) \to in(op(G, form_neg(\phi)), D))
+            apply invoke leftward sep(ftimes(lang.finform, lang.formula), \lambda^P z. \forall D (in(D, C) \to in(z, D)), P) for op(G, form_neg(\phi))
+          }
+        }
+        any G, \phi {
+          assume in(op(G, form_neg(form_neg(\phi))), P) {
+            apply invoke subset(P, ftimes(lang.finform, lang.formula)) for op(G, form_neg(form_neg(\phi)))
+            apply invoke \forall G \forall \phi (in(op(G, form_neg(form_neg(\phi))), ftimes(lang.finform, lang.formula)) \to in(op(G, \phi), ftimes(lang.finform, lang.formula))) for G, \phi
+            any D {
+              assume in(D, C) {
+                apply invoke rightward sep(fpowerset(ftimes(lang.finform, lang.formula)), \lambda^P D. lang.ndclosed(D), C) for D
+                split 2 in(D, fpowerset(ftimes(lang.finform, lang.formula))) \wedge lang.ndclosed(D)
+                apply invoke \forall D (lang.ndclosed(D) \to subset(P, D)) for D
+                apply invoke subset(P, D) for op(G, form_neg(form_neg(\phi)))
+                split 8 lang.ndclosed(D)
+                apply invoke \forall G \forall \phi (in(op(G, form_neg(form_neg(\phi))), D) \to in(op(G, \phi), D)) for G, \phi
+              }
+            }
+            connect in(op(G, \phi), ftimes(lang.finform, lang.formula)) \wedge \forall D (in(D, C) \to in(op(G, \phi), D))
+            apply invoke leftward sep(ftimes(lang.finform, lang.formula), \lambda^P z. \forall D (in(D, C) \to in(z, D)), P) for op(G, \phi)
+          }
+        }
+        any G, x, t, \phi, \phi1 {
+          assume in(x, lang.var) \wedge in(t, lang.term) \wedge in(\phi, lang.formula) \wedge lang.formsubst(x, t, \phi, \phi1) \wedge in(op(G, \phi1), P) {
+            split in(x, lang.var) \wedge in(t, lang.term) \wedge in(\phi, lang.formula) \wedge lang.formsubst(x, t, \phi, \phi1) \wedge in(op(G, \phi1), P)
+            apply invoke subset(P, ftimes(lang.finform, lang.formula)) for op(G, \phi1)
+            connect in(x, lang.var) \wedge in(t, lang.term) \wedge in(\phi, lang.formula) \wedge lang.formsubst(x, t, \phi, \phi1) \wedge in(op(G, \phi1), ftimes(lang.finform, lang.formula))
+            apply invoke \forall G \forall x \forall t \forall \phi \forall \phi1 (in(x, lang.var) \wedge in(t, lang.term) \wedge in(\phi, lang.formula) \wedge lang.formsubst(x, t, \phi, \phi1) \wedge in(op(G, \phi1), ftimes(lang.finform, lang.formula)) \to in(op(G, form_exists(x, \phi)), ftimes(lang.finform, lang.formula))) for G, x, t, \phi, \phi1
+            any D {
+              assume in(D, C) {
+                apply invoke rightward sep(fpowerset(ftimes(lang.finform, lang.formula)), \lambda^P D. lang.ndclosed(D), C) for D
+                split 2 in(D, fpowerset(ftimes(lang.finform, lang.formula))) \wedge lang.ndclosed(D)
+                apply invoke \forall D (lang.ndclosed(D) \to subset(P, D)) for D
+                apply invoke subset(P, D) for op(G, \phi1)
+                split 9 lang.ndclosed(D)
+                connect in(x, lang.var) \wedge in(t, lang.term) \wedge in(\phi, lang.formula) \wedge lang.formsubst(x, t, \phi, \phi1) \wedge in(op(G, \phi1), D)
+                apply invoke \forall G \forall x \forall t \forall \phi \forall \phi1 (in(x, lang.var) \wedge in(t, lang.term) \wedge in(\phi, lang.formula) \wedge lang.formsubst(x, t, \phi, \phi1) \wedge in(op(G, \phi1), D) \to in(op(G, form_exists(x, \phi)), D)) for G, x, t, \phi, \phi1
+              }
+            }
+            connect in(op(G, form_exists(x, \phi)), ftimes(lang.finform, lang.formula)) \wedge \forall D (in(D, C) \to in(op(G, form_exists(x, \phi)), D))
+            apply invoke leftward sep(ftimes(lang.finform, lang.formula), \lambda^P z. \forall D (in(D, C) \to in(z, D)), P) for op(G, form_exists(x, \phi))
+          }
+        }
+        any G, x, y, \phi, \phi1, \psi {
+          assume in(x, lang.var) \wedge in(y, lang.var) \wedge in(\phi, lang.formula) \wedge in(\psi, lang.formula) \wedge lang.formsubst(x, term_var(y), \phi, \phi1) \wedge \forall \chi (in(\chi, G) \to \neg(lang.formfv(\chi, y))) \wedge \neg(lang.formfv(\psi, y)) \wedge (equal(y, x) \vee \neg(lang.formfv(\phi, y))) \wedge in(op(G, form_exists(x, \phi)), P) \wedge in(op(adj(G, \phi1), \psi), P) {
+            split in(x, lang.var) \wedge in(y, lang.var) \wedge in(\phi, lang.formula) \wedge in(\psi, lang.formula) \wedge lang.formsubst(x, term_var(y), \phi, \phi1) \wedge \forall \chi (in(\chi, G) \to \neg(lang.formfv(\chi, y))) \wedge \neg(lang.formfv(\psi, y)) \wedge (equal(y, x) \vee \neg(lang.formfv(\phi, y))) \wedge in(op(G, form_exists(x, \phi)), P) \wedge in(op(adj(G, \phi1), \psi), P)
+            apply invoke subset(P, ftimes(lang.finform, lang.formula)) for op(G, form_exists(x, \phi))
+            apply invoke subset(P, ftimes(lang.finform, lang.formula)) for op(adj(G, \phi1), \psi)
+            connect in(x, lang.var) \wedge in(y, lang.var) \wedge in(\phi, lang.formula) \wedge in(\psi, lang.formula) \wedge lang.formsubst(x, term_var(y), \phi, \phi1) \wedge \forall \chi (in(\chi, G) \to \neg(lang.formfv(\chi, y))) \wedge \neg(lang.formfv(\psi, y)) \wedge (equal(y, x) \vee \neg(lang.formfv(\phi, y))) \wedge in(op(G, form_exists(x, \phi)), ftimes(lang.finform, lang.formula)) \wedge in(op(adj(G, \phi1), \psi), ftimes(lang.finform, lang.formula))
+            apply invoke \forall G \forall x \forall y \forall \phi \forall \phi1 \forall \psi (in(x, lang.var) \wedge in(y, lang.var) \wedge in(\phi, lang.formula) \wedge in(\psi, lang.formula) \wedge lang.formsubst(x, term_var(y), \phi, \phi1) \wedge \forall \chi (in(\chi, G) \to \neg(lang.formfv(\chi, y))) \wedge \neg(lang.formfv(\psi, y)) \wedge (equal(y, x) \vee \neg(lang.formfv(\phi, y))) \wedge in(op(G, form_exists(x, \phi)), ftimes(lang.finform, lang.formula)) \wedge in(op(adj(G, \phi1), \psi), ftimes(lang.finform, lang.formula)) \to in(op(G, \psi), ftimes(lang.finform, lang.formula))) for G, x, y, \phi, \phi1, \psi
+            any D {
+              assume in(D, C) {
+                apply invoke rightward sep(fpowerset(ftimes(lang.finform, lang.formula)), \lambda^P D. lang.ndclosed(D), C) for D
+                split 2 in(D, fpowerset(ftimes(lang.finform, lang.formula))) \wedge lang.ndclosed(D)
+                apply invoke \forall D (lang.ndclosed(D) \to subset(P, D)) for D
+                apply invoke subset(P, D) for op(G, form_exists(x, \phi))
+                apply invoke subset(P, D) for op(adj(G, \phi1), \psi)
+                split 10 lang.ndclosed(D)
+                connect in(x, lang.var) \wedge in(y, lang.var) \wedge in(\phi, lang.formula) \wedge in(\psi, lang.formula) \wedge lang.formsubst(x, term_var(y), \phi, \phi1) \wedge \forall \chi (in(\chi, G) \to \neg(lang.formfv(\chi, y))) \wedge \neg(lang.formfv(\psi, y)) \wedge (equal(y, x) \vee \neg(lang.formfv(\phi, y))) \wedge in(op(G, form_exists(x, \phi)), D) \wedge in(op(adj(G, \phi1), \psi), D)
+                apply invoke \forall G \forall x \forall y \forall \phi \forall \phi1 \forall \psi (in(x, lang.var) \wedge in(y, lang.var) \wedge in(\phi, lang.formula) \wedge in(\psi, lang.formula) \wedge lang.formsubst(x, term_var(y), \phi, \phi1) \wedge \forall \chi (in(\chi, G) \to \neg(lang.formfv(\chi, y))) \wedge \neg(lang.formfv(\psi, y)) \wedge (equal(y, x) \vee \neg(lang.formfv(\phi, y))) \wedge in(op(G, form_exists(x, \phi)), D) \wedge in(op(adj(G, \phi1), \psi), D) \to in(op(G, \psi), D)) for G, x, y, \phi, \phi1, \psi
+              }
+            }
+            connect in(op(G, \psi), ftimes(lang.finform, lang.formula)) \wedge \forall D (in(D, C) \to in(op(G, \psi), D))
+            apply invoke leftward sep(ftimes(lang.finform, lang.formula), \lambda^P z. \forall D (in(D, C) \to in(z, D)), P) for op(G, \psi)
+          }
+        }
+        any G, t {
+          assume in(G, lang.finform) \wedge in(t, lang.term) {
+            apply invoke \forall G \forall t (in(G, lang.finform) \wedge in(t, lang.term) \to in(op(G, form_eq(t, t)), ftimes(lang.finform, lang.formula))) for G, t
+            any D {
+              assume in(D, C) {
+                apply invoke rightward sep(fpowerset(ftimes(lang.finform, lang.formula)), \lambda^P D. lang.ndclosed(D), C) for D
+                split 2 in(D, fpowerset(ftimes(lang.finform, lang.formula))) \wedge lang.ndclosed(D)
+                split 11 lang.ndclosed(D)
+                apply invoke \forall G \forall t (in(G, lang.finform) \wedge in(t, lang.term) \to in(op(G, form_eq(t, t)), D)) for G, t
+              }
+            }
+            connect in(op(G, form_eq(t, t)), ftimes(lang.finform, lang.formula)) \wedge \forall D (in(D, C) \to in(op(G, form_eq(t, t)), D))
+            apply invoke leftward sep(ftimes(lang.finform, lang.formula), \lambda^P z. \forall D (in(D, C) \to in(z, D)), P) for op(G, form_eq(t, t))
+          }
+        }
+        any G, x, t1, t2, \phi, \phi1, \phi2 {
+          assume in(x, lang.var) \wedge in(t1, lang.term) \wedge in(t2, lang.term) \wedge in(\phi, lang.formula) \wedge lang.formsubst(x, t1, \phi, \phi1) \wedge lang.formsubst(x, t2, \phi, \phi2) \wedge in(op(G, form_eq(t1, t2)), P) \wedge in(op(G, \phi1), P) {
+            split in(x, lang.var) \wedge in(t1, lang.term) \wedge in(t2, lang.term) \wedge in(\phi, lang.formula) \wedge lang.formsubst(x, t1, \phi, \phi1) \wedge lang.formsubst(x, t2, \phi, \phi2) \wedge in(op(G, form_eq(t1, t2)), P) \wedge in(op(G, \phi1), P)
+            apply invoke subset(P, ftimes(lang.finform, lang.formula)) for op(G, form_eq(t1, t2))
+            apply invoke subset(P, ftimes(lang.finform, lang.formula)) for op(G, \phi1)
+            connect in(x, lang.var) \wedge in(t1, lang.term) \wedge in(t2, lang.term) \wedge in(\phi, lang.formula) \wedge lang.formsubst(x, t1, \phi, \phi1) \wedge lang.formsubst(x, t2, \phi, \phi2) \wedge in(op(G, form_eq(t1, t2)), ftimes(lang.finform, lang.formula)) \wedge in(op(G, \phi1), ftimes(lang.finform, lang.formula))
+            apply invoke \forall G \forall x \forall t1 \forall t2 \forall \phi \forall \phi1 \forall \phi2 (in(x, lang.var) \wedge in(t1, lang.term) \wedge in(t2, lang.term) \wedge in(\phi, lang.formula) \wedge lang.formsubst(x, t1, \phi, \phi1) \wedge lang.formsubst(x, t2, \phi, \phi2) \wedge in(op(G, form_eq(t1, t2)), ftimes(lang.finform, lang.formula)) \wedge in(op(G, \phi1), ftimes(lang.finform, lang.formula)) \to in(op(G, \phi2), ftimes(lang.finform, lang.formula))) for G, x, t1, t2, \phi, \phi1, \phi2
+            any D {
+              assume in(D, C) {
+                apply invoke rightward sep(fpowerset(ftimes(lang.finform, lang.formula)), \lambda^P D. lang.ndclosed(D), C) for D
+                split 2 in(D, fpowerset(ftimes(lang.finform, lang.formula))) \wedge lang.ndclosed(D)
+                apply invoke \forall D (lang.ndclosed(D) \to subset(P, D)) for D
+                apply invoke subset(P, D) for op(G, form_eq(t1, t2))
+                apply invoke subset(P, D) for op(G, \phi1)
+                split 12 lang.ndclosed(D)
+                connect in(x, lang.var) \wedge in(t1, lang.term) \wedge in(t2, lang.term) \wedge in(\phi, lang.formula) \wedge lang.formsubst(x, t1, \phi, \phi1) \wedge lang.formsubst(x, t2, \phi, \phi2) \wedge in(op(G, form_eq(t1, t2)), D) \wedge in(op(G, \phi1), D)
+                apply invoke \forall G \forall x \forall t1 \forall t2 \forall \phi \forall \phi1 \forall \phi2 (in(x, lang.var) \wedge in(t1, lang.term) \wedge in(t2, lang.term) \wedge in(\phi, lang.formula) \wedge lang.formsubst(x, t1, \phi, \phi1) \wedge lang.formsubst(x, t2, \phi, \phi2) \wedge in(op(G, form_eq(t1, t2)), D) \wedge in(op(G, \phi1), D) \to in(op(G, \phi2), D)) for G, x, t1, t2, \phi, \phi1, \phi2
+              }
+            }
+            connect in(op(G, \phi2), ftimes(lang.finform, lang.formula)) \wedge \forall D (in(D, C) \to in(op(G, \phi2), D))
+            apply invoke leftward sep(ftimes(lang.finform, lang.formula), \lambda^P z. \forall D (in(D, C) \to in(z, D)), P) for op(G, \phi2)
+          }
+        }
+        connect lang.ndclosed(P)
+        connect lang.provableset(P)
+        any D' {
+          assume lang.provableset(D') {
+            split lang.provableset(D')
+            apply invoke \forall D (lang.ndclosed(D) \to subset(P, D)) for D'
+            apply invoke \forall D (lang.ndclosed(D) \to subset(D', D)) for P
+            connect subset(D', P) \wedge subset(P, D')
+            apply invoke subset_antisymmetry for D', P
+          }
+        }
+        connect lang.provableset(P) \wedge \forall D' (lang.provableset(D') \to equal(D', P))
+        characterize for P conclude \exists! D (lang.provableset(D))
+      }
+    }
+  }
+}
+
+struct Lang constant provable by provable_exists_uniquely
+
+struct Lang predicate provesfin(G, \phi) as in(op(G, \phi), provable)
+
+struct Lang predicate proves(S, \phi) as \exists G (in(G, finform) \wedge subset(G, S) \wedge provesfin(G, \phi))
+
+theorem provesfin_implies_in_finform_formula \forall lang: Lang \forall G \forall \phi (lang.provesfin(G, \phi) \to in(G, lang.finform) \wedge in(\phi, lang.formula)) {
+  any lang: Lang, G, \phi {
+    assume lang.provesfin(G, \phi) {
+      assert lang.provable.existence
+      split 1 lang.provableset(lang.provable)
+      split 1 lang.ndclosed(lang.provable)
+      apply invoke subset(lang.provable, ftimes(lang.finform, lang.formula)) for op(G, \phi)
+      apply invoke rightward op_in_ftimes for lang.finform, lang.formula, G, \phi
+    }
+  }
+}
+
+theorem nd_ass \forall lang: Lang \forall G \forall \phi (in(G, lang.finform) \wedge in(\phi, G) \to lang.provesfin(G, \phi)) {
+  any lang: Lang, G, \phi {
+    assume in(G, lang.finform) \wedge in(\phi, G) {
+      assert lang.provable.existence
+      split 1 lang.provableset(lang.provable)
+      split 2 lang.ndclosed(lang.provable)
+      apply invoke \forall G \forall \phi (in(G, lang.finform) \wedge in(\phi, G) \to in(op(G, \phi), lang.provable)) for G, \phi
+    }
+  }
+}
+
+theorem nd_weak \forall lang: Lang \forall G \forall \phi \forall \psi (lang.provesfin(G, \phi) \wedge in(\psi, lang.formula) \to lang.provesfin(adj(G, \psi), \phi)) {
+  any lang: Lang, G, \phi, \psi {
+    assume lang.provesfin(G, \phi) \wedge in(\psi, lang.formula) {
+      assert lang.provable.existence
+      split 1 lang.provableset(lang.provable)
+      split 3 lang.ndclosed(lang.provable)
+      apply invoke \forall G \forall \phi \forall \psi (in(op(G, \phi), lang.provable) \wedge in(\psi, lang.formula) \to in(op(adj(G, \psi), \phi), lang.provable)) for G, \phi, \psi
+    }
+  }
+}
+
+theorem nd_and_intro \forall lang: Lang \forall G \forall \phi \forall \psi (lang.provesfin(G, \phi) \wedge lang.provesfin(G, \psi) \to lang.provesfin(G, form_and(\phi, \psi))) {
+  any lang: Lang, G, \phi, \psi {
+    assume lang.provesfin(G, \phi) \wedge lang.provesfin(G, \psi) {
+      assert lang.provable.existence
+      split 1 lang.provableset(lang.provable)
+      split 4 lang.ndclosed(lang.provable)
+      apply invoke \forall G \forall \phi \forall \psi (in(op(G, \phi), lang.provable) \wedge in(op(G, \psi), lang.provable) \to in(op(G, form_and(\phi, \psi)), lang.provable)) for G, \phi, \psi
+    }
+  }
+}
+
+theorem nd_and_elim_left \forall lang: Lang \forall G \forall \phi \forall \psi (lang.provesfin(G, form_and(\phi, \psi)) \to lang.provesfin(G, \phi)) {
+  any lang: Lang, G, \phi, \psi {
+    assume lang.provesfin(G, form_and(\phi, \psi)) {
+      assert lang.provable.existence
+      split 1 lang.provableset(lang.provable)
+      split 5 lang.ndclosed(lang.provable)
+      apply invoke \forall G \forall \phi \forall \psi (in(op(G, form_and(\phi, \psi)), lang.provable) \to in(op(G, \phi), lang.provable)) for G, \phi, \psi
+    }
+  }
+}
+
+theorem nd_and_elim_right \forall lang: Lang \forall G \forall \phi \forall \psi (lang.provesfin(G, form_and(\phi, \psi)) \to lang.provesfin(G, \psi)) {
+  any lang: Lang, G, \phi, \psi {
+    assume lang.provesfin(G, form_and(\phi, \psi)) {
+      assert lang.provable.existence
+      split 1 lang.provableset(lang.provable)
+      split 6 lang.ndclosed(lang.provable)
+      apply invoke \forall G \forall \phi \forall \psi (in(op(G, form_and(\phi, \psi)), lang.provable) \to in(op(G, \psi), lang.provable)) for G, \phi, \psi
+    }
+  }
+}
+
+theorem nd_neg_intro \forall lang: Lang \forall G \forall \phi \forall \psi (in(\phi, lang.formula) \wedge lang.provesfin(adj(G, \phi), \psi) \wedge lang.provesfin(adj(G, \phi), form_neg(\psi)) \to lang.provesfin(G, form_neg(\phi))) {
+  any lang: Lang, G, \phi, \psi {
+    assume in(\phi, lang.formula) \wedge lang.provesfin(adj(G, \phi), \psi) \wedge lang.provesfin(adj(G, \phi), form_neg(\psi)) {
+      assert lang.provable.existence
+      split 1 lang.provableset(lang.provable)
+      split 7 lang.ndclosed(lang.provable)
+      apply invoke \forall G \forall \phi \forall \psi (in(\phi, lang.formula) \wedge in(op(adj(G, \phi), \psi), lang.provable) \wedge in(op(adj(G, \phi), form_neg(\psi)), lang.provable) \to in(op(G, form_neg(\phi)), lang.provable)) for G, \phi, \psi
+    }
+  }
+}
+
+theorem nd_dne \forall lang: Lang \forall G \forall \phi (lang.provesfin(G, form_neg(form_neg(\phi))) \to lang.provesfin(G, \phi)) {
+  any lang: Lang, G, \phi {
+    assume lang.provesfin(G, form_neg(form_neg(\phi))) {
+      assert lang.provable.existence
+      split 1 lang.provableset(lang.provable)
+      split 8 lang.ndclosed(lang.provable)
+      apply invoke \forall G \forall \phi (in(op(G, form_neg(form_neg(\phi))), lang.provable) \to in(op(G, \phi), lang.provable)) for G, \phi
+    }
+  }
+}
+
+theorem nd_exists_intro \forall lang: Lang \forall G \forall x \forall t \forall \phi \forall \phi1 (in(x, lang.var) \wedge in(t, lang.term) \wedge in(\phi, lang.formula) \wedge lang.formsubst(x, t, \phi, \phi1) \wedge lang.provesfin(G, \phi1) \to lang.provesfin(G, form_exists(x, \phi))) {
+  any lang: Lang, G, x, t, \phi, \phi1 {
+    assume in(x, lang.var) \wedge in(t, lang.term) \wedge in(\phi, lang.formula) \wedge lang.formsubst(x, t, \phi, \phi1) \wedge lang.provesfin(G, \phi1) {
+      assert lang.provable.existence
+      split 1 lang.provableset(lang.provable)
+      split 9 lang.ndclosed(lang.provable)
+      apply invoke \forall G \forall x \forall t \forall \phi \forall \phi1 (in(x, lang.var) \wedge in(t, lang.term) \wedge in(\phi, lang.formula) \wedge lang.formsubst(x, t, \phi, \phi1) \wedge in(op(G, \phi1), lang.provable) \to in(op(G, form_exists(x, \phi)), lang.provable)) for G, x, t, \phi, \phi1
+    }
+  }
+}
+
+theorem nd_exists_elim \forall lang: Lang \forall G \forall x \forall y \forall \phi \forall \phi1 \forall \psi (in(x, lang.var) \wedge in(y, lang.var) \wedge in(\phi, lang.formula) \wedge in(\psi, lang.formula) \wedge lang.formsubst(x, term_var(y), \phi, \phi1) \wedge \forall \chi (in(\chi, G) \to \neg(lang.formfv(\chi, y))) \wedge \neg(lang.formfv(\psi, y)) \wedge (equal(y, x) \vee \neg(lang.formfv(\phi, y))) \wedge lang.provesfin(G, form_exists(x, \phi)) \wedge lang.provesfin(adj(G, \phi1), \psi) \to lang.provesfin(G, \psi)) {
+  any lang: Lang, G, x, y, \phi, \phi1, \psi {
+    assume in(x, lang.var) \wedge in(y, lang.var) \wedge in(\phi, lang.formula) \wedge in(\psi, lang.formula) \wedge lang.formsubst(x, term_var(y), \phi, \phi1) \wedge \forall \chi (in(\chi, G) \to \neg(lang.formfv(\chi, y))) \wedge \neg(lang.formfv(\psi, y)) \wedge (equal(y, x) \vee \neg(lang.formfv(\phi, y))) \wedge lang.provesfin(G, form_exists(x, \phi)) \wedge lang.provesfin(adj(G, \phi1), \psi) {
+      assert lang.provable.existence
+      split 1 lang.provableset(lang.provable)
+      split 10 lang.ndclosed(lang.provable)
+      apply invoke \forall G \forall x \forall y \forall \phi \forall \phi1 \forall \psi (in(x, lang.var) \wedge in(y, lang.var) \wedge in(\phi, lang.formula) \wedge in(\psi, lang.formula) \wedge lang.formsubst(x, term_var(y), \phi, \phi1) \wedge \forall \chi (in(\chi, G) \to \neg(lang.formfv(\chi, y))) \wedge \neg(lang.formfv(\psi, y)) \wedge (equal(y, x) \vee \neg(lang.formfv(\phi, y))) \wedge in(op(G, form_exists(x, \phi)), lang.provable) \wedge in(op(adj(G, \phi1), \psi), lang.provable) \to in(op(G, \psi), lang.provable)) for G, x, y, \phi, \phi1, \psi
+    }
+  }
+}
+
+theorem nd_eq_refl \forall lang: Lang \forall G \forall t (in(G, lang.finform) \wedge in(t, lang.term) \to lang.provesfin(G, form_eq(t, t))) {
+  any lang: Lang, G, t {
+    assume in(G, lang.finform) \wedge in(t, lang.term) {
+      assert lang.provable.existence
+      split 1 lang.provableset(lang.provable)
+      split 11 lang.ndclosed(lang.provable)
+      apply invoke \forall G \forall t (in(G, lang.finform) \wedge in(t, lang.term) \to in(op(G, form_eq(t, t)), lang.provable)) for G, t
+    }
+  }
+}
+
+theorem nd_eq_subst \forall lang: Lang \forall G \forall x \forall t1 \forall t2 \forall \phi \forall \phi1 \forall \phi2 (in(x, lang.var) \wedge in(t1, lang.term) \wedge in(t2, lang.term) \wedge in(\phi, lang.formula) \wedge lang.formsubst(x, t1, \phi, \phi1) \wedge lang.formsubst(x, t2, \phi, \phi2) \wedge lang.provesfin(G, form_eq(t1, t2)) \wedge lang.provesfin(G, \phi1) \to lang.provesfin(G, \phi2)) {
+  any lang: Lang, G, x, t1, t2, \phi, \phi1, \phi2 {
+    assume in(x, lang.var) \wedge in(t1, lang.term) \wedge in(t2, lang.term) \wedge in(\phi, lang.formula) \wedge lang.formsubst(x, t1, \phi, \phi1) \wedge lang.formsubst(x, t2, \phi, \phi2) \wedge lang.provesfin(G, form_eq(t1, t2)) \wedge lang.provesfin(G, \phi1) {
+      assert lang.provable.existence
+      split 1 lang.provableset(lang.provable)
+      split 12 lang.ndclosed(lang.provable)
+      apply invoke \forall G \forall x \forall t1 \forall t2 \forall \phi \forall \phi1 \forall \phi2 (in(x, lang.var) \wedge in(t1, lang.term) \wedge in(t2, lang.term) \wedge in(\phi, lang.formula) \wedge lang.formsubst(x, t1, \phi, \phi1) \wedge lang.formsubst(x, t2, \phi, \phi2) \wedge in(op(G, form_eq(t1, t2)), lang.provable) \wedge in(op(G, \phi1), lang.provable) \to in(op(G, \phi2), lang.provable)) for G, x, t1, t2, \phi, \phi1, \phi2
+    }
+  }
+}

@@ -71,6 +71,29 @@ theorem ftimes_characterization \forall X \forall Y \forall z (in(z, ftimes(X, Y
   }
 }
 
+theorem op_in_ftimes \forall X \forall Y \forall x \forall y (in(op(x, y), ftimes(X, Y)) \leftrightarrow in(x, X) \wedge in(y, Y)) {
+  any X, Y, x, y {
+    assume in(op(x, y), ftimes(X, Y)) {
+      apply invoke rightward ftimes_characterization for X, Y, op(x, y)
+      some x', y' such \exists x' \exists y' (in(x', X) \wedge in(y', Y) \wedge equal(op(x, y), op(x', y'))) {
+        split in(x', X) \wedge in(y', Y) \wedge equal(op(x, y), op(x', y'))
+        apply invoke op_characterization for x, y, x', y'
+        split equal(x, x') \wedge equal(y, y')
+        substitute in(x', X) for x': x
+        substitute in(y', Y) for y': y
+        connect in(x, X) \wedge in(y, Y)
+      }
+    }
+    assume in(x, X) \wedge in(y, Y) {
+      split in(x, X) \wedge in(y, Y)
+      connect in(x, X) \wedge in(y, Y) \wedge equal(op(x, y), op(x, y))
+      lift for x, y conclude \exists x' \exists y' (in(x', X) \wedge in(y', Y) \wedge equal(op(x, y), op(x', y')))
+      apply invoke leftward ftimes_characterization for X, Y, op(x, y)
+    }
+    connect in(op(x, y), ftimes(X, Y)) \leftrightarrow in(x, X) \wedge in(y, Y)
+  }
+}
+
 theorem dom_exists_uniquely \forall R \exists! X (dom(R, X)) {
   any R {
     any z, x, x' {

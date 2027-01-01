@@ -1,4 +1,4 @@
-include "zfc_formula.proof"
+include "zfc_deduction.proof"
 
 struct Structure(lang: Lang) {
   field {

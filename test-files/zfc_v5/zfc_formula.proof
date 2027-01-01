@@ -888,6 +888,35 @@ theorem formula_cases \forall lang: Lang \forall \phi (in(\phi, lang.formula) \t
   }
 }
 
+theorem form_atom_is_formula \forall lang: Lang \forall n \forall p \forall t (in(op(p, n), lang.arpred) \wedge in(t, fmapset(n, lang.term)) \to in(form_atom(p, t), lang.formula)) {
+  any lang: Lang, n, p, t {
+    assume in(op(p, n), lang.arpred) \wedge in(t, fmapset(n, lang.term)) {
+      split in(op(p, n), lang.arpred) \wedge in(t, fmapset(n, lang.term))
+      assert lang.arpred_map
+      connect map(lang.arpred, lang.pred, rem(omega, emptyset)) \wedge in(op(p, n), lang.arpred)
+      apply invoke map_op_implies_in_dom_cod for lang.arpred, lang.pred, rem(omega, emptyset), p, n
+      split in(p, lang.pred) \wedge in(n, rem(omega, emptyset))
+      apply invoke rightward fmapset_characterization for n, lang.term, t
+      assert lang.formula.existence
+      split 1 lang.formulaset(lang.formula)
+      split lang.formulaclosed(lang.formula)
+      connect in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge map(t, n, lang.term) \wedge in(op(p, n), lang.arpred)
+      apply invoke \forall n \forall p \forall t (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge map(t, n, lang.term) \wedge in(op(p, n), lang.arpred) \to in(form_atom(p, t), lang.formula)) for n, p, t
+    }
+  }
+}
+
+theorem form_eq_is_formula \forall lang: Lang \forall t1 \forall t2 (in(t1, lang.term) \wedge in(t2, lang.term) \to in(form_eq(t1, t2), lang.formula)) {
+  any lang: Lang, t1, t2 {
+    assume in(t1, lang.term) \wedge in(t2, lang.term) {
+      assert lang.formula.existence
+      split 1 lang.formulaset(lang.formula)
+      split lang.formulaclosed(lang.formula)
+      apply invoke \forall t \forall s (in(t, lang.term) \wedge in(s, lang.term) \to in(form_eq(t, s), lang.formula)) for t1, t2
+    }
+  }
+}
+
 theorem form_neg_is_formula \forall lang: Lang \forall \phi (in(\phi, lang.formula) \to in(form_neg(\phi), lang.formula)) {
   any lang: Lang, \phi {
     assume in(\phi, lang.formula) {
@@ -957,6 +986,159 @@ theorem form_forall_is_formula \forall lang: Lang \forall v \forall \phi (in(v, 
       apply invoke form_exists_is_formula for lang, v, form_neg(\phi)
       apply invoke form_neg_is_formula for lang, form_exists(v, form_neg(\phi))
       fold for form_forall conclude in(form_forall(v, \phi), lang.formula)
+    }
+  }
+}
+
+theorem form_atom_inj \forall p1 \forall t1 \forall p2 \forall t2 (equal(form_atom(p1, t1), form_atom(p2, t2)) \to equal(p1, p2) \wedge equal(t1, t2)) {
+  any p1, t1, p2, t2 {
+    assume equal(form_atom(p1, t1), form_atom(p2, t2)) {
+      expand equal(form_atom(p1, t1), form_atom(p2, t2)) for form_atom
+      apply invoke op_characterization for three, op(p1, t1), three, op(p2, t2)
+      split 2 equal(three, three) \wedge equal(op(p1, t1), op(p2, t2))
+      apply invoke op_characterization for p1, t1, p2, t2
+    }
+  }
+}
+
+theorem form_eq_inj \forall t1 \forall s1 \forall t2 \forall s2 (equal(form_eq(t1, s1), form_eq(t2, s2)) \to equal(t1, t2) \wedge equal(s1, s2)) {
+  any t1, s1, t2, s2 {
+    assume equal(form_eq(t1, s1), form_eq(t2, s2)) {
+      expand equal(form_eq(t1, s1), form_eq(t2, s2)) for form_eq
+      apply invoke op_characterization for four, op(t1, s1), four, op(t2, s2)
+      split 2 equal(four, four) \wedge equal(op(t1, s1), op(t2, s2))
+      apply invoke op_characterization for t1, s1, t2, s2
+    }
+  }
+}
+
+theorem form_neg_inj \forall \phi1 \forall \phi2 (equal(form_neg(\phi1), form_neg(\phi2)) \to equal(\phi1, \phi2)) {
+  any \phi1, \phi2 {
+    assume equal(form_neg(\phi1), form_neg(\phi2)) {
+      expand equal(form_neg(\phi1), form_neg(\phi2)) for form_neg
+      apply invoke op_characterization for five, \phi1, five, \phi2
+      split 2 equal(five, five) \wedge equal(\phi1, \phi2)
+    }
+  }
+}
+
+theorem form_and_inj \forall \phi1 \forall \psi1 \forall \phi2 \forall \psi2 (equal(form_and(\phi1, \psi1), form_and(\phi2, \psi2)) \to equal(\phi1, \phi2) \wedge equal(\psi1, \psi2)) {
+  any \phi1, \psi1, \phi2, \psi2 {
+    assume equal(form_and(\phi1, \psi1), form_and(\phi2, \psi2)) {
+      expand equal(form_and(\phi1, \psi1), form_and(\phi2, \psi2)) for form_and
+      apply invoke op_characterization for six, op(\phi1, \psi1), six, op(\phi2, \psi2)
+      split 2 equal(six, six) \wedge equal(op(\phi1, \psi1), op(\phi2, \psi2))
+      apply invoke op_characterization for \phi1, \psi1, \phi2, \psi2
+    }
+  }
+}
+
+theorem form_exists_inj \forall x1 \forall \phi1 \forall x2 \forall \phi2 (equal(form_exists(x1, \phi1), form_exists(x2, \phi2)) \to equal(x1, x2) \wedge equal(\phi1, \phi2)) {
+  any x1, \phi1, x2, \phi2 {
+    assume equal(form_exists(x1, \phi1), form_exists(x2, \phi2)) {
+      expand equal(form_exists(x1, \phi1), form_exists(x2, \phi2)) for form_exists
+      apply invoke op_characterization for seven, op(x1, \phi1), seven, op(x2, \phi2)
+      split 2 equal(seven, seven) \wedge equal(op(x1, \phi1), op(x2, \phi2))
+      apply invoke op_characterization for x1, \phi1, x2, \phi2
+    }
+  }
+}
+
+theorem form_neg_in_formula_implies \forall lang: Lang \forall \phi (in(form_neg(\phi), lang.formula) \to in(\phi, lang.formula)) {
+  any lang: Lang, \phi {
+    assume in(form_neg(\phi), lang.formula) {
+      apply invoke formula_cases for lang, form_neg(\phi)
+      divide \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(form_neg(\phi), form_atom(p, s))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(form_neg(\phi), form_eq(t, s))) \vee \exists \psi (in(\psi, lang.formula) \wedge equal(form_neg(\phi), form_neg(\psi))) \vee \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(form_neg(\phi), form_and(\psi, \chi))) \vee \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(form_neg(\phi), form_exists(x, \psi)))
+        case \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(form_neg(\phi), form_atom(p, s))) {
+          some n, p, s such \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(form_neg(\phi), form_atom(p, s))) {
+            split 5 in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(form_neg(\phi), form_atom(p, s))
+            apply formula_atom_neq_neg for p, s, \phi
+            contradict equal(form_atom(p, s), form_neg(\phi))
+            explode in(\phi, lang.formula)
+          }
+        }
+        case \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(form_neg(\phi), form_eq(t, s))) {
+          some t, s such \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(form_neg(\phi), form_eq(t, s))) {
+            split 3 in(t, lang.term) \wedge in(s, lang.term) \wedge equal(form_neg(\phi), form_eq(t, s))
+            apply formula_eq_neq_neg for t, s, \phi
+            contradict equal(form_eq(t, s), form_neg(\phi))
+            explode in(\phi, lang.formula)
+          }
+        }
+        case \exists \psi (in(\psi, lang.formula) \wedge equal(form_neg(\phi), form_neg(\psi))) {
+          some \psi such \exists \psi (in(\psi, lang.formula) \wedge equal(form_neg(\phi), form_neg(\psi))) {
+            split in(\psi, lang.formula) \wedge equal(form_neg(\phi), form_neg(\psi))
+            apply invoke form_neg_inj for \phi, \psi
+            substitute in(\psi, lang.formula) for \psi: \phi
+          }
+        }
+        case \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(form_neg(\phi), form_and(\psi, \chi))) {
+          some \psi, \chi such \exists \psi \exists \chi (in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(form_neg(\phi), form_and(\psi, \chi))) {
+            split 3 in(\psi, lang.formula) \wedge in(\chi, lang.formula) \wedge equal(form_neg(\phi), form_and(\psi, \chi))
+            apply formula_neg_neq_and for \phi, \psi, \chi
+            contradict equal(form_neg(\phi), form_and(\psi, \chi))
+            explode in(\phi, lang.formula)
+          }
+        }
+        case \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(form_neg(\phi), form_exists(x, \psi))) {
+          some x, \psi such \exists x \exists \psi (in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(form_neg(\phi), form_exists(x, \psi))) {
+            split 3 in(x, lang.var) \wedge in(\psi, lang.formula) \wedge equal(form_neg(\phi), form_exists(x, \psi))
+            apply formula_neg_neq_exists for \phi, x, \psi
+            contradict equal(form_neg(\phi), form_exists(x, \psi))
+            explode in(\phi, lang.formula)
+          }
+        }
+    }
+  }
+}
+
+theorem form_and_in_formula_implies \forall lang: Lang \forall \phi \forall \psi (in(form_and(\phi, \psi), lang.formula) \to in(\phi, lang.formula) \wedge in(\psi, lang.formula)) {
+  any lang: Lang, \phi, \psi {
+    assume in(form_and(\phi, \psi), lang.formula) {
+      apply invoke formula_cases for lang, form_and(\phi, \psi)
+      divide \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(form_and(\phi, \psi), form_atom(p, s))) \vee \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(form_and(\phi, \psi), form_eq(t, s))) \vee \exists \chi (in(\chi, lang.formula) \wedge equal(form_and(\phi, \psi), form_neg(\chi))) \vee \exists \phi1 \exists \psi1 (in(\phi1, lang.formula) \wedge in(\psi1, lang.formula) \wedge equal(form_and(\phi, \psi), form_and(\phi1, \psi1))) \vee \exists x \exists \chi (in(x, lang.var) \wedge in(\chi, lang.formula) \wedge equal(form_and(\phi, \psi), form_exists(x, \chi)))
+        case \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(form_and(\phi, \psi), form_atom(p, s))) {
+          some n, p, s such \exists n \exists p \exists s (in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(form_and(\phi, \psi), form_atom(p, s))) {
+            split 5 in(n, rem(omega, emptyset)) \wedge in(p, lang.pred) \wedge in(op(p, n), lang.arpred) \wedge map(s, n, lang.term) \wedge equal(form_and(\phi, \psi), form_atom(p, s))
+            apply formula_atom_neq_and for p, s, \phi, \psi
+            contradict equal(form_atom(p, s), form_and(\phi, \psi))
+            explode in(\phi, lang.formula) \wedge in(\psi, lang.formula)
+          }
+        }
+        case \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(form_and(\phi, \psi), form_eq(t, s))) {
+          some t, s such \exists t \exists s (in(t, lang.term) \wedge in(s, lang.term) \wedge equal(form_and(\phi, \psi), form_eq(t, s))) {
+            split 3 in(t, lang.term) \wedge in(s, lang.term) \wedge equal(form_and(\phi, \psi), form_eq(t, s))
+            apply formula_eq_neq_and for t, s, \phi, \psi
+            contradict equal(form_eq(t, s), form_and(\phi, \psi))
+            explode in(\phi, lang.formula) \wedge in(\psi, lang.formula)
+          }
+        }
+        case \exists \chi (in(\chi, lang.formula) \wedge equal(form_and(\phi, \psi), form_neg(\chi))) {
+          some \chi such \exists \chi (in(\chi, lang.formula) \wedge equal(form_and(\phi, \psi), form_neg(\chi))) {
+            split 2 in(\chi, lang.formula) \wedge equal(form_and(\phi, \psi), form_neg(\chi))
+            apply formula_neg_neq_and for \chi, \phi, \psi
+            contradict equal(form_neg(\chi), form_and(\phi, \psi))
+            explode in(\phi, lang.formula) \wedge in(\psi, lang.formula)
+          }
+        }
+        case \exists \phi1 \exists \psi1 (in(\phi1, lang.formula) \wedge in(\psi1, lang.formula) \wedge equal(form_and(\phi, \psi), form_and(\phi1, \psi1))) {
+          some \phi1, \psi1 such \exists \phi1 \exists \psi1 (in(\phi1, lang.formula) \wedge in(\psi1, lang.formula) \wedge equal(form_and(\phi, \psi), form_and(\phi1, \psi1))) {
+            split in(\phi1, lang.formula) \wedge in(\psi1, lang.formula) \wedge equal(form_and(\phi, \psi), form_and(\phi1, \psi1))
+            apply invoke form_and_inj for \phi, \psi, \phi1, \psi1
+            split equal(\phi, \phi1) \wedge equal(\psi, \psi1)
+            substitute in(\phi1, lang.formula) for \phi1: \phi
+            substitute in(\psi1, lang.formula) for \psi1: \psi
+            connect in(\phi, lang.formula) \wedge in(\psi, lang.formula)
+          }
+        }
+        case \exists x \exists \chi (in(x, lang.var) \wedge in(\chi, lang.formula) \wedge equal(form_and(\phi, \psi), form_exists(x, \chi))) {
+          some x, \chi such \exists x \exists \chi (in(x, lang.var) \wedge in(\chi, lang.formula) \wedge equal(form_and(\phi, \psi), form_exists(x, \chi))) {
+            split 3 in(x, lang.var) \wedge in(\chi, lang.formula) \wedge equal(form_and(\phi, \psi), form_exists(x, \chi))
+            apply formula_and_neq_exists for \phi, \psi, x, \chi
+            contradict equal(form_and(\phi, \psi), form_exists(x, \chi))
+            explode in(\phi, lang.formula) \wedge in(\psi, lang.formula)
+          }
+        }
     }
   }
 }

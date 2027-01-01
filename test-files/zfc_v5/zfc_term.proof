@@ -711,3 +711,75 @@ theorem term_cases \forall lang: Lang \forall t (in(t, lang.term) \to \exists v 
     }
   }
 }
+
+
+theorem term_var_is_term \forall lang: Lang \forall v (in(v, lang.var) \to in(term_var(v), lang.term)) {
+  any lang: Lang, v {
+    assume in(v, lang.var) {
+      assert lang.term.existence
+      split 1 lang.termset(lang.term)
+      split lang.termclosed(lang.term)
+      apply invoke \forall v (in(v, lang.var) \to in(term_var(v), lang.term)) for v
+    }
+  }
+}
+
+theorem term_const_is_term \forall lang: Lang \forall c (in(c, lang.const) \to in(term_const(c), lang.term)) {
+  any lang: Lang, c {
+    assume in(c, lang.const) {
+      assert lang.term.existence
+      split 1 lang.termset(lang.term)
+      split lang.termclosed(lang.term)
+      apply invoke \forall c (in(c, lang.const) \to in(term_const(c), lang.term)) for c
+    }
+  }
+}
+
+theorem term_app_is_term \forall lang: Lang \forall n \forall f \forall t (in(op(f, n), lang.arfun) \wedge in(t, fmapset(n, lang.term)) \to in(term_app(f, t), lang.term)) {
+  any lang: Lang, n, f, t {
+    assume in(op(f, n), lang.arfun) \wedge in(t, fmapset(n, lang.term)) {
+      split in(op(f, n), lang.arfun) \wedge in(t, fmapset(n, lang.term))
+      assert lang.arfun_map
+      connect map(lang.arfun, lang.fun, rem(omega, emptyset)) \wedge in(op(f, n), lang.arfun)
+      apply invoke map_op_implies_in_dom_cod for lang.arfun, lang.fun, rem(omega, emptyset), f, n
+      split in(f, lang.fun) \wedge in(n, rem(omega, emptyset))
+      apply invoke rightward fmapset_characterization for n, lang.term, t
+      assert lang.term.existence
+      split 1 lang.termset(lang.term)
+      split lang.termclosed(lang.term)
+      connect in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge map(t, n, lang.term) \wedge in(op(f, n), lang.arfun)
+      apply invoke \forall n \forall f \forall t (in(n, rem(omega, emptyset)) \wedge in(f, lang.fun) \wedge map(t, n, lang.term) \wedge in(op(f, n), lang.arfun) \to in(term_app(f, t), lang.term)) for n, f, t
+    }
+  }
+}
+
+theorem term_var_inj \forall u \forall v (equal(term_var(u), term_var(v)) \to equal(u, v)) {
+  any u, v {
+    assume equal(term_var(u), term_var(v)) {
+      expand equal(term_var(u), term_var(v)) for term_var
+      apply invoke op_characterization for zero, u, zero, v
+      split 2 equal(zero, zero) \wedge equal(u, v)
+    }
+  }
+}
+
+theorem term_const_inj \forall c1 \forall c2 (equal(term_const(c1), term_const(c2)) \to equal(c1, c2)) {
+  any c1, c2 {
+    assume equal(term_const(c1), term_const(c2)) {
+      expand equal(term_const(c1), term_const(c2)) for term_const
+      apply invoke op_characterization for one, c1, one, c2
+      split 2 equal(one, one) \wedge equal(c1, c2)
+    }
+  }
+}
+
+theorem term_app_inj \forall f1 \forall t1 \forall f2 \forall t2 (equal(term_app(f1, t1), term_app(f2, t2)) \to equal(f1, f2) \wedge equal(t1, t2)) {
+  any f1, t1, f2, t2 {
+    assume equal(term_app(f1, t1), term_app(f2, t2)) {
+      expand equal(term_app(f1, t1), term_app(f2, t2)) for term_app
+      apply invoke op_characterization for two, op(f1, t1), two, op(f2, t2)
+      split 2 equal(two, two) \wedge equal(op(f1, t1), op(f2, t2))
+      apply invoke op_characterization for f1, t1, f2, t2
+    }
+  }
+}
