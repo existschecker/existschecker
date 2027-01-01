@@ -709,3 +709,376 @@ theorem tagged_exists_uniquely \forall k \forall X \exists! Y \forall z (in(z, Y
 }
 
 definition function tagged by tagged_exists_uniquely
+
+
+definition predicate comp(g, f, h) as \forall z (in(z, h) \leftrightarrow \exists x \exists y \exists w (in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(z, op(x, w))))
+
+theorem comp_exists_uniquely \forall g \forall f \exists! h (comp(g, f, h)) {
+  any g, f {
+    apply axiom_of_separation for ftimes(fdom(f), fran(g)), \lambda^P z. \exists x \exists y \exists w (in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(z, op(x, w)))
+    some h such \exists h (sep(ftimes(fdom(f), fran(g)), \lambda^P z. \exists x \exists y \exists w (in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(z, op(x, w))), h)) {
+      any z {
+        assume in(z, h) {
+          apply invoke rightward sep(ftimes(fdom(f), fran(g)), \lambda^P z. \exists x \exists y \exists w (in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(z, op(x, w))), h) for z
+          split 2 in(z, ftimes(fdom(f), fran(g))) \wedge \exists x \exists y \exists w (in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(z, op(x, w)))
+        }
+        assume \exists x \exists y \exists w (in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(z, op(x, w))) {
+          some x, y, w such \exists x \exists y \exists w (in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(z, op(x, w))) {
+            split in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(z, op(x, w))
+            apply fdom.existence for f
+            lift for y conclude \exists y' (in(op(x, y'), f))
+            apply invoke leftward dom(f, fdom(f)) for x
+            apply fran.existence for g
+            lift for y conclude \exists y' (in(op(y', w), g))
+            apply invoke leftward ran(g, fran(g)) for w
+            connect in(x, fdom(f)) \wedge in(w, fran(g)) \wedge equal(z, op(x, w))
+            lift for x, w conclude \exists x' \exists w' (in(x', fdom(f)) \wedge in(w', fran(g)) \wedge equal(z, op(x', w')))
+            apply invoke leftward ftimes_characterization for fdom(f), fran(g), z
+          }
+          connect in(z, ftimes(fdom(f), fran(g))) \wedge \exists x \exists y \exists w (in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(z, op(x, w)))
+          apply invoke leftward sep(ftimes(fdom(f), fran(g)), \lambda^P z. \exists x \exists y \exists w (in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(z, op(x, w))), h) for z
+        }
+        connect in(z, h) \leftrightarrow \exists x \exists y \exists w (in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(z, op(x, w)))
+      }
+      lift for h conclude \exists h \forall z (in(z, h) \leftrightarrow \exists x \exists y \exists w (in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(z, op(x, w))))
+    }
+    apply invoke set_exists_implies_set_exists_uniquely for \lambda^P z. \exists x \exists y \exists w (in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(z, op(x, w)))
+    fold for comp conclude \exists! h (comp(g, f, h))
+  }
+}
+
+definition function fcomp by comp_exists_uniquely
+
+theorem fcomp_characterization \forall g \forall f \forall z (in(z, fcomp(g, f)) \leftrightarrow \exists x \exists y \exists w (in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(z, op(x, w)))) {
+  any g, f, z {
+    apply fcomp.existence for g, f
+    apply comp(g, f, fcomp(g, f)) for z
+  }
+}
+
+theorem op_in_fcomp \forall g \forall f \forall x \forall w (in(op(x, w), fcomp(g, f)) \leftrightarrow \exists y (in(op(x, y), f) \wedge in(op(y, w), g))) {
+  any g, f, x, w {
+    assume in(op(x, w), fcomp(g, f)) {
+      apply invoke rightward fcomp_characterization for g, f, op(x, w)
+      some x', y, w' such \exists x' \exists y \exists w' (in(op(x', y), f) \wedge in(op(y, w'), g) \wedge equal(op(x, w), op(x', w'))) {
+        split in(op(x', y), f) \wedge in(op(y, w'), g) \wedge equal(op(x, w), op(x', w'))
+        apply invoke op_characterization for x, w, x', w'
+        split equal(x, x') \wedge equal(w, w')
+        substitute in(op(x', y), f) for x': x
+        substitute in(op(y, w'), g) for w': w
+        connect in(op(x, y), f) \wedge in(op(y, w), g)
+        lift for y conclude \exists y' (in(op(x, y'), f) \wedge in(op(y', w), g))
+      }
+    }
+    assume \exists y (in(op(x, y), f) \wedge in(op(y, w), g)) {
+      some y such \exists y (in(op(x, y), f) \wedge in(op(y, w), g)) {
+        split in(op(x, y), f) \wedge in(op(y, w), g)
+        connect in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(op(x, w), op(x, w))
+        lift for x, y, w conclude \exists x' \exists y' \exists w' (in(op(x', y'), f) \wedge in(op(y', w'), g) \wedge equal(op(x, w), op(x', w')))
+        apply invoke leftward fcomp_characterization for g, f, op(x, w)
+      }
+    }
+    connect in(op(x, w), fcomp(g, f)) \leftrightarrow \exists y (in(op(x, y), f) \wedge in(op(y, w), g))
+  }
+}
+
+theorem fcomp_monotone_left \forall g \forall g' \forall f (subset(g, g') \to subset(fcomp(g, f), fcomp(g', f))) {
+  any g, g', f {
+    assume subset(g, g') {
+      any z {
+        assume in(z, fcomp(g, f)) {
+          apply invoke rightward fcomp_characterization for g, f, z
+          some x, y, w such \exists x \exists y \exists w (in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(z, op(x, w))) {
+            split in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(z, op(x, w))
+            apply invoke subset(g, g') for op(y, w)
+            connect in(op(x, y), f) \wedge in(op(y, w), g') \wedge equal(z, op(x, w))
+            lift for x, y, w conclude \exists x' \exists y' \exists w' (in(op(x', y'), f) \wedge in(op(y', w'), g') \wedge equal(z, op(x', w')))
+            apply invoke leftward fcomp_characterization for g', f, z
+          }
+        }
+      }
+      fold for subset conclude subset(fcomp(g, f), fcomp(g', f))
+    }
+  }
+}
+
+theorem fcomp_of_maps \forall f \forall g \forall X \forall Y \forall Z (map(f, X, Y) \wedge map(g, Y, Z) \to map(fcomp(g, f), X, Z)) {
+  any f, g, X, Y, Z {
+    assume map(f, X, Y) \wedge map(g, Y, Z) {
+      split map(f, X, Y) \wedge map(g, Y, Z)
+      split 1 map(f, X, Y)
+      split 2 fun(f)
+      split 1 map(g, Y, Z)
+      split 2 fun(g)
+      any z {
+        assume in(z, fcomp(g, f)) {
+          apply invoke rightward fcomp_characterization for g, f, z
+          some x, y, w such \exists x \exists y \exists w (in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(z, op(x, w))) {
+            split 3 in(op(x, y), f) \wedge in(op(y, w), g) \wedge equal(z, op(x, w))
+            lift for x, w conclude \exists x' \exists w' (equal(z, op(x', w')))
+          }
+        }
+      }
+      fold for rel conclude rel(fcomp(g, f))
+      any x, w, w' {
+        assume in(op(x, w), fcomp(g, f)) \wedge in(op(x, w'), fcomp(g, f)) {
+          split in(op(x, w), fcomp(g, f)) \wedge in(op(x, w'), fcomp(g, f))
+          apply invoke rightward op_in_fcomp for g, f, x, w
+          apply invoke rightward op_in_fcomp for g, f, x, w'
+          some y such \exists y (in(op(x, y), f) \wedge in(op(y, w), g)) {
+            split in(op(x, y), f) \wedge in(op(y, w), g)
+            some y' such \exists y' (in(op(x, y'), f) \wedge in(op(y', w'), g)) {
+              split in(op(x, y'), f) \wedge in(op(y', w'), g)
+              connect in(op(x, y), f) \wedge in(op(x, y'), f)
+              apply invoke \forall x \forall y \forall y' (in(op(x, y), f) \wedge in(op(x, y'), f) \to equal(y, y')) for x, y, y'
+              substitute in(op(y', w'), g) for y': y
+              connect in(op(y, w), g) \wedge in(op(y, w'), g)
+              apply invoke \forall x \forall y \forall y' (in(op(x, y), g) \wedge in(op(x, y'), g) \to equal(y, y')) for y, w, w'
+            }
+          }
+        }
+      }
+      connect fun(fcomp(g, f))
+      any x {
+        assume in(x, X) {
+          connect map(f, X, Y) \wedge in(x, X)
+          apply invoke map_exists_val for f, X, Y, x
+          some y such \exists y (in(op(x, y), f)) {
+            connect map(f, X, Y) \wedge in(op(x, y), f)
+            apply invoke map_op_implies_in_dom_cod for f, X, Y, x, y
+            split 2 in(x, X) \wedge in(y, Y)
+            connect map(g, Y, Z) \wedge in(y, Y)
+            apply invoke map_exists_val for g, Y, Z, y
+            some w such \exists w (in(op(y, w), g)) {
+              connect in(op(x, y), f) \wedge in(op(y, w), g)
+              lift for y conclude \exists y' (in(op(x, y'), f) \wedge in(op(y', w), g))
+              apply invoke leftward op_in_fcomp for g, f, x, w
+              lift for w conclude \exists w' (in(op(x, w'), fcomp(g, f)))
+            }
+          }
+        }
+        assume \exists w (in(op(x, w), fcomp(g, f))) {
+          some w such \exists w (in(op(x, w), fcomp(g, f))) {
+            apply invoke rightward op_in_fcomp for g, f, x, w
+            some y such \exists y (in(op(x, y), f) \wedge in(op(y, w), g)) {
+              split 1 in(op(x, y), f) \wedge in(op(y, w), g)
+              connect map(f, X, Y) \wedge in(op(x, y), f)
+              apply invoke map_op_implies_in_dom_cod for f, X, Y, x, y
+              split 1 in(x, X) \wedge in(y, Y)
+            }
+          }
+        }
+        connect in(x, X) \leftrightarrow \exists w (in(op(x, w), fcomp(g, f)))
+      }
+      fold for dom conclude dom(fcomp(g, f), X)
+      apply fdom.existence for fcomp(g, f)
+      connect dom(fcomp(g, f), fdom(fcomp(g, f))) \wedge dom(fcomp(g, f), X)
+      apply invoke dom_is_unique for fcomp(g, f), fdom(fcomp(g, f)), X
+      apply fran.existence for fcomp(g, f)
+      any w {
+        assume in(w, fran(fcomp(g, f))) {
+          apply invoke rightward ran(fcomp(g, f), fran(fcomp(g, f))) for w
+          some x such \exists x (in(op(x, w), fcomp(g, f))) {
+            apply invoke rightward op_in_fcomp for g, f, x, w
+            some y such \exists y (in(op(x, y), f) \wedge in(op(y, w), g)) {
+              split 2 in(op(x, y), f) \wedge in(op(y, w), g)
+              connect map(g, Y, Z) \wedge in(op(y, w), g)
+              apply invoke map_op_implies_in_dom_cod for g, Y, Z, y, w
+              split 2 in(y, Y) \wedge in(w, Z)
+            }
+          }
+        }
+      }
+      fold for subset conclude subset(fran(fcomp(g, f)), Z)
+      connect map(fcomp(g, f), X, Z)
+    }
+  }
+}
+
+theorem unique_on_times_is_map \forall V \forall X \forall Y (subset(V, ftimes(X, Y)) \wedge \forall x (in(x, X) \to \exists y (in(op(x, y), V) \wedge \forall y' (in(op(x, y'), V) \to equal(y', y)))) \to map(V, X, Y)) {
+  any V, X, Y {
+    assume subset(V, ftimes(X, Y)) \wedge \forall x (in(x, X) \to \exists y (in(op(x, y), V) \wedge \forall y' (in(op(x, y'), V) \to equal(y', y)))) {
+      split subset(V, ftimes(X, Y)) \wedge \forall x (in(x, X) \to \exists y (in(op(x, y), V) \wedge \forall y' (in(op(x, y'), V) \to equal(y', y))))
+      any z {
+        assume in(z, V) {
+          apply invoke subset(V, ftimes(X, Y)) for z
+          apply invoke rightward ftimes_characterization for X, Y, z
+          some x, y such \exists x \exists y (in(x, X) \wedge in(y, Y) \wedge equal(z, op(x, y))) {
+            split 3 in(x, X) \wedge in(y, Y) \wedge equal(z, op(x, y))
+            lift for x, y conclude \exists x' \exists y' (equal(z, op(x', y')))
+          }
+        }
+      }
+      fold for rel conclude rel(V)
+      any x, y1, y2 {
+        assume in(op(x, y1), V) \wedge in(op(x, y2), V) {
+          split in(op(x, y1), V) \wedge in(op(x, y2), V)
+          apply invoke subset(V, ftimes(X, Y)) for op(x, y1)
+          apply invoke rightward ftimes_characterization for X, Y, op(x, y1)
+          some x', y' such \exists x' \exists y' (in(x', X) \wedge in(y', Y) \wedge equal(op(x, y1), op(x', y'))) {
+            split in(x', X) \wedge in(y', Y) \wedge equal(op(x, y1), op(x', y'))
+            apply invoke op_characterization for x, y1, x', y'
+            split 1 equal(x, x') \wedge equal(y1, y')
+            substitute in(x', X) for x': x
+          }
+          apply invoke \forall x (in(x, X) \to \exists y (in(op(x, y), V) \wedge \forall y' (in(op(x, y'), V) \to equal(y', y)))) for x
+          some y such \exists y (in(op(x, y), V) \wedge \forall y' (in(op(x, y'), V) \to equal(y', y))) {
+            split in(op(x, y), V) \wedge \forall y' (in(op(x, y'), V) \to equal(y', y))
+            apply invoke \forall y' (in(op(x, y'), V) \to equal(y', y)) for y1
+            apply invoke \forall y' (in(op(x, y'), V) \to equal(y', y)) for y2
+            substitute equal(y1, y) for y: y2
+          }
+        }
+      }
+      connect fun(V)
+      any x {
+        assume in(x, X) {
+          apply invoke \forall x (in(x, X) \to \exists y (in(op(x, y), V) \wedge \forall y' (in(op(x, y'), V) \to equal(y', y)))) for x
+          some y such \exists y (in(op(x, y), V) \wedge \forall y' (in(op(x, y'), V) \to equal(y', y))) {
+            split 1 in(op(x, y), V) \wedge \forall y' (in(op(x, y'), V) \to equal(y', y))
+            lift for y conclude \exists y' (in(op(x, y'), V))
+          }
+        }
+        assume \exists y (in(op(x, y), V)) {
+          some y such \exists y (in(op(x, y), V)) {
+            apply invoke subset(V, ftimes(X, Y)) for op(x, y)
+            apply invoke rightward ftimes_characterization for X, Y, op(x, y)
+            some x', y' such \exists x' \exists y' (in(x', X) \wedge in(y', Y) \wedge equal(op(x, y), op(x', y'))) {
+              split in(x', X) \wedge in(y', Y) \wedge equal(op(x, y), op(x', y'))
+              apply invoke op_characterization for x, y, x', y'
+              split 1 equal(x, x') \wedge equal(y, y')
+              substitute in(x', X) for x': x
+            }
+          }
+        }
+        connect in(x, X) \leftrightarrow \exists y (in(op(x, y), V))
+      }
+      fold for dom conclude dom(V, X)
+      apply fdom.existence for V
+      connect dom(V, fdom(V)) \wedge dom(V, X)
+      apply invoke dom_is_unique for V, fdom(V), X
+      apply fran.existence for V
+      any y {
+        assume in(y, fran(V)) {
+          apply invoke rightward ran(V, fran(V)) for y
+          some x such \exists x (in(op(x, y), V)) {
+            apply invoke subset(V, ftimes(X, Y)) for op(x, y)
+            apply invoke rightward ftimes_characterization for X, Y, op(x, y)
+            some x', y' such \exists x' \exists y' (in(x', X) \wedge in(y', Y) \wedge equal(op(x, y), op(x', y'))) {
+              split in(x', X) \wedge in(y', Y) \wedge equal(op(x, y), op(x', y'))
+              apply invoke op_characterization for x, y, x', y'
+              split 2 equal(x, x') \wedge equal(y, y')
+              substitute in(y', Y) for y': y
+            }
+          }
+        }
+      }
+      fold for subset conclude subset(fran(V), Y)
+      connect map(V, X, Y)
+    }
+  }
+}
+
+theorem fcomp_of_map_and_unique_rel \forall t \forall V \forall n \forall T \forall X \forall Y (map(t, n, T) \wedge subset(V, ftimes(X, Y)) \wedge \forall r (in(r, T) \to \exists w (in(op(r, w), V) \wedge \forall w' (in(op(r, w'), V) \to equal(w', w)))) \to map(fcomp(V, t), n, Y)) {
+  any t, V, n, T, X, Y {
+    assume map(t, n, T) \wedge subset(V, ftimes(X, Y)) \wedge \forall r (in(r, T) \to \exists w (in(op(r, w), V) \wedge \forall w' (in(op(r, w'), V) \to equal(w', w)))) {
+      split map(t, n, T) \wedge subset(V, ftimes(X, Y)) \wedge \forall r (in(r, T) \to \exists w (in(op(r, w), V) \wedge \forall w' (in(op(r, w'), V) \to equal(w', w))))
+      split 1 map(t, n, T)
+      split 2 fun(t)
+      any z {
+        assume in(z, fcomp(V, t)) {
+          apply invoke rightward fcomp_characterization for V, t, z
+          some i, r, w such \exists i \exists r \exists w (in(op(i, r), t) \wedge in(op(r, w), V) \wedge equal(z, op(i, w))) {
+            split 3 in(op(i, r), t) \wedge in(op(r, w), V) \wedge equal(z, op(i, w))
+            lift for i, w conclude \exists i' \exists w' (equal(z, op(i', w')))
+          }
+        }
+      }
+      fold for rel conclude rel(fcomp(V, t))
+      any i, w1, w2 {
+        assume in(op(i, w1), fcomp(V, t)) \wedge in(op(i, w2), fcomp(V, t)) {
+          split in(op(i, w1), fcomp(V, t)) \wedge in(op(i, w2), fcomp(V, t))
+          apply invoke rightward op_in_fcomp for V, t, i, w1
+          apply invoke rightward op_in_fcomp for V, t, i, w2
+          some r1 such \exists r1 (in(op(i, r1), t) \wedge in(op(r1, w1), V)) {
+            split in(op(i, r1), t) \wedge in(op(r1, w1), V)
+            some r2 such \exists r2 (in(op(i, r2), t) \wedge in(op(r2, w2), V)) {
+              split in(op(i, r2), t) \wedge in(op(r2, w2), V)
+              connect in(op(i, r1), t) \wedge in(op(i, r2), t)
+              apply invoke \forall x \forall y \forall y' (in(op(x, y), t) \wedge in(op(x, y'), t) \to equal(y, y')) for i, r1, r2
+              substitute in(op(r2, w2), V) for r2: r1
+              connect map(t, n, T) \wedge in(op(i, r1), t)
+              apply invoke map_op_implies_in_dom_cod for t, n, T, i, r1
+              split 2 in(i, n) \wedge in(r1, T)
+              apply invoke \forall r (in(r, T) \to \exists w (in(op(r, w), V) \wedge \forall w' (in(op(r, w'), V) \to equal(w', w)))) for r1
+              some w such \exists w (in(op(r1, w), V) \wedge \forall w' (in(op(r1, w'), V) \to equal(w', w))) {
+                split 2 in(op(r1, w), V) \wedge \forall w' (in(op(r1, w'), V) \to equal(w', w))
+                apply invoke \forall w' (in(op(r1, w'), V) \to equal(w', w)) for w1
+                apply invoke \forall w' (in(op(r1, w'), V) \to equal(w', w)) for w2
+                substitute equal(w1, w) for w: w2
+              }
+            }
+          }
+        }
+      }
+      connect fun(fcomp(V, t))
+      any i {
+        assume in(i, n) {
+          connect map(t, n, T) \wedge in(i, n)
+          apply invoke map_exists_val for t, n, T, i
+          some r such \exists r (in(op(i, r), t)) {
+            connect map(t, n, T) \wedge in(op(i, r), t)
+            apply invoke map_op_implies_in_dom_cod for t, n, T, i, r
+            split 2 in(i, n) \wedge in(r, T)
+            apply invoke \forall r (in(r, T) \to \exists w (in(op(r, w), V) \wedge \forall w' (in(op(r, w'), V) \to equal(w', w)))) for r
+            some w such \exists w (in(op(r, w), V) \wedge \forall w' (in(op(r, w'), V) \to equal(w', w))) {
+              split 1 in(op(r, w), V) \wedge \forall w' (in(op(r, w'), V) \to equal(w', w))
+              connect in(op(i, r), t) \wedge in(op(r, w), V)
+              lift for r conclude \exists r' (in(op(i, r'), t) \wedge in(op(r', w), V))
+              apply invoke leftward op_in_fcomp for V, t, i, w
+              lift for w conclude \exists w' (in(op(i, w'), fcomp(V, t)))
+            }
+          }
+        }
+        assume \exists w (in(op(i, w), fcomp(V, t))) {
+          some w such \exists w (in(op(i, w), fcomp(V, t))) {
+            apply invoke rightward op_in_fcomp for V, t, i, w
+            some r such \exists r (in(op(i, r), t) \wedge in(op(r, w), V)) {
+              split 1 in(op(i, r), t) \wedge in(op(r, w), V)
+              connect map(t, n, T) \wedge in(op(i, r), t)
+              apply invoke map_op_implies_in_dom_cod for t, n, T, i, r
+              split 1 in(i, n) \wedge in(r, T)
+            }
+          }
+        }
+        connect in(i, n) \leftrightarrow \exists w (in(op(i, w), fcomp(V, t)))
+      }
+      fold for dom conclude dom(fcomp(V, t), n)
+      apply fdom.existence for fcomp(V, t)
+      connect dom(fcomp(V, t), fdom(fcomp(V, t))) \wedge dom(fcomp(V, t), n)
+      apply invoke dom_is_unique for fcomp(V, t), fdom(fcomp(V, t)), n
+      apply fran.existence for fcomp(V, t)
+      any w {
+        assume in(w, fran(fcomp(V, t))) {
+          apply invoke rightward ran(fcomp(V, t), fran(fcomp(V, t))) for w
+          some i such \exists i (in(op(i, w), fcomp(V, t))) {
+            apply invoke rightward op_in_fcomp for V, t, i, w
+            some r such \exists r (in(op(i, r), t) \wedge in(op(r, w), V)) {
+              split 2 in(op(i, r), t) \wedge in(op(r, w), V)
+              apply invoke subset(V, ftimes(X, Y)) for op(r, w)
+              apply invoke rightward ftimes_characterization for X, Y, op(r, w)
+              some x', y' such \exists x' \exists y' (in(x', X) \wedge in(y', Y) \wedge equal(op(r, w), op(x', y'))) {
+                split in(x', X) \wedge in(y', Y) \wedge equal(op(r, w), op(x', y'))
+                apply invoke op_characterization for r, w, x', y'
+                split 2 equal(r, x') \wedge equal(w, y')
+                substitute in(y', Y) for y': w
+              }
+            }
+          }
+        }
+      }
+      fold for subset conclude subset(fran(fcomp(V, t)), Y)
+      connect map(fcomp(V, t), n, Y)
+    }
+  }
+}
